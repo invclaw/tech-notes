@@ -420,7 +420,7 @@
       "category": "Agent 基建",
       "name": "大模型推理协议解析",
       "status": "done",
-      "description": "拆解 AI Agent 底层三大核心推理协议：OpenAI Chat Completions、OpenAI Responses API 与 Anthropic Messages API 的数据结构、流式事件、Prompt Caching 与服务端上下文治理能力。",
+      "description": "三大推理协议架构横评，重点对照 Chat Completions 与 Responses 的演进动机、工具工作流、推理续接、状态管理、缓存与压缩，以及迁移边界。",
       "tags": ["Chat Completions", "Responses API", "Anthropic Messages", "Prompt Cache"],
       "docs": [
         {
@@ -428,27 +428,56 @@
           "title": "01 · 推理协议演进全景与横评",
           "file": "llm-protocols/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
+          "updatedAt": "2026-11-29",
           "summary": "为什么推理协议决定 Agent 的延迟、工具循环稳定性与上下文压缩能力，以及三大协议架构对比全景。",
           "tags": ["协议演进", "全景横评"]
+        },
+        {
+          "slug": "openai-comparison",
+          "title": "1.1 Chat Completions ↔ Responses：为何演进",
+          "file": "llm-protocols/openai-comparison.md",
+          "status": "done",
+          "updatedAt": "2026-11-29",
+          "summary": "从下一条消息到 Agent 工作流：架构动机、字段并排对比、实际收益与迁移代价。",
+          "tags": ["OpenAI", "协议演进", "迁移取舍"]
         },
         {
           "slug": "openai-chat-completions",
           "title": "02 · OpenAI Chat Completions 协议",
           "file": "llm-protocols/openai-chat-completions.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "全行业最小公约数的无状态扁平消息模型，以及它在长程多工具 Agent 场景下的四大架构瓶颈。",
+          "updatedAt": "2026-11-29",
+          "summary": "消息补全与客户端历史管理、真实工具报文，以及与 Responses 的能力边界和迁移入口。",
           "tags": ["OpenAI", "Chat Completions"]
         },
         {
           "slug": "openai-responses",
-          "title": "03 · OpenAI Responses 协议",
+          "title": "03 · OpenAI Responses：Item 与工作流总览",
           "file": "llm-protocols/openai-responses.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "类型化 Item 列表、加密思考块、end_turn: false 续跑信号、previous_response_id 与原生 /responses/compact 服务端压缩。",
-          "tags": ["OpenAI", "Responses API", "Compaction"]
+          "updatedAt": "2026-11-29",
+          "summary": "从消息补全到类型化工作流：Response / Item / Content 层次、执行边界、生命周期与分层深入阅读。",
+          "tags": ["OpenAI", "Responses API", "Compaction"],
+          "children": [
+            {
+              "slug": "openai-responses/tools-and-streaming",
+              "title": "3.1 工具循环与语义流式：双 API 实例",
+              "file": "llm-protocols/openai-responses-tools.md",
+              "status": "done",
+              "updatedAt": "2026-11-29",
+              "summary": "同一天气工具的可运行双 API 对照，自定义函数与托管工具边界，以及 SSE 事件映射。",
+              "tags": ["Function Calling", "SSE", "对照示例"]
+            },
+            {
+              "slug": "openai-responses/state-and-compaction",
+              "title": "3.2 状态、推理续接、缓存与压缩",
+              "file": "llm-protocols/openai-responses-state.md",
+              "status": "done",
+              "updatedAt": "2026-11-29",
+              "summary": "三种历史策略、加密 reasoning 回放、两条压缩路线，以及计费、缓存、响应存储的边界。",
+              "tags": ["State", "Reasoning", "Compaction"]
+            }
+          ]
         },
         {
           "slug": "anthropic-messages",

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+<title id="title">从 Chat Completions 消息补全到 Responses 工作流协议</title>
+<desc id="desc">左右对比两代 API 的核心对象、工具执行、状态管理与流式事件；底部区分状态续接、缓存与压缩。</desc>
+<defs><style>text{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;fill:#172b4d} .title{font-size:27px;font-weight:700}.head{font-size:23px;font-weight:700}.body{font-size:18px}.small{font-size:16px}.label{font-size:17px;font-weight:600}.muted{fill:#425570}</style></defs>
+<rect width="1200" height="740" rx="20" fill="#f1f5fb"/>
+<text x="40" y="49" class="title">同一个模型调用，为什么需要两种协议？</text>
+<text x="40" y="79" class="body muted">任务从一问一答走向多步执行，协议也从消息容器走向类型化工作流。</text>
+<rect x="32" y="105" width="552" height="461" rx="14" fill="#fff" stroke="#94a7c0"/>
+<rect x="608" y="105" width="560" height="461" rx="14" fill="#fff" stroke="#3d8278"/>
+<path d="M46 105H570Q584 105 584 119V171H32V119Q32 105 46 105" fill="#e5edfa"/>
+<path d="M622 105H1154Q1168 105 1168 119V171H608V119Q608 105 622 105" fill="#d9f1ea"/>
+<text x="56" y="146" class="head">Chat Completions · 生成下一条消息</text>
+<text x="632" y="146" class="head">Responses · 表达一段工作过程</text>
+<text x="56" y="204" class="label">核心对象</text>
+<text x="632" y="204" class="label">核心对象</text>
+<rect x="56" y="222" width="504" height="87" rx="9" fill="#f1f5fc"/>
+<text x="74" y="250" class="body">messages[] → choices[].message</text>
+<text x="74" y="281" class="small muted">content 与 tool_calls 组织在 assistant 消息里</text>
+<rect x="632" y="222" width="512" height="87" rx="9" fill="#edf8f4"/>
+<text x="650" y="250" class="body">input → output[]：类型化 Items</text>
+<text x="650" y="281" class="small muted">message / reasoning / function_call / compaction</text>
+<text x="56" y="344" class="label">工具：应用编排函数执行与结果回传</text>
+<text x="56" y="376" class="body muted">调用 → 本地执行 → tool 消息 → 下一请求</text>
+<text x="632" y="344" class="label">工具：统一动作类型，支持托管工具循环</text>
+<text x="632" y="376" class="body muted">自定义函数仍由应用执行并用 call_id 配对</text>
+<line x1="56" y1="397" x2="560" y2="397" stroke="#d4deec"/>
+<line x1="632" y1="397" x2="1144" y2="397" stroke="#d4deec"/>
+<text x="56" y="428" class="label">状态：应用选择并发送所需消息历史</text>
+<text x="632" y="428" class="label">状态：手动 Items / 响应引用 / Conversation</text>
+<text x="56" y="462" class="body muted">上下文摘要与裁剪由应用设计</text>
+<text x="632" y="462" class="body muted">原生推理续接与上下文压缩接口</text>
+<line x1="56" y1="483" x2="560" y2="483" stroke="#d4deec"/>
+<line x1="632" y1="483" x2="1144" y2="483" stroke="#d4deec"/>
+<text x="56" y="515" class="label">流式：choices[].delta + finish_reason</text>
+<text x="632" y="515" class="label">流式：文本 / 参数 / Item / 响应生命周期事件</text>
+<text x="56" y="543" class="small muted">两者都需要参数聚合、校验与不完整输出处理</text>
+<text x="632" y="543" class="small muted">response.completed ≠ 用户任务一定完成</text>
+<rect x="32" y="587" width="360" height="86" rx="12" fill="#e6edf9"/>
+<rect x="416" y="587" width="360" height="86" rx="12" fill="#e5f2ee"/>
+<rect x="800" y="587" width="368" height="86" rx="12" fill="#fcf0d9"/>
+<text x="52" y="619" class="label">状态续接：历史在哪里</text>
+<text x="52" y="650" class="small">引用减少传输，历史输入仍计费</text>
+<text x="436" y="619" class="label">Prompt Cache：重复前缀是否重算</text>
+<text x="436" y="650" class="small">命中与否取决于模型和缓存条件</text>
+<text x="820" y="619" class="label">Compaction：上下文有多大</text>
+<text x="820" y="650" class="small">缩小后续窗口，不等于永久记忆</text>
+<text x="40" y="711" class="small muted">优势在于 Agent 集成与状态连续性；实际质量、费用和延迟须结合模型与任务验证。</text>
+</svg>

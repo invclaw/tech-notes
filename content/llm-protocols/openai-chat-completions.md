@@ -1,5 +1,6 @@
 > [!FOCUS] 定位
-> **`POST /v1/chat/completions`** 是全行业通用“最小公约数”（Ollama、vLLM、几乎所有开源和国产模型都兼容）。特点：**完全无状态、扁平消息数组、流式碎片拼接**。
+> **`POST /v1/chat/completions`** 是全行业通用“最小公约数”（Ollama、vLLM、几乎所有开源和国产模型都兼容）。特点：**生成调用不自动续接历史、以消息组织上下文、按 chunk 聚合流式输出**。消息本身仍可承载多模态内容与工具调用。
+> 并排阅读：[为什么演进到 Responses](#/llm-protocols/openai-comparison) · [同场景双 API 工具示例](#/llm-protocols/openai-responses/tools-and-streaming)。
 
 ## 1. 请求与返回完整示例（调用工具场景）
 
@@ -17,7 +18,7 @@ sequenceDiagram
 ### ① 第 1 轮请求（客户端全量发送历史 + 工具定义）
 ```json
 {
-  "model": "gpt-4o",
+  "model": "gpt-4.1",
   "messages": [
     { "role": "system", "content": "你是一个简洁的助手。" },
     { "role": "user", "content": "帮我查一下上海天气" }
@@ -66,10 +67,10 @@ sequenceDiagram
 }
 ```
 
-### ③ 第 2 轮请求（必须把前面所有消息连同 `role: "tool"` 再次全量发回）
+### ③ 第 2 轮请求（将所需历史连同调用记录与 `role: "tool"` 一起发回）
 ```json
 {
-  "model": "gpt-4o",
+  "model": "gpt-4.1",
   "messages": [
     { "role": "system", "content": "你是一个简洁的助手。" },
     { "role": "user", "content": "帮我查一下上海天气" },
@@ -98,9 +99,16 @@ data: [DONE]
 
 ---
 
-## 2. 对比新协议的 4 个核心短板
+## 2. 能力边界：为什么 Agent 更适合 Responses？
 
-1. **无标准思考块**：推理模型的思考过程只能靠私有扩展字段（如 `reasoning_content`）硬塞，跨工具轮次缺乏统一续接规范；
-2. **工具参数易截断损坏**：`arguments` 是流式 JSON 字符串，撞到 `finish_reason: "length"` 时容易留下半截非法 JSON（见 [OpenClaw Agent Loop](#/openclaw/agent-loop) 的截断恢复处理）；
-3. **完全无状态、无服务端治理**：每轮必须全量重传历史，且没有服务端工具清理或压缩能力，瘦身全靠客户端（如 [OpenClaw 客户端修剪与摘要](#/openclaw/agent-loop/compaction)）；
-4. **表达力偏扁平**：难以把思考、进度文本、多工具调用和压缩检查点作为平等的一等结构表达。
+| 维度 | Chat Completions 的边界 | Responses 的改进与限制 |
+|---|---|---|
+| 推理续接 | 可用推理模型；没有相同的 reasoning Item 回放接口 | 独立 reasoning Item 与不透明加密状态；不公开完整思维链 |
+| 工具循环 | 客户端组织调用消息与结果配对 | 类型化动作与托管工具；自定义 function 仍由客户端执行 |
+| 历史管理 | 客户端选择、压缩并发送所需历史；`store` 不等于自动续接 | 可引用历史响应或使用 Conversation，也可保持无状态 |
+| 长上下文 | 应用自行设计修剪与摘要 | 原生压缩机制；仍需处理窗口上限和信息保留 |
+| 流式健壮性 | 聚合 `delta`，检查 `finish_reason` | 类型事件更明确，但两者均需处理参数分片和不完整输出 |
+
+不能把“JSON 字符串参数易截断”当成 Chat 独有缺陷：Responses 的函数参数同样是字符串，仍需在完整后解析。两者均支持结构化输出，具体取决于模型。[Function calling](https://developers.openai.com/api/docs/guides/function-calling) · [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+
+Chat Completions 仍受支持，已有简单应用和多供应商适配层有保留价值；新建 OpenAI Agent 优先评估 [Responses](#/llm-protocols/openai-responses)。迁移的动机、收益与代价见 [两种 API 并排对比](#/llm-protocols/openai-comparison)。[官方迁移说明](https://developers.openai.com/api/docs/guides/migrate-to-responses)
