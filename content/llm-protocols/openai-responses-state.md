@@ -1,5 +1,5 @@
 > [!FOCUS] 先区分三件事
-> **状态续接管“历史在哪里”，Prompt Cache 管“重复前缀是否重算”，Compaction 管“有效上下文有多大”。** 三者可以配合，却不能互相替代。返回 [Responses 总览](#/llm-protocols/openai-responses) · [两种 API 对比](#/llm-protocols/openai-comparison)。
+> **状态续接管“历史在哪里”，Prompt Cache 管“重复前缀是否重算”，Compaction 管“有效上下文有多大”。** 三者可以配合，却不能互相替代。概念与迁移取舍见 [OpenAI 两代 API 总览](#/llm-protocols/openai-responses)。
 
 ```mermaid
 flowchart TD

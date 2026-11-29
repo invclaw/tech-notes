@@ -1,79 +1,59 @@
-> [!FOCUS] 定位
-> **Responses 是统一表达输入、推理、工具动作和输出的 API。** 关键变化是把消息扩展为类型化 Item，并为工具工作流、状态续接和长上下文提供原生接口。先看 [Responses 与 Chat Completions 并排对比](#/llm-protocols/openai-comparison)，再按下方子页深入。
+> [!FOCUS] 从这一页开始
+> **Chat Completions 以“生成下一条 assistant 消息”为中心；Responses 以“完成一段包含推理、工具与输出的工作”为中心。** 这一页集中说明两者的区别、Responses 的改进和迁移取舍。要看代码或上下文机制，再按需进入下方两个子页。
 
-![从消息补全到类型化工作流](./assets/openai-api-evolution.svg)
+![Chat Completions 与 Responses：从消息补全到工作流协议](./assets/openai-api-evolution.svg)
 
-## 1. 一个响应里究竟有什么？
+## 1. 为什么仅给消息增加字段不够？
 
-以下是**字段结构示意**，省略无关字段；并非每次请求都会产生所有类型。
+| 任务变化 | Chat Completions 的集成方式 | Responses 的设计回应 | 实际收益 |
+|---|---|---|---|
+| 一问一答 → 多步任务 | 从 `assistant.content` 与 `tool_calls` 还原动作 | `output[]` 分别承载 message、reasoning、工具调用 | 每种动作有独立身份与生命周期 |
+| 一次函数调用 → 搜索、读文件、运行代码 | 应用搭工具执行循环与结果适配 | 统一接入托管工具与自定义工具 | 托管工具可在一次请求中完成多步调用 |
+| 聊天记录 → 推理过程续接 | 客户端保存并选择重放消息 | 引用历史响应，或回放含加密推理的 Items | 保留模型继续工作所需的状态 |
+| 短对话 → 长任务 | 自行截断或写文本摘要 | 提供原生压缩和不透明压缩 Item | 为有限上下文窗口提供续接机制 |
+| 文本打字机 → 任务进度界面 | 解析统一 chunk 中不同 delta | 按文本、工具参数、Item 生命周期订阅事件 | 展示进度与调试状态更直接 |
 
-```json
-{
-  "id": "resp_example",
-  "status": "completed",
-  "output": [
-    {"type": "reasoning", "id": "rs_example", "summary": []},
-    {"type": "function_call", "id": "fc_example", "call_id": "call_weather",
-     "name": "get_weather", "arguments": "{\"city\":\"上海\"}"},
-    {"type": "message", "id": "msg_example", "role": "assistant",
-     "status": "completed", "content": [
-       {"type": "output_text", "text": "正在查询天气。", "annotations": []}
-     ]}
-  ]
-}
-```
+这是协议建模的演进：把原先散落在客户端适配层里的职责，部分纳入统一接口。它不改变模型权重，也不替应用执行所有业务逻辑。上述收益是架构分析；官方同样将 Responses 定位为面向 Agent 的接口，并推荐新项目采用。[官方迁移说明](https://developers.openai.com/api/docs/guides/migrate-to-responses)
 
-| 层级 | 负责表达 | 集成时关注 |
+## 2. 放在一起看：关键字段与能力
+
+| 维度 | Chat Completions | Responses |
 |---|---|---|
-| Response | 这次生成的整体状态 | `id`、`status`、错误与 `incomplete_details` |
-| Item | 一条消息、一次调用或一段推理状态 | `type` 分发；保留关联 ID 与顺序 |
-| message 的 content | 文本等内容块 | 提取所需类型，不能假设 `output[0]` 是文本 |
+| HTTP 路径 | `/v1/chat/completions` | `/v1/responses` |
+| 输入 / 输出 | `messages[]` → `choices[].message` | `input` → `output[]` 类型化 Items |
+| 指令 | `system` / `developer` 消息，依模型支持 | `developer` 消息可放常驻规则；`instructions` 引导本次响应 |
+| 工具定义 | `{type:"function", function:{name, parameters}}` | `{type:"function", name, parameters}` |
+| 工具结果 | `role:"tool"` + `tool_call_id` | `type:"function_call_output"` + `call_id` |
+| 参数编码 | `arguments` 是 JSON 字符串 | 同样是 JSON 字符串，仍需拼接、解析和校验 |
+| 结构化输出 | `response_format` | `text.format`；两者均有模型支持限制 |
+| 历史续接 | 客户端提交所需消息历史 | 手动 Items / `previous_response_id` / Conversations |
+| 推理状态 | 支持推理模型，但不提供相同的 reasoning Item 续接接口 | reasoning Item 与加密推理回放；依模型能力 |
+| 流式 | `choices[].delta`、`finish_reason`、`[DONE]` | `response.*` 类型事件；完成、失败、不完整分别处理 |
+| 工具生态 | 自定义函数成熟；特定搜索模型也可联网 | 更完整的托管搜索、文件检索、代码执行、MCP 等接口 |
+| 多候选结果 | 支持 `n`，依模型限制 | 无 `n`；需要分别发请求 |
 
-`output_text` 是 SDK 汇总文本的便利接口；需要执行工具或回放历史时，要处理 `output` Items。[API 参考](https://developers.openai.com/api/reference/resources/responses/methods/create)
+字段映射见[迁移指南](https://developers.openai.com/api/docs/guides/migrate-to-responses)，结构化输出边界见[官方说明](https://developers.openai.com/api/docs/guides/structured-outputs)，搜索例外见[Web search](https://developers.openai.com/api/docs/guides/tools-web-search)。
 
-## 2. 最小可运行请求
+## 3. 为什么更适合 Agent，但不保证总是更快、更便宜？
 
-安装 `openai` 并配置 `OPENAI_API_KEY`；示例用 `gpt-4.1` 展示两个端点共有的基础能力，实际选型需核对模型支持。
+**推理连续性**来自保留模型需要的 reasoning Items；只保存最终文本会丢掉这部分可续接状态。可读 summary 是摘要，加密状态也不是可供应用解密的完整思维链。[推理模型指南](https://developers.openai.com/api/docs/guides/reasoning)
 
-```python
-from openai import OpenAI
+**少传历史不等于少算历史**：`previous_response_id` 简化请求体，链中历史输入仍参与计费；缓存命中和压缩才分别影响重复计算与上下文规模。切换端点不能直接推出固定性能提升。[会话状态](https://developers.openai.com/api/docs/guides/conversation-state)、[Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
 
-client = OpenAI()
-response = client.responses.create(
-    model="gpt-4.1",
-    instructions="用一句中文回答。",
-    input="为什么工具调用需要 call_id？",
-    store=False,
-)
-print(response.output_text)
-```
+## 4. 什么时候值得迁移？
 
-同样的文本生成在 Chat Completions 中通过 `messages` 输入、`choices[0].message.content` 读取。Responses 的主要价值会在多工具、多轮任务中体现。[迁移指南](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+| 情况 | 建议 | 原因与代价 |
+|---|---|---|
+| 新建 OpenAI Agent、多工具推理、长任务 | 优先 Responses | 原生机制完整；需建设 Item 与事件处理 |
+| 现有简单问答或结构化抽取运行稳定 | 按收益渐进迁移 | 两者都能完成，先比较实际质量、费用与延迟 |
+| 需要多供应商 / 本地推理兼容 | 保留 Chat 适配层 | Chat 风格兼容广，但扩展字段并不完全一致 |
+| 数据需由客户端控制 | 评估 Responses 无状态模式 | 使用 `store:false` 并自行保存和回放 Items |
+| 依赖 `n` 或特定音频能力 | 逐项核对再迁移 | 能力由端点和模型共同决定，并非简单超集 |
 
-## 3. 请求生命周期与任务生命周期不同
+迁移时依次改 **输入输出映射 → 工具结果配对 → SSE 分发 → 历史策略**；用同一批任务回归质量、工具正确率、首字延迟与 token 用量。Chat Completions 仍受支持，采用 Responses 的理由应是具体工作流收益。[官方迁移指南](https://developers.openai.com/api/docs/guides/migrate-to-responses)
 
-```mermaid
-flowchart LR
-    A["创建 Response"] --> B["生成 Items"]
-    B --> C{"本次响应结果"}
-    C --> D["completed：检查输出动作"]
-    C --> E["failed / incomplete：处理原因"]
-    D --> F["function_call：客户端执行并回传"]
-    D --> G["回答 / 进度消息：结合 phase 与应用状态判断"]
-    F --> A
-```
+需要代码实现或上下文机制时，再按需阅读下方两个子页。
 
-**`response.completed` 只表示本次响应完成，不保证用户任务结束。** 自定义函数调用完成生成后，仍需应用执行工具并创建下一次响应；托管工具则可能在同一次请求内执行。[工具指南](https://developers.openai.com/api/docs/guides/tools)
+[返回三大协议全景](#/llm-protocols/overview) · [Codex 中的实际应用](#/codex/core-and-loop)
 
-公开 API 参考没有通用 `end_turn:false` 字段。支持的模型可用 assistant 消息 `phase:"commentary"` / `"final_answer"` 区分进度与最终回答；手动回放时应保留原值。不要把某个 Harness 的扩展信号当成所有 Responses 接口的保证。[phase 说明](https://developers.openai.com/api/docs/guides/reasoning#phase-parameter)
-
-## 4. 按问题继续深入
-
-| 你关心的问题 | 对应章节 |
-|---|---|
-| 为什么值得升级、迁移有什么代价？ | [Chat Completions ↔ Responses 对比](#/llm-protocols/openai-comparison) |
-| 同一工具请求改哪些字段，SSE 如何消费？ | [工具循环与语义流式](#/llm-protocols/openai-responses/tools-and-streaming) |
-| 历史在哪里、怎么计费、如何压缩？ | [状态管理、推理续接与压缩](#/llm-protocols/openai-responses/state-and-compaction) |
-| 如何落到实际 Agent？ | [Codex 核心循环](#/codex/core-and-loop) 与 [远端压缩](#/codex/core/compaction) |
-
-*核对日期：2026-11-29；模型与工具可用性以官方文档为准。*
+*核对日期：2026-11-29；以 OpenAI 公开 API 为边界，第三方兼容接口与 Agent 内部扩展另行区分。*

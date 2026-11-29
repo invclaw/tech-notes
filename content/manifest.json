@@ -433,55 +433,39 @@
           "tags": ["协议演进", "全景横评"]
         },
         {
-          "slug": "openai-comparison",
-          "title": "1.1 Chat Completions ↔ Responses：为何演进",
-          "file": "llm-protocols/openai-comparison.md",
-          "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "从下一条消息到 Agent 工作流：架构动机、字段并排对比、实际收益与迁移代价。",
-          "tags": ["OpenAI", "协议演进", "迁移取舍"]
-        },
-        {
-          "slug": "openai-chat-completions",
-          "title": "02 · OpenAI Chat Completions 协议",
-          "file": "llm-protocols/openai-chat-completions.md",
-          "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "消息补全与客户端历史管理、真实工具报文，以及与 Responses 的能力边界和迁移入口。",
-          "tags": ["OpenAI", "Chat Completions"]
-        },
-        {
           "slug": "openai-responses",
-          "title": "03 · OpenAI Responses：Item 与工作流总览",
+          "title": "02 · OpenAI：Chat Completions 与 Responses",
           "file": "llm-protocols/openai-responses.md",
           "status": "done",
           "updatedAt": "2026-11-29",
-          "summary": "从消息补全到类型化工作流：Response / Item / Content 层次、执行边界、生命周期与分层深入阅读。",
-          "tags": ["OpenAI", "Responses API", "Compaction"],
+          "summary": "统一阅读入口：两代 API 的设计动机、字段差异、Responses 的优势与迁移取舍；下设工具实例和上下文管理两个深入子页。",
+          "tags": ["OpenAI", "Chat Completions", "Responses API", "Compaction"],
           "children": [
             {
               "slug": "openai-responses/tools-and-streaming",
-              "title": "3.1 工具循环与语义流式：双 API 实例",
+              "title": "2.1 工具调用与流式：双 API 实例",
               "file": "llm-protocols/openai-responses-tools.md",
               "status": "done",
               "updatedAt": "2026-11-29",
               "summary": "同一天气工具的可运行双 API 对照，自定义函数与托管工具边界，以及 SSE 事件映射。",
-              "tags": ["Function Calling", "SSE", "对照示例"]
+              "tags": ["Function Calling", "SSE", "对照示例"],
+              "aliases": ["openai-chat-completions"]
             },
             {
               "slug": "openai-responses/state-and-compaction",
-              "title": "3.2 状态、推理续接、缓存与压缩",
+              "title": "2.2 状态、推理续接与上下文管理",
               "file": "llm-protocols/openai-responses-state.md",
               "status": "done",
               "updatedAt": "2026-11-29",
               "summary": "三种历史策略、加密 reasoning 回放、两条压缩路线，以及计费、缓存、响应存储的边界。",
               "tags": ["State", "Reasoning", "Compaction"]
             }
-          ]
+          ],
+          "aliases": ["openai-comparison"]
         },
         {
           "slug": "anthropic-messages",
-          "title": "04 · Anthropic Messages 协议",
+          "title": "03 · Anthropic Messages 协议",
           "file": "llm-protocols/anthropic-messages.md",
           "status": "done",
           "updatedAt": "2026-11-21",

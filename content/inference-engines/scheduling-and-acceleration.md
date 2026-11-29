@@ -80,7 +80,7 @@ Decode 阶段 GPU 算力严重过剩而显存带宽吃紧。**投机解码**用�
 
 ## 5. 受约束解码（Constrained Decoding）与推理链保护
 
-Agent 调用工具时最怕两件事：一是流式输出的 JSON 参数缺括号、转义错导致反序列化失败（见 [Chat Completions 痛点](#/llm-protocols/openai-chat-completions) 与 [内置工具 JSON vs `apply_patch`](#/system-prompts/builtin-tools)）；二是模型退化成“嘴上调工具”把调用语法当普通正文吐出来（见 [OpenClaw Agent Loop 纠偏](#/openclaw/agent-loop)）。
+Agent 调用工具时最怕两件事：一是流式输出的 JSON 参数缺括号、转义错导致反序列化失败（见 [双 API 的参数分片处理](#/llm-protocols/openai-responses/tools-and-streaming) 与 [内置工具 JSON vs `apply_patch`](#/system-prompts/builtin-tools)）；二是模型退化成“嘴上调工具”把调用语法当普通正文吐出来（见 [OpenClaw Agent Loop 纠偏](#/openclaw/agent-loop)）。
 
 **受约束解码**把 JSON Schema / EBNF / Regex 编译成状态机，在每步采样前算出合法 Token 位掩码（Bitmask），直接把所有非法 Token 的 Logit 置为 `-∞`，从数学上保证 **100% 语法合法**。围绕真实 Agent 痛点，2026 年三家引擎完成了四项关键演进：
 

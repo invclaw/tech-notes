@@ -283,6 +283,15 @@
     return hash.replace(/^#\/?/, '').split('?')[0].replace(/\/$/, '');
   }
 
+  function resolveRoute(route) {
+    for (const { project, doc } of getAllDocs()) {
+      if ((doc.aliases || []).some((alias) => `${project.id}/${alias}` === route)) {
+        return `${project.id}/${doc.slug}`;
+      }
+    }
+    return route;
+  }
+
   async function fetchMarkdown(path) {
     if (state.docsCache.has(path)) return state.docsCache.get(path);
     const res = await fetch(`./content/${path}?t=${Date.now()}`);
@@ -492,7 +501,11 @@
 
   async function renderRoute() {
     if (!state.manifest) return;
-    const route = getCurrentRoute();
+    const requestedRoute = getCurrentRoute();
+    const route = resolveRoute(requestedRoute);
+    if (route !== requestedRoute) {
+      window.history.replaceState(null, '', `#/${route}`);
+    }
     state.currentRoute = route;
     syncSidebarActive(route);
 
