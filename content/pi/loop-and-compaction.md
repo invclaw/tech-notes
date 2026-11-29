@@ -3,6 +3,36 @@
 
 ---
 
+
+## 先看运行骨架：Pi：最容易看见的双层工具循环
+
+先用 [公共 ReAct 骨架](#/) 对齐概念：**R = 模型推理与决策，A = 宿主执行动作，O = 结果进入下一次模型上下文**。以下为架构伪代码；函数名归纳职责，省略异常重试与部分生命周期分支，不代表实际 SDK。
+
+```python
+def run_pi(user_input):
+    record(user_input)
+    while True:                                   # 外层：Follow-up
+        needs_next_turn = True
+        while needs_next_turn or steering_pending():
+            check_cancel()
+            prepare_next_turn_if_needed()         # 上层可在这里压缩
+            record(take_steering())
+            output = llm(prepare_context(history), tools)  # R
+            record(output)
+            observations = execute_tools(output.tool_calls)  # A
+            record(observations)                  # O
+            decision = finish_turn_hook(output, observations)
+            if decision.end_agent:
+                return finish()
+            needs_next_turn = tool_batch_needs_follow_up() or decision.continue_agent
+        if record_queued_followup_if_any():
+            continue
+        return finish()
+```
+
+**是 ReAct 风格，内层消化工具反馈与 Steering，外层接续 Follow-up。** 这里将显式 continuation 的调度合并成同一回边；源码还单独处理该分支。Agent 循环层与 Coding Agent 会话层要分开看：会话树、持久化和追加压缩并非每个极简循环都必须自带。 核对依据：[Pi runLoop 源码](https://github.com/earendil-works/pi/blob/main/packages/agent/src/agent-loop.ts)。核对日期：2026-11-29。
+
+
 ## 1. 极简 Agent Loop 与插话队列边界
 
 Pi 的主循环刻意保持极简、无隐藏魔法：

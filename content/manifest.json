@@ -32,8 +32,8 @@
           "title": "02 · Agent Loop 与 Context Engine",
           "file": "openclaw/agent-loop.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "单 Turn 执行管线、三层嵌套循环与终止判定、Steer 运行中插话协同、双层 Hook 与可插拔上下文引擎（下设 2.1 上下文修剪与压缩专题）。",
+          "updatedAt": "2026-11-29",
+          "summary": "ReAct 风格主循环伪代码与宿主边界；单 Turn 执行管线、三层嵌套循环与终止判定、Steer 运行中插话协同、双层 Hook 与可插拔上下文引擎（下设 2.1 上下文修剪与压缩专题）。",
           "tags": ["Agent Loop", "Steer", "Turn 终止", "Context Engine"],
           "children": [
             {
@@ -156,8 +156,8 @@
           "title": "02 · Thread/Turn 模型、核心循环与压缩",
           "file": "codex/core-and-loop.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "Thread/Turn/Item 三级领域模型、turn/steer 插话、双轨压缩总览，以及 apply_patch/Code Mode/MCP 生态（下设 2.1 压缩机制专题）。",
+          "updatedAt": "2026-11-29",
+          "summary": "ReAct 风格主循环伪代码与宿主边界；Thread/Turn/Item 三级领域模型、turn/steer 插话、双轨压缩总览，以及 apply_patch/Code Mode/MCP 生态（下设 2.1 压缩机制专题）。",
           "tags": ["Thread/Turn", "Compaction", "Code Mode", "MCP"],
           "children": [
             {
@@ -213,8 +213,8 @@
           "title": "02 · 执行循环、门铃模型与上下文压缩",
           "file": "opencode/loop-and-compaction.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "单 Fiber 门铃协调器（Doorbell）、Write-Ahead Claim 崩溃恢复、后台预计算压缩与四级渐进降采样机制。",
+          "updatedAt": "2026-11-29",
+          "summary": "ReAct 风格主循环伪代码与宿主边界；单 Fiber 门铃协调器（Doorbell）、Write-Ahead Claim 崩溃恢复、后台预计算压缩与四级渐进降采样机制。",
           "tags": ["Agent Loop", "Doorbell", "Compaction"]
         },
         {
@@ -268,8 +268,8 @@
           "title": "03 · Agent Loop 与追加式压缩机制",
           "file": "pi/loop-and-compaction.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "Steer/Follow-up 清晰边界、追加式非破坏 CompactionEntry、超长单轮切分（Split Span）、摘要关缓存写与四家压缩横评。",
+          "updatedAt": "2026-11-29",
+          "summary": "ReAct 风格主循环伪代码与宿主边界；Steer/Follow-up 清晰边界、追加式非破坏 CompactionEntry、超长单轮切分（Split Span）、摘要关缓存写与四家压缩横评。",
           "tags": ["Agent Loop", "Compaction", "Split Span"]
         },
         {
@@ -305,8 +305,8 @@
           "title": "02 · 三域事件循环、溯源日志与压缩",
           "file": "deepseek-harness/loop-and-compaction.md",
           "status": "done",
-          "updatedAt": "2026-11-23",
-          "summary": "Turn/Step 生命周期、Session/Agent/Capability 三域事件、不可变多代 JSONL 日志，以及插件化压缩四件套。",
+          "updatedAt": "2026-11-29",
+          "summary": "ReAct 风格主循环伪代码与宿主边界；Turn/Step 生命周期、Session/Agent/Capability 三域事件、不可变多代 JSONL 日志，以及插件化压缩四件套。",
           "tags": ["Agent Loop", "Event Sourcing", "Compaction"]
         },
         {

@@ -1,6 +1,9 @@
 > [!NOTE] 分析基准
 > 本文基于 [openai/codex](https://github.com/openai/codex)（Apache-2.0 协议）仓库结构与文档整理，聚焦架构设计原理与模块边界，帮助建立对现代工业级 Coding Agent 的系统认知。
 
+> [!TIP] 先看懂最里面的循环
+> 先读 [ReAct 公共骨架](#/) 和 [本项目主循环伪代码](#/codex/core-and-loop)，再看下面的分层、插件与压缩机制。
+
 ## 1. Codex 是什么？它是一个完整的 Agent 吗？
 
 **是的，而且它不只是个命令行工具，而是一整套用 Rust 构建、可被多端嵌入的 Coding Agent 运行时底座**（核心 `codex-rs/` 包含约 140 个 Rust crate，外加 TypeScript / Python SDK）。

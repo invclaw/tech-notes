@@ -1,6 +1,9 @@
 > [!NOTE] 分析基准
 > 本文基于 [openclaw/openclaw](https://github.com/openclaw/openclaw)（MIT 协议，OpenClaw Foundation 维护）整理，聚焦整体架构设计原理与核心边界取舍。
 
+> [!TIP] 先看懂最里面的循环
+> 先读 [ReAct 公共骨架](#/) 和 [本项目主循环伪代码](#/openclaw/agent-loop)，再看下面的分层、插件与压缩机制。
+
 ## 1. OpenClaw 的本质定位与三大主张
 
 OpenClaw 不是单一渠道的聊天机器人，也不是绑定某家模型的 Agent 套壳，而是一个**运行在用户自有硬件上的多渠道 AI 控制面（Local Control Plane）**。

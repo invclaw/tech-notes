@@ -1,6 +1,9 @@
 > [!NOTE] 分析基准
 > 本文基于 [anomalyco/opencode](https://github.com/anomalyco/opencode)（MIT 协议）v2 架构源码梳理，与 [OpenClaw](#/openclaw/overview) 和 [Codex](#/codex/overview) 放在同一坐标系下进行架构级剖析。
 
+> [!TIP] 先看懂最里面的循环
+> 先读 [ReAct 公共骨架](#/) 和 [本项目主循环伪代码](#/opencode/loop-and-compaction)，再看下面的分层、插件与压缩机制。
+
 ## 1. OpenCode 是什么？核心架构特色
 
 **OpenCode** 是一款开源、**完全模型无关**的 AI Coding Agent，采用 **TypeScript / Bun Monorepo + Effect-TS 函数式并发内核 + Drizzle SQLite** 构建。

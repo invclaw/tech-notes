@@ -1,6 +1,35 @@
 > [!FOCUS] 核心抽象
 > Codex 没有把对话看成一维的“消息数组”，而是抽象出 **Thread（线程）→ Turn（回合）→ Item（结构化条目）** 三级模型，并围绕它构建了流式推理、上下文压缩、记忆摘要与扩展工具生态。
 
+
+## 先看运行骨架：Codex：ReAct 内核 + Turn / Item 执行状态
+
+先用 [公共 ReAct 骨架](#/) 对齐概念：**R = 模型推理与决策，A = 宿主执行动作，O = 结果进入下一次模型上下文**。以下为架构伪代码；函数名归纳职责，省略异常重试与部分生命周期分支，不代表实际 SDK。
+
+```python
+def run_codex(thread, user_input):
+    turn = thread.start_turn(user_input)
+    while not cancelled(turn):
+        accept_pending_input(turn)
+        context = prepare_context(thread)         # 预算、压缩与当前指令
+        jobs = []
+        for event in llm_stream(context, tools):   # R：一次模型请求
+            record_and_publish_item(event)
+            if complete_tool_call(event):
+                jobs.append(dispatch_with_policy(event))  # A：审批 / 沙箱 / 执行
+        observations = await_all_and_settle(jobs)
+        record_tool_results(observations)         # O：下一请求可见
+        if model_needs_follow_up() or has_pending_input(turn):
+            continue                              # 工具 / 插话 → 再采样
+        if stop_hooks_request_continuation():
+            continue
+        break
+    finish_turn_with_actual_outcome(turn)         # 完成、失败或取消分别记录
+```
+
+**是 ReAct 风格，Thread / Turn / Item 是承载它的状态模型。** 一次 Turn 可以包含多次模型请求；流式工具调用可在完整后启动，下一次采样前需结算相应结果。`response.completed` 与用户层 Turn 完成不是同一件事。 核对依据：[Codex run_turn 源码（核对版本）](https://github.com/openai/codex/blob/8b2a4a40a9fd10b7371ceaaf4d9b3d2cdcdef4df/codex-rs/core/src/session/turn.rs)。核对日期：2026-11-29。
+
+
 ## 1. Thread / Turn / Item 三级领域模型
 
 ```mermaid

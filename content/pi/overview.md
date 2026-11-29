@@ -1,6 +1,9 @@
 > [!NOTE] 分析基准
 > 本文基于 [earendil-works/pi](https://github.com/earendil-works/pi)（MIT 协议，Mario Zechner 主导）源码与官方文档梳理。[OpenClaw](#/openclaw/overview) 的官方 README 也明确致谢了 Pi 的设计启发。
 
+> [!TIP] 先看懂最里面的循环
+> 先读 [ReAct 公共骨架](#/) 和 [本项目主循环伪代码](#/pi/loop-and-compaction)，再看下面的分层、插件与压缩机制。
+
 ## 1. Pi 是什么？极简主义的“可塑型 Agent 底座”
 
 在所有主流开源 Agent 中，**Pi** 的哲学最鲜明、最克制：**“让工具适应你的工作流，而不是让你迁就工具。”**

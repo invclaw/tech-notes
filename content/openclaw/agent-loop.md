@@ -1,6 +1,38 @@
 > [!FOCUS] 核心定位
 > **Agent Loop** 是 OpenClaw 的单会话串行执行引擎，负责把一条输入消息转化为多轮推理、工具调用、流式输出与结果落盘；**Context Engine** 则是其中可插拔的上下文装配与压缩层。两者共同解决一个核心问题：**如何让长周期、多工具、可插话的 Agent 执行既不丢状态、又不失控**。
 
+
+## 先看运行骨架：OpenClaw：ReAct 内核 + 会话与交付管理
+
+先用 [公共 ReAct 骨架](#/) 对齐概念：**R = 模型推理与决策，A = 宿主执行动作，O = 结果进入下一次模型上下文**。以下为架构伪代码；函数名归纳职责，省略异常重试与部分生命周期分支，不代表实际 SDK。
+
+```python
+def run_openclaw(session, user_input):
+    with session.serial_writer():
+        record(user_input)
+        while True:                               # 外层：追问与收尾防漏
+            while True:                           # 内层：ReAct 风格循环
+                check_cancel_and_limits()
+                context = context_engine.assemble(history)
+                output = llm(context, tools)        # R
+                record(output)
+                observations = execute_batch_at_safe_boundaries(output.tool_calls)  # A
+                record(observations)               # O；跳过的调用也要补配对结果
+                decision = settle(output, observations, steering_queue)
+                if decision.hard_stop:
+                    return finish_with_reason(decision)
+                if decision.continue_running:
+                    inject_accepted_steering()
+                    continue                       # 工具结果 / 新指示 → 再推理
+                break
+            if accept_followup_or_final_steering():
+                continue
+            return finalize_delivery()
+```
+
+**是 ReAct 风格，但实际多了两层边界**：外层不能漏掉追问，工具批次内部要在安全点接纳插话。工具已经确认完成最终交付，也可能直接收尾；不能只按“没有 tool call”判断任务结束。`settle` 归纳正文中的终止规则。 核对依据：[OpenClaw 官方 Agent Loop](https://docs.openclaw.ai/concepts/agent-loop)。核对日期：2026-11-29。
+
+
 ## 1. 一次 Turn 的核心执行架构
 
 OpenClaw 把一次完整的 Agent 回合（Turn）拆分为清晰的分层管线，每一层只守一个核心职责：

@@ -4,6 +4,39 @@
 
 ---
 
+
+## 先看运行骨架：DeepSeek Harness：由事件日志驱动的 ReAct 默认实现
+
+先用 [公共 ReAct 骨架](#/) 对齐概念：**R = 模型推理与决策，A = 宿主执行动作，O = 结果进入下一次模型上下文**。以下为架构伪代码；函数名归纳职责，省略异常重试与部分生命周期分支，不代表实际 SDK。
+
+```python
+def run_dsh_turn(agent):
+    log("turn/start")
+    while work_is_owed(agent):
+        check_cancel()
+        accepted = pre_step(claim_inputs_and_assemble())
+        if accepted.rejected:
+            break                                 # 不启动这一个 Step
+        log("step/start")
+        prepared = prepare_model_call(accepted)    # 此时取消不提交候选输入
+        commit_accepted_input_and_system_updates()
+        context = derive_messages_from_log()       # 模型可见历史由日志派生
+        output = llm(prepared, context, tools)       # R
+        log_assistant_message(output)
+        observations = execute_guarded_tool_batch(output.tool_calls)  # A
+        log_tool_results(observations)              # O
+        log("step/end")
+        if tools_owe_next_request() or has_next_step_input():
+            continue                               # 下一 Step 再调用模型
+        if turn_stopping_hooks_request_more_work():
+            continue
+        break
+    log("turn/end")
+```
+
+**默认驱动是 ReAct 风格，“一切皆插件”说明这条循环也可以被替换。** 事件驱动解决拦截、记录与解耦，并没有消除模型—工具反馈回路；失败尝试另记日志，不能直接当成功的模型历史回放。 核对依据：[默认循环职责](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/README.md) · [Turn flow](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/architecture.md)。核对日期：2026-11-29。
+
+
 ## 1. Turn 与 Step 的生命周期与三域事件
 
 DeepSeek Harness 清晰区分 **Step（单次模型请求 + 它触发的工具批次）** 与 **Turn（零或多个 Step，从领取首条输入到不再欠下任何工作）**：

@@ -1,6 +1,9 @@
 > [!NOTE] 分析基准
 > 本文基于 [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（`dsh`，MIT 协议）官方中文架构文档与包结构梳理，作为「主流 Agent 解析」的第五个代表性架构样本。
 
+> [!TIP] 先看懂最里面的循环
+> 先读 [ReAct 公共骨架](#/) 和 [本项目主循环伪代码](#/deepseek-harness/loop-and-compaction)，再看下面的分层、插件与压缩机制。
+
 ## 1. DeepSeek Harness（`dsh`）的核心哲学：一切皆插件
 
 如果说 Pi 是“极简留白”、Codex 是“Rust 四层解耦”、OpenClaw 是“多渠道 Gateway 控制面”，那么 **DeepSeek Harness（`dsh`）** 则代表了第五条非常纯粹的架构路线：**「无特权内核 · 一切皆插件（Everything is a Plugin）」**。

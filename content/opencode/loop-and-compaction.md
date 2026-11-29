@@ -3,6 +3,35 @@
 
 ---
 
+
+## 先看运行骨架：OpenCode：ReAct 执行器外面包着门铃调度器
+
+先用 [公共 ReAct 骨架](#/) 对齐概念：**R = 模型推理与决策，A = 宿主执行动作，O = 结果进入下一次模型上下文**。以下为架构伪代码；函数名归纳职责，省略异常重试与部分生命周期分支，不代表实际 SDK。
+
+```python
+def on_input(session, message):
+    persist_to_inbox(session, message)
+    coordinator.wake(session)                     # 唤醒，不为每条消息并发开循环
+
+def drain_session(session):                        # 同一 Session 的单执行者
+    claim_admitted_work(session)
+    while current_turn_has_work():
+        accept_input_at_allowed_boundary()        # Step 中途与 Turn 间边界不同
+        context = prepare_context(session)
+        output, observations = stream_model_and_run_tools(context)  # R → A → O
+        persist_step(output, observations)
+        if needs_continuation(output) or has_steering():
+            continue                              # 仍然是结果 → 再请求模型
+        close_current_turn()
+        promote_next_queued_input_if_allowed()
+    run_idle_checks()
+
+# coordinator 在 drain / 收尾期间合并 wake；有新工作时继续或启动继任执行者
+```
+
+**门铃不是另一种推理算法，而是保证 ReAct 执行器单会话串行、不会漏输入的调度方式。** `stream_model_and_run_tools` 将一轮流式推理、授权和工具结算合写成一行；真实工具执行可与推流交叠。认领和恢复保护的是输入处理，不能据此推定外部工具副作用“恰好一次”。 核对依据：[门铃协调器](https://github.com/anomalyco/opencode/blob/4679fea038c4cd972c27a8b50dc8dcdb5e274aa1/packages/core/src/session/run-coordinator.ts) · [Step 执行](https://github.com/anomalyco/opencode/blob/4679fea038c4cd972c27a8b50dc8dcdb5e274aa1/packages/core/src/session/runner/step.ts)。核对日期：2026-11-29。
+
+
 ## 1. 执行循环：单 Fiber 门铃协调器（Doorbell Pattern）
 
 与 [OpenClaw 三层循环 + 退出前二次复查](#/openclaw/agent-loop) 解决的是同一个本质问题——**如何保证单个 Session 严格串行，同时在“刚刚决定结束”的并发缝隙里绝不漏掉新来的用户消息或插话（Steer）？**
