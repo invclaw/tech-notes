@@ -50,4 +50,4 @@ flowchart TD
 
 - **Guardian 上下文审查（`guardian-context`）**：在“每条命令都弹窗问人（烦死人）”和“全自动放行（太危险）”之间引入智能审查层——结合当前任务上下文与安全边界自动评估风险，低风险操作无感放行，越界或高风险操作升级给人类拍板。
 - **Git Worktree 隔离（`worktree`）**：支持为并行任务自动开辟独立的 Git Worktree 工作树，避免多个 Agent 任务同时改同一个工作目录互相踩踏。
-- **多 Agent 协作底座**：仓库内已内置 `agent-roles`（角色定义）、`agent-graph-store`（Agent 协作关系图）与 `message-board`（异步消息板与 MCP 桥接），为复杂工程任务的多角色分工提供底层支撑。
+- **多 Agent 协作底座**：仓库内已内置 `agent-roles`（角色定义）、`agent-graph-store`（Agent 协作关系图）与 `message-board`（异步消息板与 MCP 桥接），为复杂工程任务的多角色分工提供底层支撑（工具面与权限交集收敛原理详见 [2.2 子 Agent 线程树与多代理工具（V1/V2）](#/codex/core/subagents)）。

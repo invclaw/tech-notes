@@ -51,4 +51,4 @@ flowchart LR
   - 实验包已覆盖 **Playwright MCP、Chrome DevTools MCP、Stagehand**（Browser Use）以及原生 **CUA + Cua Driver**（Computer Use，带权限管理组合包），详见 [Browser Use 与 Computer Use](#/gui-automation/overview)。
 - **Subagent 与 Agent Teams**：
   - `subagent` 接缝背后可以千差万别——既可以本地派生一个子 Agent，也可以把一轮任务委派给外部其他产品；
-  - 根会话开启 **Agent Teams** 后，提供共享任务板与任务策略，配合普通 Subagent 控制工具实现身份、通信、发现、中断与收件箱等待。
+  - 根会话开启 **Agent Teams** 后，提供共享任务板与任务策略，配合普通 Subagent 控制工具实现身份、通信、发现、中断与收件箱等待（6 大后端契约及 `subagent` / `send_message` / `wait_agent` / `interrupt_agent` / `list_agents` 函数原理详见子页 [3.1 子 Agent 能力接缝、树形通信与控制工具原理](#/deepseek-harness/sandbox-ptc-gui/subagents)）。

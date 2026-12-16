@@ -74,6 +74,7 @@ OpenClaw 不鼓励无约束的“多 Agent 自由群聊”（极易陷入死循�
 - **总控角色（Coordinator）**作为面向人类的唯一接口，负责拆解问题、挑选合适的专家 Agent 派发有界任务、验收产出并汇总交付；
 - **专家角色（Researcher / Writer / Reviewer 等）**被策略禁止继续向外派生子 Agent，只负责交付结果与证据，天然切断无限递归委派的风险；
 - 专家的操作规程写在核心指令文件中，确保即使在轻量级派生子会话里也能稳定生效，不依赖完整人格加载。
+- 关于子 Agent 的底层派生队列、上下文 `isolated`/`fork` 降级、六阶段 Yield 交接，以及 `sessions_spawn` / `sessions_yield` / `sessions_send` / `subagents` 核心函数原理，详见子页 [3.1 子 Agent 派生、Yield 交接与核心工具原理](#/openclaw/sessions-and-agents/subagents)。
 
 ## 4. 会话归档与存储韧性
 - **无临时明文落盘的流式读取**：历史会话压缩归档后，查询、统计与记忆索引都直接流式解压读取所需字节区间，既不向临时目录释放明文副本（防敏感信息残留），又强制解压体积上限（防压缩炸弹拖垮宿主机）。

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 580" width="980" height="580" role="img" aria-label="五大主流开源 Agent 子 Agent 架构与核心调用工具全景对照">
+  <defs>
+    <linearGradient id="sa-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="sa-shadow" x="-3%" y="-5%" width="106%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="sa-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="580" rx="14" fill="url(#sa-bg)" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="490" y="33" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">五大主流 Agent 子 Agent 架构全景：承载形态 · 核心调用函数 · 唤醒模型</text>
+
+  <!-- Top Common 4-Phase Backbone -->
+  <g filter="url(#sa-shadow)">
+    <rect x="24" y="48" width="932" height="94" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+
+    <rect x="40" y="64" width="204" height="62" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.4"/>
+    <text x="142" y="85" text-anchor="middle" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" font-weight="700">1. 派发与隔离准入</text>
+    <text x="142" y="103" text-anchor="middle" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">校验深度/并发/权限子集</text>
+    <text x="142" y="117" text-anchor="middle" fill="#2563eb" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">决定 fresh/isolated 或 fork</text>
+
+    <line x1="246" y1="95" x2="269" y2="95" stroke="#475569" stroke-width="1.8" marker-end="url(#sa-arr)"/>
+
+    <rect x="272" y="64" width="204" height="62" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+    <text x="374" y="85" text-anchor="middle" fill="#115e59" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" font-weight="700">2. 非阻塞后台运行</text>
+    <text x="374" y="103" text-anchor="middle" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">立即返回 sessionID / task_name</text>
+    <text x="374" y="117" text-anchor="middle" fill="#0f766e" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">子级独立跑 ReAct 工具循环</text>
+
+    <line x1="478" y1="95" x2="501" y2="95" stroke="#475569" stroke-width="1.8" marker-end="url(#sa-arr)"/>
+
+    <rect x="504" y="64" width="204" height="62" rx="8" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.4"/>
+    <text x="606" y="85" text-anchor="middle" fill="#5b21b6" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" font-weight="700">3. 禁止轮询 · 事件唤醒</text>
+    <text x="606" y="103" text-anchor="middle" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">Yield 让权 / 门铃 / 信号 wait</text>
+    <text x="606" y="117" text-anchor="middle" fill="#7c3aed" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">收件箱/邮箱回投触发父级续跑</text>
+
+    <line x1="710" y1="95" x2="733" y2="95" stroke="#475569" stroke-width="1.8" marker-end="url(#sa-arr)"/>
+
+    <rect x="736" y="64" width="204" height="62" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+    <text x="838" y="85" text-anchor="middle" fill="#92400e" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" font-weight="700">4. 追问 · 插话 · 回收</text>
+    <text x="838" y="103" text-anchor="middle" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">同构本地会话可 Steer/Followup</text>
+    <text x="838" y="117" text-anchor="middle" fill="#b45309" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">级联取消 / 释放并发槽位</text>
+  </g>
+
+  <!-- Row 1, Card 1: OpenClaw -->
+  <g filter="url(#sa-shadow)">
+    <rect x="24" y="158" width="298" height="202" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+    <rect x="24" y="158" width="298" height="30" rx="12" fill="#2563eb"/>
+    <rect x="24" y="176" width="298" height="12" fill="#2563eb"/>
+    <text x="173" y="178" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">OpenClaw · Gateway 托管 + Yield</text>
+    <text x="38" y="207" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">载体：子 Session / ACP / 云端放置</text>
+    <text x="38" y="226" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 派发：sessions_spawn（默认 isolated）</text>
+    <text x="38" y="244" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 等待：sessions_yield 让权 / agents_wait</text>
+    <text x="38" y="262" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 通信：sessions_send（steer/followup/notify）</text>
+    <text x="38" y="280" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 控制：subagents（列表/级联 cancel）</text>
+    <rect x="38" y="294" width="270" height="52" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="48" y="312" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8" font-weight="700">核心护栏：深度默认 5 · 叶子剥工具</text>
+    <text x="48" y="328" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">Announce 逐级上浮 + 注入 Active Subagents</text>
+    <text x="48" y="341" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">继承 Sender 策略快照，严防越权派生</text>
+  </g>
+
+  <!-- Row 1, Card 2: Codex -->
+  <g filter="url(#sa-shadow)">
+    <rect x="341" y="158" width="298" height="202" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+    <rect x="341" y="158" width="298" height="30" rx="12" fill="#0f766e"/>
+    <rect x="341" y="176" width="298" height="12" fill="#0f766e"/>
+    <text x="490" y="178" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">Codex · Rust Thread 树 + V2 邮箱</text>
+    <text x="355" y="207" fill="#115e59" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">载体：子 CodexThread + LocalAgentControl</text>
+    <text x="355" y="226" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 派发：spawn_agent（V2 默认 fork_turns=all）</text>
+    <text x="355" y="244" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 通信：V2 拆 send_message 与 followup_task</text>
+    <text x="355" y="262" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 等待：wait_agent（V2 只等邮箱/Steer 信号）</text>
+    <text x="355" y="280" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 控制：interrupt_agent / stop_agent / list</text>
+    <rect x="355" y="294" width="270" height="52" rx="7" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="365" y="312" fill="#115e59" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8" font-weight="700">核心护栏：权限交集收敛 + spawn_guard</text>
+    <text x="365" y="328" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">V1 按 ThreadId + close_agent 显式释放槽位</text>
+    <text x="365" y="341" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">V2 层级 task_name + 邮箱 + Worktree 隔离</text>
+  </g>
+
+  <!-- Row 1, Card 3: OpenCode -->
+  <g filter="url(#sa-shadow)">
+    <rect x="658" y="158" width="298" height="202" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
+    <rect x="658" y="158" width="298" height="30" rx="12" fill="#7c3aed"/>
+    <rect x="658" y="176" width="298" height="12" fill="#7c3aed"/>
+    <text x="807" y="178" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">OpenCode · 单工具 + 门铃回投</text>
+    <text x="672" y="207" fill="#5b21b6" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">载体：SQLite Child Session + Effect Fiber</text>
+    <text x="672" y="226" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 单一工具：subagent（创建与追问合一）</text>
+    <text x="672" y="244" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 追问：传 sessionID 可续跑或切换角色/模型</text>
+    <text x="672" y="262" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 上下文：始终干净新建（禁 primary 角色）</text>
+    <text x="672" y="280" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">• 唤醒：推 &lt;background-result&gt; 按响门铃</text>
+    <rect x="672" y="294" width="270" height="52" rx="7" fill="#faf5ff" stroke="#d8b4fe"/>
+    <text x="682" y="312" fill="#5b21b6" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8" font-weight="700">核心护栏：深度默认 2 + 写前认领恢复</text>
+    <text x="682" y="328" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">先 prompt(resume:false) 再注册 Job 防竞态</text>
+    <text x="682" y="341" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">通配符权限断言 + 进程重启 rehydrate 续跑</text>
+  </g>
+
+  <!-- Row 2, Card 4: Pi -->
+  <g filter="url(#sa-shadow)">
+    <rect x="24" y="376" width="456" height="186" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+    <rect x="24" y="376" width="456" height="30" rx="12" fill="#b45309"/>
+    <rect x="24" y="394" width="456" height="12" fill="#b45309"/>
+    <text x="252" y="396" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">Pi · 内核零内置，官方扩展给出「子进程 / Durable」双范式</text>
+
+    <rect x="38" y="418" width="208" height="130" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="48" y="437" fill="#92400e" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">范式 A：CLI 扩展（子进程派）</text>
+    <text x="48" y="455" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• spawn 独立 pi --mode json</text>
+    <text x="48" y="472" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• 工具：subagent（同步返回）</text>
+    <text x="48" y="489" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• 三模式：single / tasks / chain</text>
+    <text x="48" y="506" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• 并发池限 4，单任务截断 50KB</text>
+    <text x="48" y="523" fill="#92400e" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• 信任确认防 .pi/agents 投毒</text>
+
+    <rect x="258" y="418" width="208" height="130" rx="8" fill="#fefce8" stroke="#fde047"/>
+    <text x="268" y="437" fill="#854d0e" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">范式 B：p4 插件（Durable 派）</text>
+    <text x="268" y="455" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• 原子事务建 Anchor+Conversation</text>
+    <text x="268" y="472" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• 单工具 6 动作：spawn/send/stop…</text>
+    <text x="268" y="489" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• fresh / fork 上下文 + 跨机 location</text>
+    <text x="268" y="506" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• tools 按命名空间白名单裁剪</text>
+    <text x="268" y="523" fill="#854d0e" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• 可选 wait 与 once 用完自动归档</text>
+  </g>
+
+  <!-- Row 2, Card 5: DeepSeek Harness -->
+  <g filter="url(#sa-shadow)">
+    <rect x="500" y="376" width="456" height="186" rx="12" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+    <rect x="500" y="376" width="456" height="30" rx="12" fill="#4338ca"/>
+    <rect x="500" y="394" width="456" height="12" fill="#4338ca"/>
+    <text x="728" y="396" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">DeepSeek Harness · 能力接缝 ctx.subagents + 树形控制</text>
+
+    <rect x="514" y="418" width="212" height="130" rx="8" fill="#eef2ff" stroke="#a5b4fc"/>
+    <text x="524" y="437" fill="#312e81" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">统一 Activation + 6 大后端</text>
+    <text x="524" y="455" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• 进程内：spawn / fork（可续跑）</text>
+    <text x="524" y="472" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• 进程外：ACP / Codex / Claude / SDK</text>
+    <text x="524" y="489" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• 双交付：parent 通知 / caller (PTC)</text>
+    <text x="524" y="506" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• 树路径：lead / reviewer/checker</text>
+    <text x="524" y="523" fill="#312e81" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• maxDepth 默认 1 + 树根共享名额池</text>
+
+    <rect x="736" y="418" width="206" height="130" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="746" y="437" fill="#4c1d95" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">委派 + 树级控制四件套</text>
+    <text x="746" y="455" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• subagent：启动返回路径名不阻塞</text>
+    <text x="746" y="472" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• send_message：运行 Steer/离线冷启</text>
+    <text x="746" y="489" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• wait_agent：等收件箱不消费防忙等</text>
+    <text x="746" y="506" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5">• interrupt_agent：仅限后代分级停</text>
+    <text x="746" y="523" fill="#4c1d95" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• list_agents：前序树遍历 + 水位</text>
+  </g>
+</svg>

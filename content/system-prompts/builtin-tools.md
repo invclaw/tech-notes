@@ -51,7 +51,7 @@ flowchart LR
 | **`request_user_input`** | 向用户发起结构化提问等待决策。 | `questions[]`（问题与选项） |
 | **`view_image`** | 查看本地图片文件以进行多模态分析。 | `path`（图片路径） |
 | **`tool_search`** | 按需检索并动态激活延迟加载的扩展/MCP 工具。 | `query`、`limit?` |
-| **多 Agent 与窗口控制** | `multi_agents`（派生/通信/等待子 Agent）、`get_context_remaining`、`new_context_window`、`list_available_plugins_to_install`、`request_plugin_install` | 对应角色/任务参数与插件标识 |
+| **多 Agent 与窗口控制** | [`multi_agents`](#/codex/core/subagents)（V1/V2：`spawn_agent` / `send_message` / `followup_task` / `wait_agent` 等）、`get_context_remaining`、`new_context_window`、`list_available_plugins_to_install`、`request_plugin_install` | 对应角色/任务路径/历史分叉参数与插件标识 |
 
 ---
 
@@ -64,7 +64,7 @@ flowchart LR
 | **文件与代码编辑** | `read`、`edit`、`write`、`patch`、`file-diff` | `read(path, offset?, limit?)` 同时支持**读文件和列目录**（默认上限 2000 行/项）；`edit(path, oldString, newString, replaceAll?)` 精确替换；`patch` 支持补丁块 |
 | **代码与历史检索** | `glob`、`grep`、`session-search` | `glob`/`grep` 查项目代码；`session-search` 全文检索历史会话 |
 | **命令执行** | `shell` | `shell(command, workdir?, timeout?, background?)`：**前台超时自动转为后台继续跑**，后台超时则停止，返回 `shellID` 与 `exitCode` |
-| **子 Agent 与规划** | `subagent`、`todo`、`question`、`skill` | `subagent(agent, description, prompt, model?, sessionID?)`：传 `sessionID` 可向运行中或已结束的子 Agent 发追问；`todo` 维护任务列表；`skill` 按需加载技能 |
+| **子 Agent 与规划** | [`subagent`](#/opencode/agents-and-permissions/subagents)、`todo`、`question`、`skill` | `subagent(agent, description, prompt, model?, sessionID?)`：传 `sessionID` 可向运行中或已结束的子 Agent 发追问；`todo` 维护任务列表；`skill` 按需加载技能 |
 | **联网、媒体与扩展** | `websearch`、`webfetch`、`image-generate`、`video-generate`、`artifact`、`automation`、`mcp-resource`、`browser`（官方插件） | 覆盖网页抓取搜索、多模态生成、产物管理、自动化与浏览器控制 |
 
 ---
@@ -77,7 +77,7 @@ flowchart LR
 |---|---|---|
 | **`group:runtime`** | `exec`（别名 `bash`）、`process`、`code_execution` | 命令执行、后台进程日志/交互/中止、代码模式 |
 | **`group:fs`** | `read`、`write`、`edit`、`apply_patch` | 文件读写与补丁编辑（沙箱内经 FsBridge 校验） |
-| **`group:sessions`** | `sessions_list`、`sessions_history`、`sessions_search`、`sessions_send`、`sessions_spawn`、`sessions_yield`、`subagents`、`session_status` | 跨会话查询、派生子 Agent、主动挂起等待回报 |
+| **`group:sessions`** | `sessions_list`、`sessions_history`、`sessions_search`、`sessions_send`、`sessions_spawn`、`sessions_yield`、`subagents`、`session_status` | 跨会话查询、派生子 Agent、主动挂起等待回报（核心函数原理见 [OpenClaw 子 Agent 专题](#/openclaw/sessions-and-agents/subagents)） |
 | **`group:memory`** | `memory_search`、`memory_get` | 检索与读取分层记忆（`MEMORY.md` / 每日笔记） |
 | **`group:web`** | `web_search`、`x_search`、`web_fetch` | 联网搜索与抓取（触发[轮次内污点传播](#/openclaw/memory/recall-and-security)） |
 | **`group:ui`** | `browser`、`screen`、`terminal`、`canvas`、`progress_card`、`show_widget` | 浏览器自动化、面板布局展示（仅展示不点击）、进度卡片与内嵌组件 |

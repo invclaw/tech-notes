@@ -65,3 +65,4 @@ Codex 并没有把一切都塞进通用 Bash 命令里，而是按高频工程�
 - **专用补丁编辑（`apply_patch`）**：用结构化 diff 补丁代替整文件重写，大幅降低长文件修改时的 token 消耗与幻觉破坏率；
 - **代码执行模式（`code_mode`）**：允许模型在受限运行时内编写并执行紧凑脚本编排多步操作，减少“每查一步来回一轮 LLM”的往返开销；
 - **标准生态接入**：原生内置 **MCP 客户端**（统一挂载外部工具与数据源）、**`AGENTS.md` 分层指令加载**（按目录层级自动发现仓库规范）、**Skills 技能包**、**Hooks 生命周期钩子**以及 **插件宿主（Plugin Host）**。
+- **多 Agent 线程树协作**：原生支持将子 Agent 建模为独立 `CodexThread` 并通过 V1/V2 多代理工具面（`spawn_agent` / `send_message` / `followup_task` / `wait_agent` 等）协同，详见子页 [2.2 子 Agent 线程树与多代理工具（V1/V2）](#/codex/core/subagents)。

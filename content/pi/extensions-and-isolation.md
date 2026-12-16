@@ -9,7 +9,8 @@
 在 Pi 中，**Extensions** 是直接加载到 Pi 进程内的 TypeScript 模块，拥有极高的定制自由度：
 - 可注册自定义工具、斜杠命令、快捷键、自定义模型 Provider、事件监听（如介入 `session_before_compact` 改写压缩策略）、自定义终端渲染器与交互 UI；
 - 配合 **Skills（按需加载的领域指令与附带脚本）**、**Prompt Templates（输入展开模板）** 与 **Themes**，可以整体打包为 **Pi Packages** 通过 npm 或 Git 分发；
-- 加载项目级配置与扩展前，Pi 会先完成 **Project Trust（项目信任判定）**，防止打开陌生仓库时自动执行不受信任的项目脚本。
+- 加载项目级配置与扩展前，Pi 会先完成 **Project Trust（项目信任判定）**，防止打开陌生仓库时自动执行不受信任的项目脚本；
+- 官方仓库正是基于这套扩展与插件底座，提供了两套截然不同的子 Agent 标杆实现（CLI 独立子进程三模式编排 vs `p4` Durable 原子会话插件），核心函数原理详见子页 [4.1 子 Agent 的两种扩展范式（子进程 vs Durable）](#/pi/extensions-and-isolation/subagents)。
 
 ---
 

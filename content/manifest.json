@@ -52,9 +52,20 @@
           "title": "03 · Session 路由与多 Agent 隔离",
           "file": "openclaw/sessions-and-agents.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "多入口会话路由与隐私隔离、多 Agent 三件套物理隔离、创建者归属与有界团队协作。",
-          "tags": ["Session", "Multi-Agent", "路由隔离"]
+          "updatedAt": "2026-12-16",
+          "summary": "多入口会话路由与隐私隔离、多 Agent 三件套物理隔离、创建者归属与有界团队协作（下设 3.1 子 Agent 派生与工具原理专题）。",
+          "tags": ["Session", "Multi-Agent", "路由隔离"],
+          "children": [
+            {
+              "slug": "sessions-and-agents/subagents",
+              "title": "3.1 子 Agent 派生、Yield 交接与核心工具原理",
+              "file": "openclaw/subagents.md",
+              "status": "done",
+              "updatedAt": "2026-12-16",
+              "summary": "拆解 sessions_spawn、sessions_yield、sessions_send、subagents 与 agents_wait 的底层状态流转、上下文 fork 降级、六阶段 Yield 交接与嵌套深度剥权机制。",
+              "tags": ["Subagent", "sessions_spawn", "sessions_yield", "sessions_send"]
+            }
+          ]
         },
         {
           "slug": "memory",
@@ -156,8 +167,8 @@
           "title": "02 · Thread/Turn 模型、核心循环与压缩",
           "file": "codex/core-and-loop.md",
           "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "ReAct 风格主循环伪代码与宿主边界；Thread/Turn/Item 三级领域模型、turn/steer 插话、双轨压缩总览，以及 apply_patch/Code Mode/MCP 生态（下设 2.1 压缩机制专题）。",
+          "updatedAt": "2026-12-16",
+          "summary": "ReAct 风格主循环伪代码与宿主边界；Thread/Turn/Item 三级领域模型、turn/steer 插话、双轨压缩总览，以及 apply_patch/Code Mode/MCP 生态（下设 2.1 压缩机制、2.2 子 Agent 与多代理工具专题）。",
           "tags": ["Thread/Turn", "Compaction", "Code Mode", "MCP"],
           "children": [
             {
@@ -168,6 +179,15 @@
               "updatedAt": "2026-11-21",
               "summary": "三条压缩路线（远端 V2 / 本地摘要 / 预算重置）、后台投机预压缩、新窗口五层重建实例与 WorldState 增量基线机制。",
               "tags": ["Compaction", "Remote V2", "WorldState"]
+            },
+            {
+              "slug": "core/subagents",
+              "title": "2.2 子 Agent 线程树与多代理工具（V1/V2）",
+              "file": "codex/subagents.md",
+              "status": "done",
+              "updatedAt": "2026-12-16",
+              "summary": "剖析 CodexThread 线程树、LocalAgentControl 权限交集与并发护栏，以及 spawn_agent、send_message、followup_task、wait_agent、interrupt/stop/close_agent 从 V1 到 V2 的演进原理。",
+              "tags": ["Subagent", "spawn_agent", "send_message", "wait_agent"]
             }
           ]
         },
@@ -222,9 +242,20 @@
           "title": "03 · 多 Agent、权限引擎与快照回滚",
           "file": "opencode/agents-and-permissions.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "build/plan/@general 角色分工、跨机器隔离通配符权限引擎、无人值守收敛，以及隐藏 Git 快照时光机与无沙箱边界对比。",
-          "tags": ["Permission", "Snapshot", "Multi-Agent"]
+          "updatedAt": "2026-12-16",
+          "summary": "build/plan/@general 角色分工、跨机器隔离通配符权限引擎、无人值守收敛，以及隐藏 Git 快照时光机与无沙箱边界对比（下设 3.1 子 Agent 执行与门铃回投专题）。",
+          "tags": ["Permission", "Snapshot", "Multi-Agent"],
+          "children": [
+            {
+              "slug": "agents-and-permissions/subagents",
+              "title": "3.1 子 Agent 后台执行、追问与门铃回投原理",
+              "file": "opencode/subagents.md",
+              "status": "done",
+              "updatedAt": "2026-12-16",
+              "summary": "深入拆解单一 subagent 工具的深度/权限校验、resume:false 防竞态启动、sessionID 追问热切换、SubagentJob 崩溃重水合与门铃回投机制。",
+              "tags": ["Subagent", "subagent", "Doorbell", "rehydrate"]
+            }
+          ]
         },
         {
           "slug": "server-and-ecosystem",
@@ -277,9 +308,20 @@
           "title": "04 · 扩展体系、外置隔离与供应链加固",
           "file": "pi/extensions-and-isolation.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "全权 TS Extensions 与资源包、4 种外置沙箱模式（含凭据代换代理与 Gondolin MicroVM），以及 npm 零脚本供应链加固。",
-          "tags": ["Extensions", "Gondolin", "供应链安全"]
+          "updatedAt": "2026-12-16",
+          "summary": "全权 TS Extensions 与资源包、4 种外置沙箱模式（含凭据代换代理与 Gondolin MicroVM），以及 npm 零脚本供应链加固（下设 4.1 子 Agent 双范式专题）。",
+          "tags": ["Extensions", "Gondolin", "供应链安全"],
+          "children": [
+            {
+              "slug": "extensions-and-isolation/subagents",
+              "title": "4.1 子 Agent 的两种扩展范式（子进程 vs Durable）",
+              "file": "pi/subagents.md",
+              "status": "done",
+              "updatedAt": "2026-12-16",
+              "summary": "对比 Pi 官方两套子 Agent 标杆实现：CLI 扩展的独立 pi 子进程三模式并发/链式调度，以及 p4 插件的 Durable 原子事务与六动作工具设计。",
+              "tags": ["Subagent", "subagent", "子进程", "Durable"]
+            }
+          ]
         }
       ]
     },
@@ -314,9 +356,20 @@
           "title": "03 · 三端沙箱、PTC 运行时与 GUI 接缝",
           "file": "deepseek-harness/sandbox-ptc-gui.md",
           "status": "done",
-          "updatedAt": "2026-11-23",
-          "summary": "Linux bwrap→Landlock / macOS Seatbelt / Windows 原始 ACL 受限令牌取舍、PTC run_code 运行时，以及独占注册的 Browser/Computer Use。",
-          "tags": ["Sandbox", "PTC", "Browser Use", "Computer Use"]
+          "updatedAt": "2026-12-16",
+          "summary": "Linux bwrap→Landlock / macOS Seatbelt / Windows 原始 ACL 受限令牌取舍、PTC run_code 运行时，以及独占注册的 Browser/Computer Use（下设 3.1 子 Agent 能力接缝与控制工具专题）。",
+          "tags": ["Sandbox", "PTC", "Browser Use", "Computer Use"],
+          "children": [
+            {
+              "slug": "sandbox-ptc-gui/subagents",
+              "title": "3.1 子 Agent 能力接缝、树形通信与控制工具原理",
+              "file": "deepseek-harness/subagents.md",
+              "status": "done",
+              "updatedAt": "2026-12-16",
+              "summary": "剖析 ctx.subagents 六大进程内/外后端、parent/caller 双交付策略，以及 subagent、send_message、wait_agent、interrupt_agent、list_agents 底层实现原理。",
+              "tags": ["Subagent", "send_message", "wait_agent", "Agent Teams"]
+            }
+          ]
         },
         {
           "slug": "wire-extensions",
