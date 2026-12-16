@@ -695,6 +695,43 @@
       ]
     },
     {
+      "id": "a2ui",
+      "category": "Agent 基建",
+      "name": "A2UI：Agent 原生生成式 UI 协议",
+      "status": "done",
+      "description": "一手规范级剖析 Google 开源的 A2UI v1.0（Agent-to-User Interface）声明式原生 UI 协议：Data-Not-Code 安全边界、扁平邻接表与 JSON Pointer 双向绑定、双向函数 RPC、Express 推理格式解耦，以及与 A2A / AG-UI / MCP Apps 的四层协同。",
+      "tags": ["A2UI", "Generative UI", "Catalog", "Express DSL", "MCP Apps"],
+      "docs": [
+        {
+          "slug": "overview",
+          "title": "01 · A2UI 全景、设计哲学与生成式 UI 光谱",
+          "file": "a2ui/overview.md",
+          "status": "done",
+          "updatedAt": "2026-12-16",
+          "summary": "为什么需要“用数据而非代码描述界面”的 A2UI、三大设计哲学、生成式 UI 光谱横评（静态 UI / A2UI / MCP Apps / 自由 HTML），以及与 GUI 自动化的镜像边界。",
+          "tags": ["A2UI", "设计哲学", "生成式 UI 光谱"]
+        },
+        {
+          "slug": "protocol-and-dataflow",
+          "title": "02 · v1.0 协议模型、双向绑定与函数 RPC",
+          "file": "a2ui/protocol-and-dataflow.md",
+          "status": "done",
+          "updatedAt": "2026-12-16",
+          "summary": "v0.8→v0.9→v1.0 演进对照、6 种下行与 4 种上行双工信封、扁平邻接表与 @path 双向绑定真实报文、@ 保留前缀隔离，以及 Basic Catalog 18 组件与 15 安全函数。",
+          "tags": ["v1.0 规范", "邻接表", "Data Model", "双向 RPC"]
+        },
+        {
+          "slug": "catalog-inference-ecosystem",
+          "title": "03 · Catalog 治理、Express 推理格式与协议协同",
+          "file": "a2ui/catalog-inference-ecosystem.md",
+          "status": "done",
+          "updatedAt": "2026-12-16",
+          "summary": "Wire JSON 与 Express 推理格式解耦（省 ~3x Token）、Mixable Catalogs 治理与六大跨端原生 Renderer，以及与 A2A、AG-UI、MCP/MCP Apps 的四大官方集成模式。",
+          "tags": ["Express DSL", "Mixable Catalogs", "A2A", "AG-UI", "MCP"]
+        }
+      ]
+    },
+    {
       "id": "inference-engines",
       "category": "AI Infra 底层原理",
       "name": "大模型推理引擎解析",

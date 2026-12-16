@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" role="img" aria-label="A2UI v1.0 端到端架构：Agent 服务端推理编译、传输无关通道与客户端原生渲染器">
+  <defs>
+    <linearGradient id="a2ui-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="a2ui-shadow" x="-3%" y="-5%" width="106%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="a2ui-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="a2ui-arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="a2ui-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="540" rx="14" fill="url(#a2ui-bg)" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="490" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">A2UI v1.0 端到端架构：数据驱动 UI · 零可执行代码 · 原生跨端渲染</text>
+
+  <!-- Left Panel: Agent / Server Side -->
+  <g filter="url(#a2ui-shadow)">
+    <rect x="24" y="54" width="288" height="346" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+    <rect x="24" y="54" width="288" height="32" rx="12" fill="#2563eb"/>
+    <rect x="24" y="74" width="288" height="12" fill="#2563eb"/>
+    <text x="168" y="75" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">Agent 服务端（不可信 / 跨边界）</text>
+
+    <rect x="40" y="100" width="256" height="68" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="52" y="120" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="700">1. PromptGenerator（能力协商）</text>
+    <text x="52" y="138" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">读取客户端 supportedCatalogIds</text>
+    <text x="52" y="154" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">将组件签名与示例注入系统提示词</text>
+
+    <line x1="168" y1="168" x2="168" y2="188" stroke="#2563eb" stroke-width="1.8" marker-end="url(#a2ui-arr-b)"/>
+
+    <rect x="40" y="190" width="256" height="76" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="52" y="210" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="700">2. LLM / 决策模型推理输出</text>
+    <text x="52" y="228" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">• Direct JSON：&lt;a2ui-json&gt;...&lt;/a2ui-json&gt;</text>
+    <text x="52" y="244" fill="#2563eb" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">• Express DSL：&lt;a2ui&gt;紧凑语法(省 ~3x Token)</text>
+    <text x="52" y="258" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">仅描述组件与数据，绝不输出 HTML/JS</text>
+
+    <line x1="168" y1="266" x2="168" y2="286" stroke="#2563eb" stroke-width="1.8" marker-end="url(#a2ui-arr-b)"/>
+
+    <rect x="40" y="288" width="256" height="96" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="52" y="308" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="700">3. 流式解析、编译与 Schema 校验</text>
+    <text x="52" y="326" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">• Parser 增量修复截断块并编译为 Wire JSON</text>
+    <text x="52" y="343" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">• 校验 JSON Schema + 邻接表引用完整性</text>
+    <text x="52" y="360" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">• 失败时自动回传错误给模型自我修正</text>
+    <text x="52" y="375" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">MIME: application/a2ui+json（v1.0）</text>
+  </g>
+
+  <!-- Center Panel: Transport-Agnostic Wire Boundary -->
+  <g filter="url(#a2ui-shadow)">
+    <rect x="342" y="54" width="236" height="346" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="1.6" stroke-dasharray="6 3"/>
+    <rect x="342" y="54" width="236" height="32" rx="12" fill="#b45309"/>
+    <rect x="342" y="74" width="236" height="12" fill="#b45309"/>
+    <text x="460" y="75" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.8" font-weight="700">信任边界 · 传输无关 Wire 通道</text>
+
+    <!-- Downlink box -->
+    <rect x="356" y="102" width="208" height="128" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="460" y="120" text-anchor="middle" fill="#92400e" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">Agent → Renderer（6 种信封）</text>
+    <text x="366" y="138" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• createSurface（支持单帧内联）</text>
+    <text x="366" y="154" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• updateComponents（扁平邻接表）</text>
+    <text x="366" y="170" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• updateDataModel（JSON Pointer）</text>
+    <text x="366" y="186" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• deleteSurface（销毁释放）</text>
+    <text x="366" y="202" fill="#b45309" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• callRendererFunction（双向 RPC）</text>
+    <text x="366" y="218" fill="#b45309" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• agentFunctionResponse</text>
+
+    <!-- Transport pills -->
+    <rect x="356" y="242" width="208" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="460" y="259" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8" font-weight="700">任意底层传输绑定</text>
+    <text x="460" y="276" text-anchor="middle" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">A2A · AG-UI · MCP · SSE · WebSocket</text>
+
+    <!-- Uplink box -->
+    <rect x="356" y="298" width="208" height="86" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="460" y="316" text-anchor="middle" fill="#115e59" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">Renderer → Agent（4 种回传）</text>
+    <text x="366" y="334" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• action（用户点击事件 + 绑定上下文）</text>
+    <text x="366" y="350" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• callAgentFunction（调远端函数）</text>
+    <text x="366" y="366" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• rendererFunctionResponse / error</text>
+  </g>
+
+  <!-- Arrows between Left and Center -->
+  <line x1="312" y1="164" x2="340" y2="164" stroke="#2563eb" stroke-width="2" marker-end="url(#a2ui-arr-b)"/>
+  <line x1="340" y1="340" x2="312" y2="340" stroke="#0f766e" stroke-width="2" marker-end="url(#a2ui-arr-t)"/>
+
+  <!-- Arrows between Center and Right -->
+  <line x1="578" y1="164" x2="606" y2="164" stroke="#2563eb" stroke-width="2" marker-end="url(#a2ui-arr-b)"/>
+  <line x1="606" y1="340" x2="578" y2="340" stroke="#0f766e" stroke-width="2" marker-end="url(#a2ui-arr-t)"/>
+
+  <!-- Right Panel: Client Native Renderer -->
+  <g filter="url(#a2ui-shadow)">
+    <rect x="608" y="54" width="348" height="346" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+    <rect x="608" y="54" width="348" height="32" rx="12" fill="#0f766e"/>
+    <rect x="608" y="74" width="348" height="12" fill="#0f766e"/>
+    <text x="782" y="75" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">宿主客户端（可信域 · 原生 Renderer SDK）</text>
+
+    <!-- Surface & Dual Buffers -->
+    <rect x="624" y="100" width="152" height="100" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="700" y="119" text-anchor="middle" fill="#115e59" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">组件邻接表（结构）</text>
+    <text x="634" y="137" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">id: "root" → Card</text>
+    <text x="634" y="152" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">form → [email, btn]</text>
+    <text x="634" y="167" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">@checks 本地实时校验</text>
+    <text x="634" y="182" fill="#0f766e" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">流式增量合并防闪烁</text>
+
+    <rect x="788" y="100" width="152" height="100" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="864" y="119" text-anchor="middle" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">Data Model（状态）</text>
+    <text x="798" y="137" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">/contact/email</text>
+    <text x="798" y="152" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">/contact/subscribe</text>
+    <text x="798" y="167" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">@path 双向响应绑定</text>
+    <text x="798" y="182" fill="#2563eb" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">输入 0 延迟本地更新</text>
+
+    <!-- Catalog Whitelist -->
+    <rect x="624" y="212" width="316" height="82" rx="8" fill="#faf5ff" stroke="#c4b5fd"/>
+    <text x="782" y="231" text-anchor="middle" fill="#5b21b6" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.6" font-weight="700">可混编组件目录白名单（Mixable Catalogs）</text>
+    <text x="636" y="249" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• Basic Catalog（18 组件 + 15 函数）+ 企业自定义设计系统</text>
+    <text x="636" y="265" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 解析序：组件 @catalogId → Surface catalogId（无则报错）</text>
+    <text x="636" y="281" fill="#5b21b6" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">• 宿主控制全部真实组件实现、品牌主题与 PII 隔离</text>
+
+    <!-- Native Frameworks -->
+    <rect x="624" y="306" width="316" height="78" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="782" y="325" text-anchor="middle" fill="#14532d" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.6" font-weight="700">跨平台原生组件渲染（无需 WebView / iframe）</text>
+    <rect x="636" y="336" width="88" height="34" rx="6" fill="#ffffff" stroke="#86efac"/>
+    <text x="680" y="357" text-anchor="middle" fill="#14532d" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6" font-weight="600">React / Lit</text>
+    <rect x="738" y="336" width="88" height="34" rx="6" fill="#ffffff" stroke="#86efac"/>
+    <text x="782" y="357" text-anchor="middle" fill="#14532d" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6" font-weight="600">Angular/Flutter</text>
+    <rect x="840" y="336" width="88" height="34" rx="6" fill="#ffffff" stroke="#86efac"/>
+    <text x="884" y="357" text-anchor="middle" fill="#14532d" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6" font-weight="600">SwiftUI/Compose</text>
+  </g>
+
+  <!-- Bottom Security & Design Takeaways Bar -->
+  <g filter="url(#a2ui-shadow)">
+    <rect x="24" y="416" width="932" height="106" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="40" y="440" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" font-weight="700">A2UI 核心安全与工程边界（为什么比“让 LLM 直接吐 HTML/JS”更适合生产跨边界场景？）</text>
+
+    <rect x="40" y="452" width="290" height="56" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="52" y="471" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2" font-weight="700">1. 安全信任边界（Data, Not Code）</text>
+    <text x="52" y="488" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">远端 Agent 只能组合宿主白名单组件；</text>
+    <text x="52" y="501" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">零任意脚本执行、天然防 XSS 与样式污染</text>
+
+    <rect x="345" y="452" width="290" height="56" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="357" y="471" fill="#115e59" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2" font-weight="700">2. 扁平流式 + 结构数据解耦</text>
+    <text x="357" y="488" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">邻接表按 ID 引用，边生成边渐进渲染；</text>
+    <text x="357" y="501" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">改数据只推 updateDataModel 不重绘树</text>
+
+    <rect x="650" y="452" width="290" height="56" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="662" y="471" fill="#92400e" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2" font-weight="700">3. 推理格式与线缆协议彻底分离</text>
+    <text x="662" y="488" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">模型可写紧凑 Express DSL 省 Token 降错，</text>
+    <text x="662" y="501" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.3">线缆与所有端侧仍统一标准 v1.0 JSON</text>
+  </g>
+</svg>

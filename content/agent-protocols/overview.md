@@ -61,4 +61,5 @@ sequenceDiagram
 > [!NOTE] 本专题阅读导览
 > - 深入 **MCP `2026-07-28` 无状态架构大重构、二代 Streamable HTTP 与 MRTR 反问机制** → 下一篇 [02 · MCP 架构演进：无状态与 MRTR](#/agent-protocols/mcp-architecture)；
 > - 深入 **MCP Schema 膨胀治理、OAuth 2.1（CIMD 替代 DCR）与六大安全防线** → [03 · MCP 生产治理、OAuth 2.1 与安全防线](#/agent-protocols/mcp-governance-and-security)；
-> - 深入 **ACP v1/v2、A2A v1.0 协议细节、最小 Wire 报文与五大开源 Agent 落地映射** → [04 · ACP 与 A2A 深度解析及五大 Agent 映射](#/agent-protocols/acp-and-a2a)。
+> - 深入 **ACP v1/v2、A2A v1.0 协议细节、最小 Wire 报文与五大开源 Agent 落地映射** → [04 · ACP 与 A2A 深度解析及五大 Agent 映射](#/agent-protocols/acp-and-a2a)；
+> - 深入 **Agent 原生生成式 UI 协议及与 A2A / AG-UI / MCP Apps 的四层协同** → [A2UI：Agent 原生生成式 UI 协议](#/a2ui/overview)。

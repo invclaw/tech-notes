@@ -19,3 +19,5 @@
 
 > [!TIP] 工程选型黄金法则（能轻则轻）
 > **优先直接调 API / CLI → 没有 API 再用 Browser Use（AXTree 优先）→ 只有必须跨出浏览器操作桌面软件或 Canvas 画面时，才升级到纯视觉 Computer Use。**
+>
+> 如果场景不是“操作已有老界面”，而是让 Agent **反向动态生成安全可控的原生交互界面**给用户使用，请看镜像专题 → [A2UI：Agent 原生生成式 UI 协议](#/a2ui/overview)。
