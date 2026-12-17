@@ -196,9 +196,9 @@
           "title": "03 · App-Server 与 Exec-Server 双服务层",
           "file": "codex/app-and-exec-server.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "App-Server JSON-RPC 协议与断线审批重放，以及 Exec-Server 如何实现本地/远端透明执行、Shell 快照复用与防软链文件访问。",
-          "tags": ["App-Server", "Exec-Server", "JSON-RPC"]
+          "updatedAt": "2026-12-17",
+          "summary": "App-Server JSON-RPC 协议与断线审批重放、两级 OS 线程写锁，以及 Exec-Server 的控制面/执行面划界、Stdio/WS/Noise Relay 通道、process/*/fs/* 方法面与 RequestLanes 双车道防饿死机制。",
+          "tags": ["App-Server", "Exec-Server", "JSON-RPC", "RequestLanes"]
         },
         {
           "slug": "security-and-approval",
@@ -348,8 +348,8 @@
               "file": "deepseek-harness/cordis-plugin-kernel.md",
               "status": "done",
               "updatedAt": "2026-12-17",
-              "summary": "源码级拆解 vendor/cordis 的 Context Proxy + isolate 隔离、Fiber 6 态依赖状态机、ctx.effect LIFO 回滚、waterfall 洋葱事件链，以及 DSH 的 Scope/Preset 隔离与 Profile YAML 分层装配。",
-              "tags": ["Cordis", "Fiber", "Proxy", "Waterfall", "HMR"]
+              "summary": "结合 ctx.fs 与 4 模块迷你 Agent 完整实例，源码级拆解 Cordis 的 Fiber 6 态依赖机、ctx.effect LIFO 回滚、Proxy + isolate 隔离、waterfall 洋葱事件链，以及 DSH 的 Scope/Preset 与 Profile 分层装配。",
+              "tags": ["Cordis", "ctx.fs", "Fiber", "Proxy", "Waterfall"]
             }
           ]
         },
