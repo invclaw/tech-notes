@@ -46,12 +46,13 @@ flowchart LR
 | **`exec_command`** | *"Runs a command in a PTY, returning output or a session ID for ongoing interaction."*<br>在持久化 PTY 中运行命令；未在等待时间内结束时返回 `session_id` 供持续交互。 | `cmd`（必填）、`workdir?`、`yield_time_ms?`（默认 10000ms）、`tty?`、`login?`、`sandbox_permissions?`（`use_default` / `with_additional_permissions` / `require_escalated`）、`additional_permissions?`、`prefix_rule?` |
 | **`write_stdin`** | 向仍在运行的 `exec_command` 会话发送标准输入或继续轮询输出。 | `session_id`（必填）、`chars?`、`yield_time_ms?` |
 | **`apply_patch`** | *"The `apply_patch` tool can be used to edit files. This is a FREEFORM tool, so do not wrap the patch in JSON."*<br>自由格式补丁工具（**不包裹 JSON**），直接输出结构化 diff 块增删改文件。 | 自由文本补丁载荷（`*** Begin Patch` … `*** End Patch`） |
-| **`update_plan`** | *"Updates the task plan."*<br>维护多步任务清单及每步状态（`pending` / `in_progress` / `completed`）。 | `explanation?`、`plan[]`（`step`、`status`） |
-| **`request_permissions`** | *"Request additional filesystem or network permissions from the user and wait for the client to grant a subset..."*<br>向用户申请额外目录或网络权限（支持当前回合或整个会话生效）。 | `permissions`（文件系统/网络范围）、`environment_id?` |
-| **`request_user_input`** | 向用户发起结构化提问等待决策。 | `questions[]`（问题与选项） |
-| **`view_image`** | 查看本地图片文件以进行多模态分析。 | `path`（图片路径） |
-| **`tool_search`** | 按需检索并动态激活延迟加载的扩展/MCP 工具。 | `query`、`limit?` |
-| **多 Agent 与窗口控制** | [`multi_agents`](#/codex/core/subagents)（V1/V2：`spawn_agent` / `send_message` / `followup_task` / `wait_agent` 等）、`get_context_remaining`、`new_context_window`、`list_available_plugins_to_install`、`request_plugin_install` | 对应角色/任务路径/历史分叉参数与插件标识 |
+| **`update_plan`** | *"Updates the task plan."*<br>维护多步任务清单及每步状态（`pending` / `in_progress` / `completed`）。*（最新源码默认关闭，需配置 `tools.update_plan.enabled = true` 开启）* | `explanation?`、`plan[]`（`step`、`status`） |
+| **`request_permissions`** | *"Request additional filesystem or network permissions from the user and wait for the client to grant a subset..."*<br>向用户申请额外目录或网络权限（支持当前回合或整个会话生效）。*（需开启 `Feature::RequestPermissionsTool`）* | `permissions`（文件系统/网络范围）、`environment_id?` |
+| **`request_user_input`** | 向用户发起结构化提问等待决策*（默认开启）*。 | `questions[]`（问题与选项） |
+| **`view_image`** | 查看本地图片文件以进行多模态分析*（默认开启）*。 | `path`（图片路径） |
+| **`web_search`** | 托管联网搜索工具（当 Provider 支持托管搜索且未设为 `disabled` 时由 Responses API 注入，默认 `cached` 模式）。 | 服务端托管搜索参数 |
+| **`tool_search`** | 当存在延迟加载（Deferred）工具或 MCP 命名空间且模型支持时自动出现，用于按需检索并动态激活 Schema。 | `query`、`limit?` |
+| **多 Agent 与窗口控制** | [`multi_agents`](#/codex/core/subagents)（`Feature::Collab` 默认开启 V1：`spawn_agent`/`send_input`/`wait_agent`/`resume_agent`/`close_agent`；可切 V2/V3 邮箱套件）、`get_context_remaining`、`new_context_window`（`Feature::TokenBudget`）、`list_available_plugins_to_install`、`request_plugin_install` | 对应角色/任务路径/历史分叉参数与插件标识 |
 
 ---
 

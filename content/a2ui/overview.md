@@ -51,3 +51,19 @@ A2UI 并非要消灭其他 UI 形态，而是精准卡位在**“高可控原生
 
 > [!TIP] 什么时候**不该**用 A2UI？
 > 如果你的界面强依赖任意自定义 CSS 动效、WebGL/Canvas 绘图，或想把一个已经写好的复杂 SaaS Web 工具直接嵌进聊天窗口，优先选用 **MCP Apps（`ui://` 沙箱 HTML）**，或在 A2UI Surface 中直接通过 `McpApp` 组件混合嵌入（详见 [第 3 章 · 生态与 MCP 四大集成模式](#/a2ui/catalog-inference-ecosystem)）。
+
+---
+
+## 4. 直击本质：A2UI 不就是 DOM 组件的 JSON 表示吗？
+
+**本质上它确实就是 SDUI（Server-Driven UI，服务端用 JSON 声明式描述组件树）**，与飞书卡片 JSON、大厂移动端动态卡片一脉相承。但它**不是**把 Web DOM（`div` / `style` / `onClick`）序列化成 JSON，而是专门针对**「大模型流式生成」**与**「跨组织不可信 Agent」**做了 5 项工程改造：
+
+| 对比点 | 普通 DOM 的 JSON 表示 | A2UI 的针对性改造 |
+|---|---|---|
+| **语义白名单 vs DOM/CSS** | 描述 `div`、`style`、`className`，强绑定浏览器 | **无 DOM、无 CSS、无脚本**；仅组合宿主白名单语义组件，一份 JSON 跨 React / Flutter / SwiftUI / Compose 原生渲染 |
+| **拍平邻接表 vs 嵌套树** | 深度嵌套 `{ type, children: [...] }`，流式生成极易括号错位 | 拍成一维数组 + `id` 引用，天然适配 **LLM 边吐边渲**与局部增量 patch |
+| **自带状态与本地校验** | 纯 DOM JSON 是死快照，交互需手写胶水或频繁回服务端 | 拆开组件骨架与 Data Model，自带 `@path` 双向绑定与 `@checks` 本地校验，填表开窗 **0 延迟不调 LLM** |
+| **面向不信任的第三方** | 传统 SDUI 仅用于自家前后端互信场景 | 面向 A2A/MCP 跨组织委派：远端 Agent 只能拼白名单积木、触达不到宿主 DOM/PII、`openUrl` 强制用户点击激活 |
+| **推理与传输解耦** | 模型手写完整组件 JSON 极烧输出 Token | 线缆走标准 JSON，模型推理可切紧凑 **Express DSL**（省 ~3 倍输出 Token）由服务端流式编译 |
+
+一句话总结：A2UI 的真正价值不是发明了“用 JSON 画 UI”，而是当一个客户端需要同时接入几十个跨团队、跨厂商 Agent 时，提供一套像 MCP/A2A 一样的**通用原生界面开放约定**。

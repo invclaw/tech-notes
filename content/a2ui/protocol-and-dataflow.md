@@ -105,4 +105,5 @@ sequenceDiagram
 | **内置函数（15）** | **上下文**：`@index`；**校验**：`required`、`regex`（受安全检查的受限正则方言防 ReDoS）、`length`、`numeric`、`email`；**格式化**：`formatString`、`formatNumber`、`formatCurrency`、`formatDate`、`pluralize`；**逻辑**：`and`、`or`、`not`；**动作**：`openUrl`（强制 `"requiresUserActivation": true` 防静默弹窗跳转） |
 
 > [!NOTE] 延伸阅读
+> - 看完整「餐厅推荐卡片 + 带 `@checks` 校验的预订 `Modal` 对话框 + React SDK 接入」实战代码 → [2.1 实战示例：卡片、Modal 对话框与 React 接入](#/a2ui/protocol-and-dataflow/examples)
 > - 了解如何用 Express DSL 压缩 ~3 倍输出 Token，以及与 A2A / AG-UI / MCP 的集成细节 → [03 · Catalog 治理、Express 推理格式与协议协同](#/a2ui/catalog-inference-ecosystem)

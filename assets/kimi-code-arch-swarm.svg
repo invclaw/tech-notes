@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" width="980" height="560" role="img" aria-label="Kimi Code v2 架构全景与三层多 Agent 协作体系（Subagent / Swarm / Tower）">
+  <defs>
+    <linearGradient id="kc-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="kc-shadow" x="-3%" y="-5%" width="106%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="kc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="560" rx="14" fill="url(#kc-bg)" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="490" y="33" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">Kimi Code v2 架构全景：四级 DI 内核 × 多端共享 × 三层多 Agent 协作</text>
+
+  <!-- Layer 1: Multi-Surface Frontends -->
+  <g filter="url(#kc-shadow)">
+    <rect x="24" y="50" width="932" height="72" rx="11" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+    <rect x="24" y="50" width="146" height="72" rx="11" fill="#1e293b"/>
+    <rect x="158" y="50" width="12" height="72" fill="#1e293b"/>
+    <text x="97" y="83" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">多形态前端</text>
+    <text x="97" y="101" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.8">共享同一内核</text>
+
+    <rect x="186" y="64" width="136" height="44" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="254" y="84" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">CLI / TUI</text>
+    <text x="254" y="99" text-anchor="middle" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">原生二进制 / npm</text>
+
+    <rect x="334" y="64" width="146" height="44" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="407" y="84" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">Web &amp; 远程控制</text>
+    <text x="407" y="99" text-anchor="middle" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">kimi web / kimi rc</text>
+
+    <rect x="492" y="64" width="148" height="44" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="566" y="84" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">Electron 桌面端</text>
+    <text x="566" y="99" text-anchor="middle" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">内置 Browser Agent</text>
+
+    <rect x="652" y="64" width="136" height="44" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="720" y="84" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">VS Code / ACP</text>
+    <text x="720" y="99" text-anchor="middle" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">kimi acp 宿主接入</text>
+
+    <rect x="800" y="64" width="140" height="44" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="870" y="84" text-anchor="middle" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">apps/vis 追踪台</text>
+    <text x="870" y="99" text-anchor="middle" fill="#2563eb" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">Wire/压缩/子树回放</text>
+  </g>
+
+  <line x1="490" y1="122" x2="490" y2="140" stroke="#475569" stroke-width="1.8" marker-end="url(#kc-arr)"/>
+
+  <!-- Layer 2: agent-core-v2 -->
+  <g filter="url(#kc-shadow)">
+    <rect x="24" y="142" width="932" height="104" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+    <rect x="24" y="142" width="146" height="104" rx="12" fill="#2563eb"/>
+    <rect x="158" y="142" width="12" height="104" fill="#2563eb"/>
+    <text x="97" y="186" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.8" font-weight="700">agent-core-v2</text>
+    <text x="97" y="205" text-anchor="middle" fill="#dbeafe" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.6">VS Code 风格 DI</text>
+    <text x="97" y="220" text-anchor="middle" fill="#dbeafe" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">App→Proj→Sess→Agent</text>
+
+    <rect x="186" y="156" width="236" height="76" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="198" y="175" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">会话与执行底座</text>
+    <text x="198" y="193" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• Wire Journal 树形日志与脱水修复</text>
+    <text x="198" y="208" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• FullCompaction + fileHistory 撤销</text>
+    <text x="198" y="223" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• SSH 远程环境（凭据/模型留本机）</text>
+
+    <rect x="434" y="156" width="246" height="76" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="446" y="175" fill="#115e59" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">独门交互与自治特性</text>
+    <text x="446" y="193" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• /btw 旁路 fork 提问不污染主轮</text>
+    <text x="446" y="208" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• /goal 长程目标队列（0/3/6 退出码）</text>
+    <text x="446" y="223" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• 提示词预测 + 视频多模态 + 会话 Cron</text>
+
+    <rect x="692" y="156" width="248" height="76" rx="8" fill="#faf5ff" stroke="#c4b5fd"/>
+    <text x="704" y="175" fill="#5b21b6" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4" font-weight="700">权限与工具治理</text>
+    <text x="704" y="193" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• manual / auto / yolo + 策略规则链</text>
+    <text x="704" y="208" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• select_tools 动态加载 + 模型池别名</text>
+    <text x="704" y="223" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.2">• MCP (OAuth) / Hooks / Skills / Plugins</text>
+  </g>
+
+  <line x1="490" y1="246" x2="490" y2="264" stroke="#475569" stroke-width="1.8" marker-end="url(#kc-arr)"/>
+
+  <!-- Layer 3: Three-Tier Multi-Agent System -->
+  <g filter="url(#kc-shadow)">
+    <rect x="24" y="266" width="932" height="276" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+    <rect x="24" y="266" width="932" height="30" rx="12" fill="#0f766e"/>
+    <rect x="24" y="284" width="932" height="12" fill="#0f766e"/>
+    <text x="490" y="286" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">三层正交多 Agent 协作体系：普通 Subagent × Swarm 批处理 × Tower 仓库中控</text>
+
+    <!-- Tier 1: Subagent -->
+    <rect x="40" y="310" width="286" height="216" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="183" y="331" text-anchor="middle" fill="#1e293b" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.2" font-weight="700">1. 普通 Subagent（Agent 工具）</text>
+    <text x="52" y="351" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 定位：1～3 个异构独立子任务</text>
+    <text x="52" y="368" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 模式：前台同步 / run_in_background</text>
+    <text x="52" y="385" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 隔离：干净上下文，只回传最终摘要</text>
+    <text x="52" y="402" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 容错：中断/超时保留 [partial output]</text>
+    <text x="52" y="419" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 续跑：传 resume: agent_id 原地继续</text>
+    <rect x="52" y="436" width="262" height="76" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="62" y="455" fill="#1e293b" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5" font-weight="700">配套后台工具面</text>
+    <text x="62" y="472" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• TaskList / TaskOutput（32KB+日志路径）</text>
+    <text x="62" y="487" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• TaskStop（附未完成草稿与 agent_id）</text>
+    <text x="62" y="502" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• WaitFor（≤90s，可被新输入提前唤醒）</text>
+
+    <!-- Tier 2: Swarm -->
+    <rect x="342" y="310" width="298" height="216" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="491" y="331" text-anchor="middle" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.2" font-weight="700">2. Swarm 模式（AgentSwarm 工具）</text>
+    <text x="354" y="351" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 定位：同构 Map-Reduce 扇出（2～128 项）</text>
+    <text x="354" y="368" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 门控：仅用户 /swarm 可开，禁止模型自启</text>
+    <text x="354" y="385" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 独占：Loop Hook 强制单响应唯一工具</text>
+    <text x="354" y="402" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 模板：{{item}} 强去重 + resume_agent_ids</text>
+    <text x="354" y="419" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 聚合：XML 报告 + 自动附 resume_hint</text>
+    <rect x="354" y="436" width="274" height="76" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="364" y="455" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5" font-weight="700">AgentRunBatch 类 TCP 拥塞控制</text>
+    <text x="364" y="472" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• 防惊群：先放 5 个，之后 700ms 匀速发车</text>
+    <text x="364" y="487" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• 429：挂起插队头 + 指数退避 + 步进降并发</text>
+    <text x="364" y="502" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• 恢复：平稳满 3 分钟，并发水位缓慢 +1</text>
+
+    <!-- Tier 3: Tower -->
+    <rect x="656" y="310" width="284" height="216" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+    <text x="798" y="331" text-anchor="middle" fill="#92400e" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.2" font-weight="700">3. Tower 模式（/tower · 实验）</text>
+    <text x="668" y="351" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 定位：仓库级异步多任务研发中控塔</text>
+    <text x="668" y="368" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 隔离：每 mission 独立 Branch+Worktree</text>
+    <text x="668" y="385" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 质量门禁：独立只读 Reviewer 审核合并</text>
+    <text x="668" y="402" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 通信：.tower/comms/ 持久化收件箱</text>
+    <text x="668" y="419" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">• 交互：运行中可随时传话/改优先级/停机</text>
+    <rect x="668" y="436" width="260" height="76" rx="7" fill="#ffffff" stroke="#fcd34d"/>
+    <text x="678" y="455" fill="#92400e" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.5" font-weight="700">权限与清理边界</text>
+    <text x="678" y="472" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• 主控可审批，worker/reviewer 自动跑</text>
+    <text x="678" y="487" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• /tower teardown 保护未提交改动</text>
+    <text x="678" y="502" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="9">• 仅合并至本地 base branch</text>
+  </g>
+</svg>

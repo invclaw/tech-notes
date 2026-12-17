@@ -338,9 +338,20 @@
           "title": "01 · 项目全景、一切皆插件与五强对比",
           "file": "deepseek-harness/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-23",
-          "summary": "Cordis 无特权内核哲学、Profile/Bundle 声明装配、Capability Seam 三角色模型，以及五大主流开源 Agent 全景横评。",
-          "tags": ["一切皆插件", "Cordis", "五强对比"]
+          "updatedAt": "2026-12-17",
+          "summary": "Cordis 无特权内核哲学、Profile/Bundle 声明装配、Capability Seam 三角色模型，以及五大主流开源 Agent 全景横评（下设 1.1 Cordis 插件内核原理专题）。",
+          "tags": ["一切皆插件", "Cordis", "五强对比"],
+          "children": [
+            {
+              "slug": "overview/cordis-plugin-kernel",
+              "title": "1.1 Cordis 插件内核原理与分层装配机制",
+              "file": "deepseek-harness/cordis-plugin-kernel.md",
+              "status": "done",
+              "updatedAt": "2026-12-17",
+              "summary": "源码级拆解 vendor/cordis 的 Context Proxy + isolate 隔离、Fiber 6 态依赖状态机、ctx.effect LIFO 回滚、waterfall 洋葱事件链，以及 DSH 的 Scope/Preset 隔离与 Profile YAML 分层装配。",
+              "tags": ["Cordis", "Fiber", "Proxy", "Waterfall", "HMR"]
+            }
+          ]
         },
         {
           "slug": "loop-and-compaction",
@@ -379,6 +390,34 @@
           "updatedAt": "2026-11-23",
           "summary": "零前缀污染的带外 HTTP 标头与 dsh_plugin_packages / dsh_session_log 增量水位事务同步设计。",
           "tags": ["Wire Extensions", "Prompt Cache", "Telemetry"]
+        }
+      ]
+    },
+    {
+      "id": "kimi-code",
+      "category": "主流 Agent 解析",
+      "name": "Kimi Code 架构与 Swarm 解析",
+      "status": "active",
+      "description": "Moonshot AI 开源全栈 Coding Agent（MoonshotAI/kimi-code v2.10.1）源码级剖析：VS Code 风格四级 DI 内核、多形态共享与 apps/vis、/btw 与 /goal 独门特性、远程环境与远程控制，以及三层多 Agent 体系（Subagent / Swarm 128 并发与类 TCP 429 拥塞控制 / Tower Worktree 中控）。",
+      "tags": ["Kimi Code", "Swarm", "Tower", "DI Kernel", "Rate Limit"],
+      "docs": [
+        {
+          "slug": "overview",
+          "title": "01 · 项目全景、四级 DI 内核与独门特性",
+          "file": "kimi-code/overview.md",
+          "status": "done",
+          "updatedAt": "2026-12-17",
+          "summary": "TypeScript Monorepo 与 agent-core-v2 四级 DI 作用域、一核六端（CLI/Web/Desktop/VS Code/ACP/Vis）、/btw 旁路对话、/goal 目标退出码、远程环境与远程控制及权限策略链。",
+          "tags": ["架构全景", "DI 内核", "/btw", "/goal", "Remote"]
+        },
+        {
+          "slug": "swarm-and-subagents",
+          "title": "02 · 三层多 Agent 体系：Subagent vs Swarm vs Tower",
+          "file": "kimi-code/swarm-and-subagents.md",
+          "status": "done",
+          "updatedAt": "2026-12-17",
+          "summary": "清晰辨析 Agent、AgentSwarm 与 /tower 的 7 大边界；源码拆解 Swarm 强用户门控、独响应钩子、{{item}} 模板去重与 AgentRunBatch 类 TCP AIMD 自适应 429 拥塞控制。",
+          "tags": ["AgentSwarm", "Subagent", "Tower", "拥塞控制"]
         }
       ]
     },
@@ -707,18 +746,29 @@
           "title": "01 · A2UI 全景、设计哲学与生成式 UI 光谱",
           "file": "a2ui/overview.md",
           "status": "done",
-          "updatedAt": "2026-12-16",
-          "summary": "为什么需要“用数据而非代码描述界面”的 A2UI、三大设计哲学、生成式 UI 光谱横评（静态 UI / A2UI / MCP Apps / 自由 HTML），以及与 GUI 自动化的镜像边界。",
-          "tags": ["A2UI", "设计哲学", "生成式 UI 光谱"]
+          "updatedAt": "2026-12-17",
+          "summary": "为什么需要“用数据而非代码描述界面”的 A2UI、三大设计哲学、生成式 UI 光谱横评，以及“它与普通 DOM JSON / 传统 SDUI 究竟有何不同”的 5 项核心辨析。",
+          "tags": ["A2UI", "设计哲学", "生成式 UI 光谱", "SDUI"]
         },
         {
           "slug": "protocol-and-dataflow",
           "title": "02 · v1.0 协议模型、双向绑定与函数 RPC",
           "file": "a2ui/protocol-and-dataflow.md",
           "status": "done",
-          "updatedAt": "2026-12-16",
-          "summary": "v0.8→v0.9→v1.0 演进对照、6 种下行与 4 种上行双工信封、扁平邻接表与 @path 双向绑定真实报文、@ 保留前缀隔离，以及 Basic Catalog 18 组件与 15 安全函数。",
-          "tags": ["v1.0 规范", "邻接表", "Data Model", "双向 RPC"]
+          "updatedAt": "2026-12-17",
+          "summary": "v0.8→v0.9→v1.0 演进对照、6 种下行与 4 种上行双工信封、扁平邻接表与 @path 双向绑定真实报文、@ 保留前缀隔离，以及 Basic Catalog 18 组件与 15 安全函数（下设 2.1 卡片与对话框实战）。",
+          "tags": ["v1.0 规范", "邻接表", "Data Model", "双向 RPC"],
+          "children": [
+            {
+              "slug": "protocol-and-dataflow/examples",
+              "title": "2.1 实战示例：卡片、Modal 对话框与 React 接入",
+              "file": "a2ui/card-and-modal-examples.md",
+              "status": "done",
+              "updatedAt": "2026-12-17",
+              "summary": "完整 A2UI v1.0 实战代码：单帧生成餐厅推荐 Card、带 @checks 本地校验的预订 Modal 对话框闭环（trigger/content → action → updateDataModel），以及 @a2ui/react 接入。",
+              "tags": ["Card", "Modal", "React SDK", "实战示例"]
+            }
+          ]
         },
         {
           "slug": "catalog-inference-ecosystem",

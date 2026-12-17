@@ -12,6 +12,7 @@
 - **连 Agent Loop 自己都是插件**：模型适配器（`ctx.llm`）、工具注册表（`ctx.tools`）、会话日志（`ctx.sessions`）、提示词组装（`ctx.systemPrompt`）、乃至默认的 `AgentLoop` 驱动器本身，全都是平等的 Cordis 插件——**不存在不能替换的硬编码特权内核**；
 - **可逆副作用与声明式组装**：插件注册的所有服务、事件监听器与工具都是可逆副作用，卸载时自动撤销；运行中的 `dsh` 就是一棵由 **Profile + Bundle（组合包）+ `cordis.patch.yml`** 按序叠加出的插件树（一套底座叠加不同组合包即可切换 `web` / `desktop` / `headless` / `sdk` / `acp`）；
 - **Capability Seam（能力接缝）三角色拆分**：每项核心能力严格拆为 **Service Definition（接口）+ Service Provider（实现）+ Consumer（面向模型的工具）**。只要替换 `ctx.fs` 和 `ctx.subprocess` 两个提供方，Bash、PTY、LSP 就会一起无缝迁往远程沙箱，无需逐个工具重写。
+- 想深入看 `vendor/cordis` 底层如何用 **ES Proxy + `isolate` 隔离、Fiber 6 态依赖状态机、`ctx.effect` LIFO 回滚与 `waterfall` 洋葱链** 实现热插拔，以及 DSH 的 `Scope/Preset` 与 Profile Patch 装配细节，请直达子页 [1.1 Cordis 插件内核原理与分层装配机制](#/deepseek-harness/overview/cordis-plugin-kernel)。
 
 ![DeepSeek Harness 一切皆插件与 Cordis 架构全景](./assets/dsh-arch.svg)
 
