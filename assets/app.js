@@ -22,6 +22,8 @@
     mobileSearchBtn: document.getElementById('mobile-search-btn'),
     searchModal: document.getElementById('search-modal'),
     searchInput: document.getElementById('search-input'),
+    searchScope: document.getElementById('search-scope'),
+    searchStatus: document.getElementById('search-status'),
     searchResults: document.getElementById('search-results'),
     lightbox: document.getElementById('lightbox'),
     lightboxBody: document.getElementById('lightbox-body'),
@@ -76,6 +78,24 @@
         flowchart: { curve: 'basis' },
       });
     }
+  }
+
+  // The diagram library is the largest file on the site. Fetch it once and
+  // only when the reader opens a page that contains a Mermaid diagram.
+  function loadMermaid() {
+    if (!state.mermaidPromise) {
+      state.mermaidPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = './vendor/mermaid.min.js';
+        script.onload = () => { applyTheme(state.theme); resolve(); };
+        script.onerror = () => {
+          state.mermaidPromise = null;
+          reject(new Error('无法加载流程图组件'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return state.mermaidPromise;
   }
 
   function escapeHtml(str) {
@@ -157,7 +177,7 @@
       return `
         <li class="nav-doc-item">
           <div class="nav-doc-row">
-            <button class="nav-sub-toggle" type="button" aria-label="展开或折叠子页面">
+            <button class="nav-sub-toggle" aria-expanded="true" type="button" aria-label="展开或折叠子页面">
               <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
@@ -199,7 +219,7 @@
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
           <polyline points="9 22 9 12 15 12 15 22"></polyline>
         </svg>
-        <span>总览与项目目录</span>
+        <span>知识库首页</span>
       </a>
     `;
 
@@ -207,14 +227,15 @@
       html += `<div class="nav-category-label">${escapeHtml(category)}</div>`;
       for (const proj of catProjects) {
         html += `
-          <div class="nav-project" data-project="${escapeHtml(proj.id)}">
-            <button class="nav-project-header" type="button">
+          <div class="nav-project collapsed" data-project="${escapeHtml(proj.id)}">
+            <button class="nav-project-header" aria-expanded="false" type="button">
               <span class="nav-project-title">
                 <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
-                <span>${escapeHtml(proj.name)}</span>
+                <span>${escapeHtml(proj.shortName || proj.name)}</span>
               </span>
+              <small>${flattenDocs(proj.docs).length}</small>
             </button>
             <ul class="nav-doc-list">
               ${renderNavItems(proj.id, proj.docs || [], route)}
@@ -228,13 +249,13 @@
 
     els.sidebarNav.querySelectorAll('.nav-project-header').forEach((btn) => {
       btn.addEventListener('click', () => {
-        btn.closest('.nav-project').classList.toggle('collapsed');
+        btn.setAttribute('aria-expanded', !btn.closest('.nav-project').classList.toggle('collapsed'));
       });
     });
 
     els.sidebarNav.querySelectorAll('.nav-sub-toggle').forEach((btn) => {
       btn.addEventListener('click', () => {
-        btn.closest('.nav-doc-item').classList.toggle('collapsed');
+        btn.setAttribute('aria-expanded', !btn.closest('.nav-doc-item').classList.toggle('collapsed'));
       });
     });
 
@@ -252,16 +273,24 @@
     els.sidebarNav.querySelectorAll('a.nav-home-link, a.nav-doc-link').forEach((a) => {
       const isMatch = a.getAttribute('href') === targetHash;
       a.classList.toggle('active', isMatch);
-      if (isMatch) activeEl = a;
+      if (isMatch) { activeEl = a; a.setAttribute('aria-current', 'page'); }
+      else a.removeAttribute('aria-current');
     });
 
     if (!activeEl) return;
+    if (!route) {
+      els.sidebarNav.querySelectorAll('.nav-project').forEach(node => {
+        node.classList.add('collapsed');
+        node.querySelector('button').setAttribute('aria-expanded', 'false');
+      });
+    }
 
     // Auto-expand collapsed ancestor chapter & project
     let node = activeEl.parentElement;
     while (node && node !== els.sidebarNav) {
       if (node.classList.contains('collapsed')) {
         node.classList.remove('collapsed');
+        node.querySelector('button')?.setAttribute('aria-expanded', 'true');
       }
       node = node.parentElement;
     }
@@ -375,7 +404,7 @@
         return;
       }
 
-      if (window.hljs) {
+      if (window.hljs && window.hljs.getLanguage(lang)) {
         window.hljs.highlightElement(codeEl);
       }
 
@@ -387,7 +416,13 @@
       const copyBtn = header.querySelector('.copy-btn');
       copyBtn.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(codeEl.textContent);
+          if (navigator.clipboard) await navigator.clipboard.writeText(codeEl.textContent);
+          else {
+            const selection = getSelection();
+            selection.selectAllChildren(codeEl);
+            if (!document.execCommand('copy')) throw new Error();
+            selection.removeAllRanges();
+          }
           copyBtn.textContent = '已复制';
           setTimeout(() => { copyBtn.textContent = '复制'; }, 1500);
         } catch {
@@ -401,10 +436,18 @@
     });
 
     // Render Mermaid
-    if (mermaidBlocks.length && window.mermaid) {
+    if (mermaidBlocks.length) {
       try {
+        await loadMermaid();
+        if (!container.isConnected) return;
         await window.mermaid.run({ nodes: mermaidBlocks.map((c) => c.querySelector('.mermaid')) });
         mermaidBlocks.forEach((card) => {
+          card.tabIndex = 0;
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', '放大流程图');
+          card.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+          });
           card.addEventListener('click', () => {
             const svg = card.querySelector('svg');
             if (svg) openSvgLightbox(svg, '架构 / 流程图（支持滚轮滚动与顶部缩放）');
@@ -412,6 +455,12 @@
         });
       } catch (err) {
         console.error('Mermaid render error:', err);
+        for (const card of mermaidBlocks) {
+          if (card.querySelector('svg:not([aria-roledescription="error"])')) continue;
+          const source = document.createElement('pre');
+          source.textContent = card.dataset.mermaidSrc;
+          card.replaceChildren('图表加载失败，以下为原始描述。', source);
+        }
       }
     }
 
@@ -427,86 +476,186 @@
         openImgLightbox(img, img.alt || '图解预览（支持滚轮滚动与顶部缩放）');
       });
     });
+  }
 
-    // Build TOC
-    buildToc(container);
+  function routeParams() {
+    return new URLSearchParams(location.hash.split('?')[1]);
+  }
+
+  function sectionLink(index) {
+    return `#/${state.currentRoute}?section=${index + 1}`;
+  }
+
+  function jumpToSection() {
+    const section = Number(routeParams().get('section'));
+    const heading = els.docContainer.querySelectorAll('.markdown-body h2, .markdown-body h3')[section - 1];
+    if (heading) heading.scrollIntoView({ block: 'start' });
+    else window.scrollTo(0, 0);
   }
 
   function buildToc(container) {
-    const headings = Array.from(container.querySelectorAll('h2, h3'));
-    if (!headings.length) {
-      els.tocNav.innerHTML = '<div style="padding:4px 12px;font-size:12px;color:var(--text-muted)">暂无子目录</div>';
-      return;
+    const headings = [...container.querySelectorAll('h2, h3')];
+    els.tocAside.hidden = !headings.length;
+    if (!headings.length) return;
+    els.tocNav.innerHTML = headings.map((h, i) => {
+      h.id = slugifyHeading(h.textContent, i);
+      return `<a class="toc-link level-${h.tagName[1]}" href="${sectionLink(i)}" data-target="${h.id}">${escapeHtml(h.textContent)}</a>`;
+    }).join('');
+    const small = document.createElement('details');
+    small.className = 'compact-toc';
+    small.innerHTML = `<summary>本页目录 · ${headings.length} 节</summary>${els.tocNav.innerHTML}`;
+    small.addEventListener('click', e => { if (e.target.closest('a')) small.open = false; });
+    container.before(small);
+
+    const links = [...els.tocNav.children];
+    state.observer = new IntersectionObserver(entries => {
+      const hit = entries.find(e => e.isIntersecting);
+      if (hit) links.forEach(l => l.classList.toggle('active', l.dataset.target === hit.target.id));
+    }, { rootMargin: '-20px 0px -70% 0px' });
+    headings.forEach(h => state.observer.observe(h));
+  }
+
+  const guideIcons = {
+    protocols: 'M3 8h17l-4-4M21 16H4l4 4',
+    sandbox: 'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7 5l9 5',
+    loop: 'M20 10A8 8 0 0 0 5 7L3 10m0-6v6h6M4 14a8 8 0 0 0 15 3l2-3m0 6v-6h-6',
+    context: 'M4 4h16v13H9l-5 4zM8 9h8M8 13h5',
+    ui: 'M2 4h20v16H2zM2 9h20M8 9v11',
+    infra: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  };
+
+  function guideIcon(id) {
+    return `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${guideIcons[id] || guideIcons.infra}"/></svg>`;
+  }
+
+  function guideSteps(guide, current = '') {
+    const docs = getAllDocs();
+    return guide.steps.map(({ route, label }, i) => {
+      const entry = docs.find(({ doc, project }) => route === project.id + '/' + doc.slug);
+      const active = current === route;
+      return `<a href="#/${escapeHtml(route)}" ${active ? 'aria-current="page"' : ''}>
+        <span class="step-n">${String(i + 1).padStart(2, '0')}</span>
+        <span>${escapeHtml(label)}<small>${escapeHtml(entry?.doc.title.replace(/^[\d. ·]+/, '') || route)}</small></span>
+        <span aria-hidden="true">${active ? '●' : '→'}</span></a>`;
+    }).join('');
+  }
+
+  function relatedGuide(route) {
+    const guide = state.manifest.guides.find(g => g.steps.some(s => s.route === route));
+    return guide ? `<section class="reading-path">
+      <h2><a href="#/?guide=${guide.id}">阅读路线 · ${escapeHtml(guide.title)}</a></h2>
+      <div class="guide-steps">${guideSteps(guide, route)}</div></section>` : '';
+  }
+
+  function projectCard(project) {
+    const docs = flattenDocs(project.docs);
+    return `<details id="topic-${project.id}" class="topic">
+      <summary>
+        <span><b>${escapeHtml(project.shortName || project.name)}</b><small>${docs.length} 篇</small></span>
+        <span>${escapeHtml(project.focus || project.description)}</span>
+      </summary>
+      <div>${docs.map(({ doc, parent }) => `<a ${parent ? 'class="child"' : ''} href="#/${project.id}/${doc.slug}">${escapeHtml(doc.title)}</a>`).join('')}</div>
+    </details>`;
+  }
+
+  function renderHome() {
+    const { projects, guides, site } = state.manifest;
+    const groups = groupProjectsByCategory(projects);
+    const params = routeParams();
+    const active = guides.find(g => params.get('guide') === g.id) || guides[0];
+    document.title = site.title + ' · ' + site.subtitle;
+    els.docContainer.innerHTML = `
+      <header class="intro">
+        <div class="intro-text">
+          <div class="edition">${projects.length} 个专题 <i></i> ${getAllDocs().length} 篇笔记</div>
+          <h1>${escapeHtml(site.subtitle)}</h1>
+          <button class="main-search" data-search="">
+            ${els.searchTrigger.querySelector('svg').outerHTML}
+            <span>搜索概念、协议、代码片段…</span><kbd>${els.searchTrigger.querySelector('kbd').textContent}</kbd>
+          </button>
+          <div class="quick">试试 ${['ACP', 'Incus', '上下文压缩', 'KV Cache'].map(t =>
+            `<button data-search="${t}">${t}</button>`).join('')}</div>
+        </div>
+        <img src="./assets/layers.svg" alt="" width="370" height="218">
+      </header>
+      <section class="guides">
+        <h2>按问题阅读</h2>
+        <div class="guide-panel">
+          <div class="guide-choices">${guides.map(g => `<button data-guide="${g.id}" aria-pressed="${g === active}">
+            ${guideIcon(g.id)}<span>${escapeHtml(g.title)}</span><span aria-hidden="true">›</span></button>`).join('')}</div>
+          <select aria-label="选择问题" class="guide-select">${guides.map(g => `<option value="${g.id}" ${g === active ? 'selected' : ''}>${escapeHtml(g.title)}</option>`).join('')}</select>
+          <div aria-live="polite" class="guide-steps">${guideSteps(active)}</div>
+        </div>
+      </section>
+      <section class="catalog">
+        <div class="catalog-head"><h2>专题索引</h2>
+          <div>${['全部', ...groups.map(([name]) => name)].map((name, i) =>
+            `<button data-group="${i}" aria-pressed="${i === 0}">${escapeHtml(name)}</button>`).join('')}</div>
+        </div>
+        ${groups.map(([name, list], i) => `<section data-category="${i + 1}">
+          <h3>${escapeHtml(name)}<span>${list.length}</span></h3>
+          <div class="topics">${list.map(projectCard).join('')}</div></section>`).join('')}
+      </section>`;
+
+    const root = els.docContainer;
+    function selectGuide(id) {
+      const guide = guides.find(g => g.id === id);
+      root.querySelectorAll('[data-guide]').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === id));
+      root.querySelector('.guide-select').value = id;
+      root.querySelector('.guide-steps').innerHTML = guideSteps(guide);
+      history.replaceState(null, '', '#/?guide=' + id);
     }
-
-    const links = headings.map((h, i) => {
-      const id = slugifyHeading(h.textContent, i);
-      h.id = id;
-      const level = h.tagName === 'H3' ? 'level-3' : 'level-2';
-      return `<a class="toc-link ${level}" href="javascript:void(0)" data-target="${escapeHtml(id)}">${escapeHtml(h.textContent)}</a>`;
-    });
-
-    els.tocNav.innerHTML = links.join('');
-    els.tocNav.querySelectorAll('.toc-link').forEach((link) => {
-      link.addEventListener('click', () => {
-        const target = document.getElementById(link.dataset.target);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    root.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => selectGuide(b.dataset.guide));
+    root.querySelector('.guide-select').onchange = e => selectGuide(e.target.value);
+    const filters = root.querySelectorAll('[data-group]');
+    filters.forEach(button => button.onclick = () => {
+      filters.forEach(b => b.setAttribute('aria-pressed', b === button));
+      root.querySelectorAll('[data-category]').forEach(row => {
+        row.hidden = button.dataset.group !== '0' && button.dataset.group !== row.dataset.category;
       });
     });
-
-    const tocLinks = Array.from(els.tocNav.querySelectorAll('.toc-link'));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            tocLinks.forEach((l) => l.classList.toggle('active', l.dataset.target === entry.target.id));
-            break;
-          }
-        }
-      },
-      { rootMargin: '-20px 0px -70% 0px', threshold: 0 }
-    );
-    headings.forEach((h) => observer.observe(h));
+    // Retain the catalogue state when returning from a topic with Back.
+    const saved = history.state?.catalog;
+    if (saved) {
+      filters[saved.group]?.click();
+      for (const id of saved.open) {
+        const topic = document.getElementById(id);
+        if (topic) topic.open = true;
+      }
+    }
+    root.querySelector('.catalog').addEventListener('click', e => {
+      if (!e.target.closest('a')) return;
+      const group = [...filters].findIndex(b => b.getAttribute('aria-pressed') === 'true');
+      const open = [...root.querySelectorAll('.topic[open]')].map(t => t.id);
+      history.replaceState({ catalog: { group, open, y: scrollY } }, '');
+    });
+    if (saved) { window.scrollTo(0, saved.y); return; }
+    const project = document.getElementById('topic-' + params.get('project'));
+    if (project) {
+      project.open = true;
+      project.scrollIntoView({ block: 'start' });
+    } else if (params.has('guide')) root.querySelector('.guides').scrollIntoView();
   }
 
-  function renderProjectCardsHtml() {
-    const projects = state.manifest.projects || [];
-    if (!projects.length) return '';
-    return groupProjectsByCategory(projects).map(([category, catProjects]) => `
-      <h2>${escapeHtml(category)}</h2>
-      <div class="project-grid">
-        ${catProjects.map((p) => `
-          <div class="project-card">
-            <div class="project-card-head">
-              <h3>${escapeHtml(p.name)}</h3>
-              <span class="badge ${escapeHtml(p.status || 'draft')}">${statusLabel(p.status)}</span>
-            </div>
-            <p>${escapeHtml(p.description || '')}</p>
-            <div class="doc-badges">
-              ${(p.tags || []).map((t) => `<span class="badge">${escapeHtml(t)}</span>`).join('')}
-            </div>
-            <div class="project-card-links">
-              ${(p.docs || []).map((d) => `
-                <a href="#/${escapeHtml(p.id)}/${escapeHtml(d.slug)}">
-                  <span>→ ${escapeHtml(d.title)}</span>
-                  <span class="status-dot ${escapeHtml(d.status || 'draft')}"></span>
-                </a>
-              `).join('')}
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    `).join('');
-  }
 
-  async function renderRoute() {
+  async function renderRoute(force = false) {
     if (!state.manifest) return;
     const requestedRoute = getCurrentRoute();
     const route = resolveRoute(requestedRoute);
     if (route !== requestedRoute) {
       window.history.replaceState(null, '', `#/${route}`);
     }
+    if (force !== true && route && state.ready && route === state.currentRoute) {
+      jumpToSection();
+      return;
+    }
     state.currentRoute = route;
+    state.ready = false;
+    const renderId = state.renderId = (state.renderId || 0) + 1;
+    state.observer?.disconnect();
+    els.tocNav.replaceChildren();
+    els.tocAside.hidden = true;
+    els.docContainer.classList.toggle('home', !route);
     syncSidebarActive(route);
 
     els.docContainer.innerHTML = '<div class="loading-state">正在加载…</div>';
@@ -514,16 +663,7 @@
 
     try {
       if (!route) {
-        const md = await fetchMarkdown(state.manifest.home || 'home.md');
-        const rendered = window.marked.parse(md);
-        document.title = `${state.manifest.site?.title || 'Tech Notes'} · 首页`;
-        els.docContainer.innerHTML = `
-          <div class="markdown-body">
-            ${rendered}
-            ${renderProjectCardsHtml()}
-          </div>
-        `;
-        await enhanceRenderedDom(els.docContainer);
+        renderHome();
         return;
       }
 
@@ -540,6 +680,7 @@
 
       const { doc, parent } = found;
       const md = await fetchMarkdown(doc.file);
+      if (state.renderId !== renderId) return;
       const rendered = window.marked.parse(md);
       document.title = `${doc.title} · ${project.name} · ${state.manifest.site?.title || 'Tech Notes'}`;
 
@@ -549,7 +690,7 @@
       const subpagesHtml = (doc.children && doc.children.length)
         ? `
           <section class="subpage-section">
-            <h2>本章节子页面</h2>
+            <h2>深入阅读</h2>
             <div class="subpage-grid">
               ${doc.children.map((c) => `
                 <a class="subpage-card" href="#/${escapeHtml(project.id)}/${escapeHtml(c.slug)}">
@@ -567,7 +708,7 @@
           <div class="doc-breadcrumb">
             <a href="#/">首页</a>
             <span>/</span>
-            <span>${escapeHtml(project.name)}</span>
+            <a href="#/?project=${project.id}">${escapeHtml(project.shortName || project.name)}</a>
             ${parent ? `<span>/</span><a href="#/${escapeHtml(project.id)}/${escapeHtml(parent.slug)}">${escapeHtml(parent.title)}</a>` : ''}
           </div>
           <h1 class="doc-title-main">${escapeHtml(doc.title)}</h1>
@@ -575,11 +716,12 @@
           <div class="doc-badges">
             <span class="badge ${escapeHtml(doc.status || 'draft')}">${statusLabel(doc.status)}</span>
             ${doc.updatedAt ? `<span class="badge">更新于 ${escapeHtml(doc.updatedAt)}</span>` : ''}
-            ${(doc.tags || []).map((t) => `<span class="badge accent">#${escapeHtml(t)}</span>`).join('')}
+            ${(doc.tags || []).map((t) => `<button class="badge accent" data-search="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('')}
           </div>
         </div>
         <div class="markdown-body">${rendered}</div>
         ${subpagesHtml}
+        ${relatedGuide(route)}
         ${(prev || next) ? `
           <nav class="doc-pager">
             ${prev ? `<a class="pager-link prev" href="#/${escapeHtml(project.id)}/${escapeHtml(prev.slug)}"><small>← 上一篇</small><strong>${escapeHtml(prev.title)}</strong></a>` : '<div></div>'}
@@ -588,56 +730,124 @@
         ` : ''}
       `;
 
-      await enhanceRenderedDom(els.docContainer);
+      const body = els.docContainer.querySelector('.markdown-body');
+      await enhanceRenderedDom(body);
+      if (state.renderId !== renderId) return;
+      buildToc(body);
+      state.ready = true;
+      if (routeParams().has('section')) {
+        const hash = location.hash;
+        await Promise.all([...body.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
+        if (state.renderId === renderId && hash === location.hash) jumpToSection();
+      }
     } catch (err) {
+      if (state.renderId !== renderId) return;
       els.docContainer.innerHTML = `<div class="error-state">加载失败：${escapeHtml(err.message)}</div>`;
     }
   }
 
-  // Search
-  async function openSearch() {
+  // Search locally. The deployment supplies one versioned index. Plain source
+  // checkouts can still build the same index lazily with bounded concurrency.
+  function searchRows(index = {}) {
+    return getAllDocs().map(({ project, doc }) => NotesSearch.prepare(project, doc, index[doc.file]));
+  }
+
+  async function loadIndex() {
+    if (state.manifest.searchIndex) {
+      const res = await fetch('./content/' + state.manifest.searchIndex);
+      if (!res.ok) throw new Error('搜索索引载入失败');
+      return searchRows(await res.json());
+    }
+    const queue = getAllDocs();
+    const index = {};
+    async function worker() {
+      while (queue.length) {
+        const { doc } = queue.shift();
+        index[doc.file] = NotesSearch.sections(await fetchMarkdown(doc.file));
+      }
+    }
+    await Promise.all(Array.from({ length: 5 }, worker));
+    return searchRows(index);
+  }
+
+  function openSearch(query = '') {
+    if (!state.manifest) return;
+    if (!els.searchModal.hidden) return els.searchInput.focus();
+    state.returnFocus = document.activeElement;
+    closeMobileSidebar();
     els.searchModal.hidden = false;
-    els.searchInput.value = '';
+    document.body.style.overflow = 'hidden';
+    els.searchInput.value = query;
+    els.searchScope.innerHTML = '<option value="">全站</option>' +
+      groupProjectsByCategory(state.manifest.projects).map(([category, projects]) =>
+        `<option>${escapeHtml(category)}</option>` + projects.map(p =>
+          `<option value="${p.id}">　${escapeHtml(p.shortName || p.name)}</option>`).join('')).join('');
     els.searchInput.focus();
-    await runSearch('');
+    runSearch();
   }
 
   function closeSearch() {
+    if (els.searchModal.hidden) return;
     els.searchModal.hidden = true;
+    document.body.style.overflow = '';
+    state.returnFocus?.focus({ preventScroll: true });
   }
 
-  async function runSearch(query) {
-    const q = query.trim().toLowerCase();
-    const allDocs = getAllDocs();
-    const matches = [];
-
-    for (const { project, doc } of allDocs) {
-      let body = '';
-      try {
-        body = await fetchMarkdown(doc.file);
-      } catch {}
-      const haystack = `${project.name} ${doc.title} ${doc.summary || ''} ${(doc.tags || []).join(' ')} ${body}`.toLowerCase();
-      if (!q || haystack.includes(q)) {
-        matches.push({ project, doc });
-      }
-    }
-
-    if (!matches.length) {
-      els.searchResults.innerHTML = `<div class="search-empty">未找到匹配 “${escapeHtml(query)}” 的知识点</div>`;
-      return;
-    }
-
-    els.searchResults.innerHTML = matches.map(({ project, doc }) => `
-      <a class="search-item" href="#/${escapeHtml(project.id)}/${escapeHtml(doc.slug)}">
-        <div class="search-item-title">${escapeHtml(doc.title)}</div>
-        <div class="search-item-meta">${escapeHtml(project.name)} · ${escapeHtml(doc.summary || statusLabel(doc.status))}</div>
-      </a>
-    `).join('');
-
-    els.searchResults.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', closeSearch);
-    });
+  function highlighted(text, groups) {
+    if (!groups.length) return escapeHtml(text || '');
+    const words = groups.flat().sort((a, b) => b.length - a.length)
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const pattern = new RegExp('(' + words.join('|') + ')', 'ig');
+    return (text || '').split(pattern).map((s, i) => i % 2 ? `<mark>${escapeHtml(s)}</mark>` : escapeHtml(s)).join('');
   }
+
+  function runSearch() {
+    const groups = NotesSearch.terms(els.searchInput.value);
+    if (groups.length && !state.indexPromise) {
+      state.indexPromise = loadIndex().then(rows => {
+        state.searchRows = rows;
+        if (!els.searchModal.hidden) runSearch();
+      }).catch(() => {
+        state.indexPromise = null;
+        els.searchStatus.textContent = '正文加载失败，当前仅搜标题、标签和摘要';
+      });
+    }
+    const matches = NotesSearch.search(state.searchRows || searchRows(), groups, els.searchScope.value);
+    if (!groups.length) matches.sort((a, b) => (b.doc.updatedAt || '').localeCompare(a.doc.updatedAt || ''));
+    els.searchStatus.textContent = !groups.length ? '最近更新' :
+      !state.searchRows ? '正在载入正文索引…' : `找到 ${matches.length} 篇笔记`;
+    els.searchResults.innerHTML = matches.map(({ project, doc, section, title, snippet }) => `
+      <a class="search-item" href="#/${project.id}/${doc.slug}${section ? '?section=' + section : ''}">
+        <div class="search-item-meta">${escapeHtml(project.shortName || project.name)}${title ? ' / ' + highlighted(title, groups) : ''}</div>
+        <div class="search-item-title">${highlighted(doc.title, groups)}</div>
+        <div class="snippet">${highlighted(snippet, groups)}</div>
+      </a>`).join('') || `<div class="search-empty">${state.searchRows ? '没有匹配的笔记，试试减少关键词或切换到全站。' : '正在搜索全文…'}</div>`;
+    els.searchResults.scrollTop = 0;
+    els.searchResults.querySelector('a')?.classList.add('selected');
+  }
+
+  els.searchModal.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Tab') {
+      const targets = [...els.searchModal.querySelectorAll('input,button,select,a')];
+      const last = targets.at(-1);
+      if (e.shiftKey && e.target === targets[0]) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && e.target === last) { e.preventDefault(); targets[0].focus(); }
+    }
+    if (e.target !== els.searchInput) return;
+    const items = [...els.searchResults.querySelectorAll('a')];
+    if (!items.length) return;
+    const current = items.findIndex(a => a.classList.contains('selected'));
+    if (e.key === 'Enter') { e.preventDefault(); items[current]?.click(); }
+    if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      const next = items[(current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+      items[current]?.classList.remove('selected');
+      next.classList.add('selected');
+      next.scrollIntoView({ block: 'nearest' });
+    }
+  });
+
 
   // Lightbox
   function applyLightboxZoom() {
@@ -728,16 +938,33 @@
   // Events
   els.themeToggle.addEventListener('click', () => {
     applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-    renderRoute();
+    renderRoute(true);
   });
   els.menuToggle.addEventListener('click', openMobileSidebar);
   els.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
-  els.searchTrigger.addEventListener('click', openSearch);
-  els.mobileSearchBtn.addEventListener('click', openSearch);
+  els.searchTrigger.addEventListener('click', () => openSearch());
+  els.mobileSearchBtn.addEventListener('click', () => openSearch());
   els.searchModal.addEventListener('click', (e) => {
     if (e.target === els.searchModal) closeSearch();
   });
-  els.searchInput.addEventListener('input', (e) => runSearch(e.target.value));
+  els.searchInput.addEventListener('input', runSearch);
+  els.searchScope.addEventListener('change', runSearch);
+  document.getElementById('search-close').addEventListener('click', closeSearch);
+  els.searchResults.addEventListener('click', e => {
+    if (e.target.closest('a')) closeSearch();
+  });
+  document.addEventListener('click', e => {
+    const search = e.target.closest('[data-search]');
+    if (search) openSearch(search.dataset.search);
+    const link = e.target.closest('a');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (link.hash === location.hash && state.currentRoute) jumpToSection();
+    if (link.hash === '#/') {
+      closeMobileSidebar();
+      if (!state.currentRoute && location.hash === '#/') window.scrollTo(0, 0);
+    }
+  });
+  if (!navigator.platform.includes('Mac')) els.searchTrigger.querySelector('kbd').textContent = 'Ctrl K';
   els.lightboxClose.addEventListener('click', closeLightbox);
   els.lightboxZoomIn?.addEventListener('click', () => {
     lbState.zoom = Math.min(3, +(lbState.zoom + 0.25).toFixed(2));
@@ -764,6 +991,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (!els.lightbox.hidden && e.key !== "Escape") return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openSearch();

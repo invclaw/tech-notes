@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 498" width="960" height="498" role="img" aria-labelledby="title desc">
+<title id="title">Incus 的两种启动路径</title>
+<desc id="desc">两个系统容器直接使用云主机的 Linux 内核。右侧虚拟机有来宾内核，要求云主机可用 KVM。</desc>
+<defs>
+  <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#526485"/></marker>
+  <style>text{font:17px system-ui,"PingFang SC",sans-serif;text-anchor:middle;fill:#203356}.label{font-weight:700;font-size:20px}.caption{font-size:16px;fill:#465b74}.white{fill:white}</style>
+</defs>
+<rect width="960" height="498" rx="18" fill="#f6f9fe"/>
+<rect x="24" y="20" width="912" height="52" rx="10" fill="#182e51"/>
+<text x="480" y="53" class="white label">Incus  ·  同一套实例 API</text>
+<g fill="none" stroke="#526485" stroke-width="2" marker-end="url(#arr)"><path d="M250 72V100"/><path d="M710 72V100"/></g>
+<rect x="24" y="104" width="446" height="250" rx="14" fill="#e1f3f2" stroke="#8cc9c1"/>
+<rect x="490" y="104" width="446" height="250" rx="14" fill="#e5ebfe" stroke="#a7b9eb"/>
+<text class="label" x="247" y="139">系统容器 · liblxc</text>
+<text class="label" x="713" y="139">虚拟机 · --vm</text>
+<g fill="white"><rect x="43" y="160" width="194" height="120" rx="8"/><rect x="257" y="160" width="194" height="120" rx="8"/><rect x="510" y="160" width="406" height="120" rx="8"/></g>
+<text x="140" y="193" class="label">容器 A</text><text x="354" y="193" class="label">容器 B</text>
+<text x="140" y="226">systemd · PID 1</text><text x="354" y="226">systemd · PID 1</text>
+<text class="caption" x="140" y="257">宿主 PID 4217</text><text class="caption" x="354" y="257">宿主 PID 5893</text>
+<text x="713" y="195">来宾用户空间 · systemd</text>
+<rect x="536" y="215" width="354" height="48" rx="8" fill="#405da6"/>
+<text x="713" y="246" class="white label">独立的来宾内核</text>
+<text x="247" y="323">命名空间隔离视图 · cgroup 限额</text>
+<text x="713" y="323">QEMU · 需要可用的 KVM</text>
+<g fill="none" stroke="#526485" stroke-width="2" marker-end="url(#arr)"><path d="M247 354V386"/><path d="M713 354V386"/></g>
+<rect x="24" y="390" width="912" height="54" rx="9" fill="#182e51"/>
+<text x="480" y="424" class="white label">云服务器的 Linux 内核</text>
+<text x="480" y="476" class="caption">PID 为示例。缺少嵌套硬件虚拟化时，左侧路径依然可以工作。</text>
+</svg>

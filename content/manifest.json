@@ -1,9 +1,8 @@
 {
   "site": {
     "title": "Tech Notes",
-    "subtitle": "主流 Agent 解析与底层基建知识库"
+    "subtitle": "AI 工程知识库"
   },
-  "home": "home.md",
   "categories": [
     "主流 Agent 解析",
     "Agent 基建",
@@ -143,7 +142,9 @@
             }
           ]
         }
-      ]
+      ],
+      "shortName": "OpenClaw",
+      "focus": "网关、消息路由、长期记忆与安全"
     },
     {
       "id": "codex",
@@ -209,7 +210,9 @@
           "summary": "三端原生进程沙箱、硬执行与规划对齐原则、ExecPolicy 命令规范化与托管人工检查点、Guardian 自动审查及 Worktree 隔离。",
           "tags": ["Sandbox", "ExecPolicy", "Guardian", "Worktree"]
         }
-      ]
+      ],
+      "shortName": "Codex",
+      "focus": "线程与回合、执行服务、审批与沙箱"
     },
     {
       "id": "opencode",
@@ -266,7 +269,9 @@
           "summary": "HTTP/SSE Server 与多端接入、Location 抽象、process-daemon 与持久化 PTY、Code Mode 后台任务及 MCP/插件生态。",
           "tags": ["Server", "PTY", "Code Mode", "MCP"]
         }
-      ]
+      ],
+      "shortName": "OpenCode",
+      "focus": "服务端调度、权限与快照回滚"
     },
     {
       "id": "pi",
@@ -323,7 +328,9 @@
             }
           ]
         }
-      ]
+      ],
+      "shortName": "Pi",
+      "focus": "树形会话、分支摘要与扩展"
     },
     {
       "id": "deepseek-harness",
@@ -391,7 +398,9 @@
           "summary": "零前缀污染的带外 HTTP 标头与 dsh_plugin_packages / dsh_session_log 增量水位事务同步设计。",
           "tags": ["Wire Extensions", "Prompt Cache", "Telemetry"]
         }
-      ]
+      ],
+      "shortName": "DeepSeek Harness",
+      "focus": "Cordis 插件、事件日志与上下文压缩"
     },
     {
       "id": "kimi-code",
@@ -419,93 +428,166 @@
           "summary": "清晰辨析 Agent、AgentSwarm 与 /tower 的 7 大边界；源码拆解 Swarm 强用户门控、独响应钩子、{{item}} 模板去重与 AgentRunBatch 类 TCP AIMD 自适应 429 拥塞控制。",
           "tags": ["AgentSwarm", "Subagent", "Tower", "拥塞控制"]
         }
-      ]
+      ],
+      "shortName": "Kimi Code",
+      "focus": "依赖注入、Swarm 与多 Agent 并发"
     },
     {
-      "id": "agent-sandbox",
+      "id": "agent-runtime",
       "category": "Agent 基建",
-      "name": "AI Agent 沙箱技术全景",
+      "name": "Agent 运行原理",
+      "status": "active",
+      "description": "从 ReAct 循环到云端编程工作台",
+      "tags": ["ReAct", "Agent Loop", "工作台"],
+      "docs": [
+        {
+          "slug": "react",
+          "title": "01 · ReAct 循环与五种 Agent 实现",
+          "file": "agent-runtime/react.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "一次模型请求如何变成持续执行的任务？对比五种实现处理工具结果、插话和结束条件的方式。",
+          "tags": ["ReAct", "Agent Loop", "工具调用"]
+        },
+        {
+          "slug": "workspace",
+          "title": "02 · 云端编程工作台的协议和执行边界",
+          "file": "agent-runtime/workspace.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "从编辑器发出任务，到独立环境跑完测试，逐段区分 ACP、MCP、模型 API 和沙箱的职责。",
+          "tags": ["工作台", "远程 Agent", "ACP", "MCP", "运行环境"]
+        }
+      ],
+      "shortName": "Agent 运行原理",
+      "focus": "从 ReAct 循环到云端编程工作台"
+    },
+    {
+      "id": "system-prompts",
+      "category": "Agent 基建",
+      "name": "系统提示词与上下文工程",
       "status": "done",
-      "description": "横向梳理主流 AI Agent 沙箱的五级隔离谱系：从 WASM / QuickJS、macOS Seatbelt 与 Linux bwrap / Windows AppContainer，到 Docker / gVisor / Kata，再到 Firecracker MicroVM 与 E2B 的原理与最小实践单元。",
-      "tags": ["Sandbox", "bwrap", "Docker", "gVisor", "E2B"],
+      "description": "源码级横评 OpenClaw、Codex、OpenCode、Pi 四大主流 Agent 的系统提示词设计差异（为什么给 Claude 写 300B 给 Kimi 写 8.8KB），提炼工业级 System Prompt 的四大工程法则。",
+      "tags": ["System Prompt", "Prompt Cache", "Context Engineering"],
+      "docs": [
+        {
+          "slug": "four-agents-comparison",
+          "title": "01 · 四大 Agent 系统提示词源码横评",
+          "file": "system-prompts/four-agents-comparison.md",
+          "status": "done",
+          "updatedAt": "2026-11-22",
+          "summary": "性能差异有多少来自系统提示词？源码级对照 OpenClaw / Codex / OpenCode / Pi 的提示词体量、因模施教与缓存分层。",
+          "tags": ["四强横评", "因模施教", "源码证据"]
+        },
+        {
+          "slug": "engineering-principles",
+          "title": "02 · 工业级 System Prompt 四大法则",
+          "file": "system-prompts/engineering-principles.md",
+          "status": "done",
+          "updatedAt": "2026-11-22",
+          "summary": "Prompt Cache 静动切分、按模型家族对症下药、行动偏置与沙箱解耦、Skills 按需延迟加载。",
+          "tags": ["工程法则", "Prompt Cache", "Skills"]
+        },
+        {
+          "slug": "verbatim-prompts",
+          "title": "03 · 四家核心系统提示词原文对照",
+          "file": "system-prompts/verbatim-prompts.md",
+          "status": "done",
+          "updatedAt": "2026-11-22",
+          "summary": "直接贴出 Pi、OpenCode、OpenClaw、Codex 四家源码中的真实系统提示词中英对照，直观对比行文密度与工程约束。",
+          "tags": ["提示词原文", "Pi", "OpenCode", "OpenClaw", "Codex"]
+        },
+        {
+          "slug": "builtin-tools",
+          "title": "04 · 四大 Agent 内置工具、提示词与参数",
+          "file": "system-prompts/builtin-tools.md",
+          "status": "done",
+          "updatedAt": "2026-11-22",
+          "summary": "源码级盘点 Pi（7个）、Codex（~12个）、OpenCode（~20个）、OpenClaw（40+分组）全部内置工具、真实工具提示词与参数设计。",
+          "tags": ["Built-in Tools", "Tool Schema", "apply_patch"]
+        }
+      ],
+      "shortName": "提示词与上下文",
+      "focus": "系统指令、内置工具与缓存策略"
+    },
+    {
+      "id": "agent-protocols",
+      "category": "Agent 基建",
+      "name": "Agent 互操作协议（MCP / ACP / A2A）",
+      "status": "done",
+      "description": "一手规范级剖析 Agent 生态三层正交互操作协议：MCP（2026-07-28 无状态重构、二代 Streamable HTTP、MRTR、OAuth 2.1 CIMD 与安全防线）、ACP（IDE↔Coding Agent 的 LSP 标准）与 A2A v1.0（跨组织不透明协作与 Task 状态机）。",
+      "tags": ["MCP", "ACP", "A2A", "OAuth 2.1", "MRTR"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 沙箱五级隔离谱系总览",
-          "file": "agent-sandbox/overview.md",
+          "title": "01 · 三协议全景：MCP vs ACP vs A2A",
+          "file": "agent-protocols/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "为什么 Agent 必须有沙箱、L1–L5 五级隔离谱系对比，以及 Agent 与四类沙箱的底层通信通道全景。",
-          "tags": ["隔离谱系", "交互通道"]
+          "updatedAt": "2026-12-26",
+          "summary": "纵向工具总线 MCP、人机宿主协议 ACP 与横向跨组织委派 A2A 的正交边界对照、同义词消歧与协同拓扑。",
+          "tags": ["协议全景", "MCP", "ACP", "A2A"]
         },
         {
-          "slug": "process-and-runtime",
-          "title": "02 · 轻量派：进程级与语言级沙箱",
-          "file": "agent-sandbox/process/index.md",
+          "slug": "mcp-architecture",
+          "title": "02 · MCP 架构、能力协商与 MRTR",
+          "file": "agent-protocols/mcp-architecture.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "三大 OS 内核拦截链路全景对比与 WASM/QuickJS 语言级沙箱（下设 2.1 ～ 2.3 三个内核原理子页）。",
-          "tags": ["Seatbelt", "bwrap", "AppContainer", "WASM"],
+          "updatedAt": "2026-12-26",
+          "summary": "工具、资源和提示词怎样接入 Agent，2026 年版怎样携带请求元数据和处理多轮交互？",
+          "tags": ["MCP", "Streamable HTTP", "MRTR", "Elicitation"],
           "children": [
             {
-              "slug": "process/macos-seatbelt",
-              "title": "2.1 macOS Seatbelt 内核原理",
-              "file": "agent-sandbox/process/macos-seatbelt.md",
+              "slug": "mcp-architecture/transport",
+              "title": "2.1 SSE 与 Streamable HTTP 到底差在哪？",
+              "file": "agent-protocols/mcp-transport.md",
               "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "XNU TrustedBSD MAC 框架、SBPL 编译为内核字节码、ucred 不可撤销遗传及最小启动单元。",
-              "tags": ["macOS", "Seatbelt", "MAC"]
-            },
-            {
-              "slug": "process/linux-bwrap-landlock",
-              "title": "2.2 Linux bwrap + Landlock + Seccomp",
-              "file": "agent-sandbox/process/linux-bwrap-landlock.md",
-              "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "非特权 UserNS + pivot_root 原理、Landlock 按 inode 锁目录、Seccomp-BPF 局限及最小启动单元。",
-              "tags": ["Linux", "bwrap", "Landlock", "Seccomp"]
-            },
-            {
-              "slug": "process/windows-sandbox",
-              "title": "2.3 Windows 令牌、AppContainer 与 Job",
-              "file": "agent-sandbox/process/windows-sandbox.md",
-              "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "内核 SRM 访问控制模型、Restricted Token、AppContainer 默认全拒绝、Job Object 与最小启动流程。",
-              "tags": ["Windows", "AppContainer", "Job Object"]
+              "updatedAt": "2026-12-26",
+              "summary": "从两条路由到一个端点，沿着一次 tools/call 找到结果，区分 HTTP 路径、连接、工具和会话。",
+              "tags": ["MCP", "SSE", "Streamable HTTP", "端点", "流式传输", "接口数量"]
             }
           ]
         },
         {
-          "slug": "container-and-gvisor",
-          "title": "03 · 均衡派：标准容器与强化容器",
-          "file": "agent-sandbox/container-and-gvisor.md",
+          "slug": "mcp-governance-and-security",
+          "title": "03 · MCP 生产治理、OAuth 2.1 与安全防线",
+          "file": "agent-protocols/mcp-governance-and-security.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "Docker / Podman 的 Namespace + cgroups + 最小加固复用单元，以及 gVisor 用户态内核与 Kata Containers。",
-          "tags": ["Docker", "Podman", "gVisor", "Kata"]
+          "updatedAt": "2026-11-24",
+          "summary": "Tool Schema 膨胀与 Prompt Cache 协同治理、OAuth 2.1（CIMD 取代 DCR、PKCE S256、RFC 8707/9207）与六大威胁纵深防线。",
+          "tags": ["Schema 治理", "OAuth 2.1", "CIMD", "Tool Poisoning"]
         },
         {
-          "slug": "microvm-and-cloud",
-          "title": "04 · 强隔离派：MicroVM、E2B 与云端沙箱",
-          "file": "agent-sandbox/microvm-and-cloud.md",
+          "slug": "acp-and-a2a",
+          "title": "04 · ACP 与 A2A 如何分工？",
+          "file": "agent-protocols/acp-and-a2a.md",
           "status": "done",
-          "updatedAt": "2026-11-23",
-          "summary": "E2B 与本地沙箱的本质区别（独立内核 + 托管平台 + envd）、Firecracker 快照秒启、最小 SDK 单元与选型决策表（下设 4.1 E2B 深度架构解析）。",
-          "tags": ["E2B", "Firecracker", "MicroVM", "选型指南"],
+          "updatedAt": "2026-12-26",
+          "summary": "编辑器跟踪一次编程回合，远端 Agent 交付一个任务。对照两条链路和五个项目的集成方式。",
+          "tags": ["ACP", "A2A", "AgentCard", "五大 Agent 映射"],
           "children": [
             {
-              "slug": "microvm-and-cloud/e2b",
-              "title": "4.1 E2B 深度架构解析",
-              "file": "agent-sandbox/e2b-deep-dive.md",
+              "slug": "acp-and-a2a/acp",
+              "title": "4.1 ACP 协议与一次编程回合",
+              "file": "agent-protocols/acp.md",
               "status": "done",
-              "updatedAt": "2026-11-23",
-              "summary": "四层全栈架构（SDK → Edge Proxy → Orchestrator → Firecracker）、UFFD 内存快照 150ms 秒启、envd 守护进程与 Pause/Resume 跨天复活。",
-              "tags": ["E2B", "Firecracker", "Snapshot", "envd"]
+              "updatedAt": "2026-12-26",
+              "summary": "用 session/prompt、session/update 和权限请求还原一次改代码、跑测试的交互，区分 v1 与 v2 预览版。",
+              "tags": ["ACP", "Agent Client Protocol", "JSON-RPC", "权限审批", "stdio"]
+            },
+            {
+              "slug": "acp-and-a2a/a2a",
+              "title": "4.2 A2A 发现、委派与任务状态",
+              "file": "agent-protocols/a2a.md",
+              "status": "done",
+              "updatedAt": "2026-12-26",
+              "summary": "沿 Agent Card、SendMessage 和 Task 看独立 Agent 怎样交付 Artifact 并处理补充信息。",
+              "tags": ["A2A", "Agent2Agent", "Agent Card", "Task", "Artifact"]
             }
           ]
         }
-      ]
+      ],
+      "shortName": "MCP、ACP 与 A2A",
+      "focus": "工具接入、编辑器交互与跨服务委派"
     },
     {
       "id": "llm-protocols",
@@ -564,7 +646,126 @@
           "summary": "统一 Content Block 模型、交错思考签名、显式 cache_control 前缀缓存断点，以及服务端 clear_tool_uses 工具清理。",
           "tags": ["Anthropic", "Prompt Cache", "Context Editing"]
         }
-      ]
+      ],
+      "shortName": "模型 API",
+      "focus": "OpenAI 与 Anthropic 请求及流式报文"
+    },
+    {
+      "id": "agent-sandbox",
+      "category": "Agent 基建",
+      "name": "AI Agent 沙箱技术全景",
+      "status": "done",
+      "description": "横向梳理主流 AI Agent 沙箱的五级隔离谱系：从 WASM / QuickJS、macOS Seatbelt 与 Linux bwrap / Windows AppContainer，到 Docker / gVisor / Kata，再到 Firecracker MicroVM 与 E2B 的原理与最小实践单元。",
+      "tags": ["Sandbox", "bwrap", "Docker", "gVisor", "E2B"],
+      "docs": [
+        {
+          "slug": "overview",
+          "title": "01 · 沙箱五级隔离谱系总览",
+          "file": "agent-sandbox/overview.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "为什么 Agent 必须有沙箱、L1–L5 五级隔离谱系对比，以及 Agent 与四类沙箱的底层通信通道全景。",
+          "tags": ["隔离谱系", "交互通道"]
+        },
+        {
+          "slug": "process-and-runtime",
+          "title": "02 · 轻量派：进程级与语言级沙箱",
+          "file": "agent-sandbox/process/index.md",
+          "status": "done",
+          "updatedAt": "2026-11-20",
+          "summary": "三大 OS 内核拦截链路全景对比与 WASM/QuickJS 语言级沙箱（下设 2.1 ～ 2.3 三个内核原理子页）。",
+          "tags": ["Seatbelt", "bwrap", "AppContainer", "WASM"],
+          "children": [
+            {
+              "slug": "process/macos-seatbelt",
+              "title": "2.1 macOS Seatbelt 内核原理",
+              "file": "agent-sandbox/process/macos-seatbelt.md",
+              "status": "done",
+              "updatedAt": "2026-11-20",
+              "summary": "XNU TrustedBSD MAC 框架、SBPL 编译为内核字节码、ucred 不可撤销遗传及最小启动单元。",
+              "tags": ["macOS", "Seatbelt", "MAC"]
+            },
+            {
+              "slug": "process/linux-bwrap-landlock",
+              "title": "2.2 Linux bwrap + Landlock + Seccomp",
+              "file": "agent-sandbox/process/linux-bwrap-landlock.md",
+              "status": "done",
+              "updatedAt": "2026-11-20",
+              "summary": "非特权 UserNS + pivot_root 原理、Landlock 按 inode 锁目录、Seccomp-BPF 局限及最小启动单元。",
+              "tags": ["Linux", "bwrap", "Landlock", "Seccomp"]
+            },
+            {
+              "slug": "process/windows-sandbox",
+              "title": "2.3 Windows 令牌、AppContainer 与 Job",
+              "file": "agent-sandbox/process/windows-sandbox.md",
+              "status": "done",
+              "updatedAt": "2026-11-20",
+              "summary": "内核 SRM 访问控制模型、Restricted Token、AppContainer 默认全拒绝、Job Object 与最小启动流程。",
+              "tags": ["Windows", "AppContainer", "Job Object"]
+            }
+          ]
+        },
+        {
+          "slug": "container-and-gvisor",
+          "title": "03 · 容器与强化隔离",
+          "file": "agent-sandbox/container-and-gvisor.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "从 Docker 和 Podman 的进程隔离出发，对比 gVisor 和 Kata，再看系统容器怎样承载独立的构建环境。",
+          "tags": ["Docker", "Podman", "gVisor", "Kata"],
+          "children": [
+            {
+              "slug": "container-and-gvisor/incus",
+              "title": "3.1 Incus 如何在云服务器里运行多个 Linux？",
+              "file": "agent-sandbox/incus.md",
+              "status": "done",
+              "updatedAt": "2026-12-26",
+              "summary": "从一次 launch 看 LXC、命名空间、UID 映射与 Btrfs 快照，辨认系统容器和 KVM 虚拟机的边界。",
+              "tags": ["Incus", "LXC", "嵌套虚拟化", "KVM", "Btrfs"]
+            },
+            {
+              "slug": "container-and-gvisor/dind",
+              "title": "3.2 Docker in Docker 为什么会被拦？",
+              "file": "agent-sandbox/dind.md",
+              "status": "done",
+              "updatedAt": "2026-12-26",
+              "summary": "同样用了 Namespace，谁能执行 mount？比较普通 Docker、用户映射和开启 nesting 的 Incus。",
+              "tags": ["DinD", "Docker in Docker", "嵌套容器", "User Namespace", "用户命名空间", "Incus", "Seccomp", "权限"]
+            },
+            {
+              "slug": "container-and-gvisor/ci",
+              "title": "3.3 一次性 CI Runner 的隔离与容量",
+              "file": "agent-sandbox/ci.md",
+              "status": "done",
+              "updatedAt": "2026-12-26",
+              "summary": "镜像复用、CPU 超卖、接单与销毁。如何验证容器里能跑 Docker，如何衡量构建吞吐？",
+              "tags": ["CI", "Runner", "超卖", "cgroup", "Incus"]
+            }
+          ]
+        },
+        {
+          "slug": "microvm-and-cloud",
+          "title": "04 · 强隔离派：MicroVM、E2B 与云端沙箱",
+          "file": "agent-sandbox/microvm-and-cloud.md",
+          "status": "done",
+          "updatedAt": "2026-11-23",
+          "summary": "E2B 与本地沙箱的本质区别（独立内核 + 托管平台 + envd）、Firecracker 快照秒启、最小 SDK 单元与选型决策表（下设 4.1 E2B 深度架构解析）。",
+          "tags": ["E2B", "Firecracker", "MicroVM", "选型指南"],
+          "children": [
+            {
+              "slug": "microvm-and-cloud/e2b",
+              "title": "4.1 E2B 深度架构解析",
+              "file": "agent-sandbox/e2b-deep-dive.md",
+              "status": "done",
+              "updatedAt": "2026-11-23",
+              "summary": "四层全栈架构（SDK → Edge Proxy → Orchestrator → Firecracker）、UFFD 内存快照 150ms 秒启、envd 守护进程与 Pause/Resume 跨天复活。",
+              "tags": ["E2B", "Firecracker", "Snapshot", "envd"]
+            }
+          ]
+        }
+      ],
+      "shortName": "沙箱与虚拟化",
+      "focus": "进程、Docker、Incus 与 MicroVM"
     },
     {
       "id": "gui-automation",
@@ -639,99 +840,9 @@
           "summary": "源码级核实 OpenClaw、OpenCode、Codex、Pi 四家在 Browser Use 与 Computer Use 上的真实实现与架构取舍。",
           "tags": ["OpenClaw", "OpenCode", "Codex", "Pi"]
         }
-      ]
-    },
-    {
-      "id": "system-prompts",
-      "category": "Agent 基建",
-      "name": "系统提示词与上下文工程",
-      "status": "done",
-      "description": "源码级横评 OpenClaw、Codex、OpenCode、Pi 四大主流 Agent 的系统提示词设计差异（为什么给 Claude 写 300B 给 Kimi 写 8.8KB），提炼工业级 System Prompt 的四大工程法则。",
-      "tags": ["System Prompt", "Prompt Cache", "Context Engineering"],
-      "docs": [
-        {
-          "slug": "four-agents-comparison",
-          "title": "01 · 四大 Agent 系统提示词源码横评",
-          "file": "system-prompts/four-agents-comparison.md",
-          "status": "done",
-          "updatedAt": "2026-11-22",
-          "summary": "性能差异有多少来自系统提示词？源码级对照 OpenClaw / Codex / OpenCode / Pi 的提示词体量、因模施教与缓存分层。",
-          "tags": ["四强横评", "因模施教", "源码证据"]
-        },
-        {
-          "slug": "engineering-principles",
-          "title": "02 · 工业级 System Prompt 四大法则",
-          "file": "system-prompts/engineering-principles.md",
-          "status": "done",
-          "updatedAt": "2026-11-22",
-          "summary": "Prompt Cache 静动切分、按模型家族对症下药、行动偏置与沙箱解耦、Skills 按需延迟加载。",
-          "tags": ["工程法则", "Prompt Cache", "Skills"]
-        },
-        {
-          "slug": "verbatim-prompts",
-          "title": "03 · 四家核心系统提示词原文对照",
-          "file": "system-prompts/verbatim-prompts.md",
-          "status": "done",
-          "updatedAt": "2026-11-22",
-          "summary": "直接贴出 Pi、OpenCode、OpenClaw、Codex 四家源码中的真实系统提示词中英对照，直观对比行文密度与工程约束。",
-          "tags": ["提示词原文", "Pi", "OpenCode", "OpenClaw", "Codex"]
-        },
-        {
-          "slug": "builtin-tools",
-          "title": "04 · 四大 Agent 内置工具、提示词与参数",
-          "file": "system-prompts/builtin-tools.md",
-          "status": "done",
-          "updatedAt": "2026-11-22",
-          "summary": "源码级盘点 Pi（7个）、Codex（~12个）、OpenCode（~20个）、OpenClaw（40+分组）全部内置工具、真实工具提示词与参数设计。",
-          "tags": ["Built-in Tools", "Tool Schema", "apply_patch"]
-        }
-      ]
-    },
-    {
-      "id": "agent-protocols",
-      "category": "Agent 基建",
-      "name": "Agent 互操作协议（MCP / ACP / A2A）",
-      "status": "done",
-      "description": "一手规范级剖析 Agent 生态三层正交互操作协议：MCP（2026-07-28 无状态重构、二代 Streamable HTTP、MRTR、OAuth 2.1 CIMD 与安全防线）、ACP（IDE↔Coding Agent 的 LSP 标准）与 A2A v1.0（跨组织不透明协作与 Task 状态机）。",
-      "tags": ["MCP", "ACP", "A2A", "OAuth 2.1", "MRTR"],
-      "docs": [
-        {
-          "slug": "overview",
-          "title": "01 · 三协议全景：MCP vs ACP vs A2A",
-          "file": "agent-protocols/overview.md",
-          "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "纵向工具总线 MCP、人机宿主协议 ACP 与横向跨组织委派 A2A 的正交边界对照、同义词消歧与协同拓扑。",
-          "tags": ["协议全景", "MCP", "ACP", "A2A"]
-        },
-        {
-          "slug": "mcp-architecture",
-          "title": "02 · MCP 架构演进：无状态与 MRTR",
-          "file": "agent-protocols/mcp-architecture.md",
-          "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "核验 MCP 2026-07-28 范式重构：移除 initialize/Session、二代纯 POST Streamable HTTP 与 L7 镜像头、MRTR 反问机制、Elicitation 与核心原语瘦身。",
-          "tags": ["MCP", "Streamable HTTP", "MRTR", "Elicitation"]
-        },
-        {
-          "slug": "mcp-governance-and-security",
-          "title": "03 · MCP 生产治理、OAuth 2.1 与安全防线",
-          "file": "agent-protocols/mcp-governance-and-security.md",
-          "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "Tool Schema 膨胀与 Prompt Cache 协同治理、OAuth 2.1（CIMD 取代 DCR、PKCE S256、RFC 8707/9207）与六大威胁纵深防线。",
-          "tags": ["Schema 治理", "OAuth 2.1", "CIMD", "Tool Poisoning"]
-        },
-        {
-          "slug": "acp-and-a2a",
-          "title": "04 · ACP 与 A2A 深度解析及五大 Agent 映射",
-          "file": "agent-protocols/acp-and-a2a.md",
-          "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "ACP v1/v2 富交互会话与权限审批、A2A v1.0.1 a2a.proto / AgentCard / 不可变 Task 状态机，以及五大主流开源 Agent 协议落地映射。",
-          "tags": ["ACP", "A2A", "AgentCard", "五大 Agent 映射"]
-        }
-      ]
+      ],
+      "shortName": "浏览器与桌面操作",
+      "focus": "CDP、视觉定位与人工接管"
     },
     {
       "id": "a2ui",
@@ -779,7 +890,9 @@
           "summary": "Wire JSON 与 Express 推理格式解耦（省 ~3x Token）、Mixable Catalogs 治理与六大跨端原生 Renderer，以及与 A2A、AG-UI、MCP/MCP Apps 的四大官方集成模式。",
           "tags": ["Express DSL", "Mixable Catalogs", "A2A", "AG-UI", "MCP"]
         }
-      ]
+      ],
+      "shortName": "生成式界面 A2UI",
+      "focus": "数据模型、组件目录与原生渲染"
     },
     {
       "id": "inference-engines",
@@ -825,7 +938,9 @@
           "summary": "一条多轮 Agent 工具调用请求穿透 vLLM V1、SGLang 与 TensorRT-LLM 1.4 的七段端到端源码路径对照，以及面向六大生产场景的选型决策矩阵。",
           "tags": ["源码横评", "vLLM V1", "SGLang", "TensorRT-LLM", "选型矩阵"]
         }
-      ]
+      ],
+      "shortName": "推理引擎",
+      "focus": "KV Cache、批处理与推理加速"
     },
     {
       "id": "agent-post-training",
@@ -870,6 +985,142 @@
           "updatedAt": "2026-11-24",
           "summary": "状态机 ToolAgentLoop vs 协议代理 TITO 树（直跑 Claude Code/Codex CLI）、Partial Rollout 长尾治理、E2B setsid 保活与 Reward Hacking 防护。",
           "tags": ["AgentLoop", "TITO", "Partial Rollout", "Reward Hacking"]
+        }
+      ],
+      "shortName": "后训练与强化学习",
+      "focus": "训练算法、权重同步与并发采样"
+    }
+  ],
+  "guides": [
+    {
+      "id": "protocols",
+      "title": "MCP、ACP、A2A 怎么选？",
+      "steps": [
+        {
+          "label": "三种协议分别连接谁",
+          "route": "agent-protocols/overview"
+        },
+        {
+          "label": "编辑器怎样展示工具和审批",
+          "route": "agent-protocols/acp-and-a2a/acp"
+        },
+        {
+          "label": "SSE 和 Streamable HTTP 怎么传结果",
+          "route": "agent-protocols/mcp-architecture/transport"
+        },
+        {
+          "label": "跨服务委派与任务交付",
+          "route": "agent-protocols/acp-and-a2a/a2a"
+        }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "title": "沙箱里的 Docker 怎么跑？",
+      "steps": [
+        {
+          "label": "从进程到虚拟机的隔离层次",
+          "route": "agent-sandbox/overview"
+        },
+        {
+          "label": "Incus 为什么不需要嵌套 KVM",
+          "route": "agent-sandbox/container-and-gvisor/incus"
+        },
+        {
+          "label": "同样用 Namespace，权限差在哪",
+          "route": "agent-sandbox/container-and-gvisor/dind"
+        },
+        {
+          "label": "如何分配一次性 CI Runner",
+          "route": "agent-sandbox/container-and-gvisor/ci"
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "title": "Agent 如何执行任务？",
+      "steps": [
+        {
+          "label": "从模型调用到 ReAct 循环",
+          "route": "agent-runtime/react"
+        },
+        {
+          "label": "Codex 怎样组织一个回合",
+          "route": "codex/core-and-loop"
+        },
+        {
+          "label": "OpenCode 怎样处理运行中插话",
+          "route": "opencode/loop-and-compaction"
+        },
+        {
+          "label": "Kimi 怎样并行派发子任务",
+          "route": "kimi-code/swarm-and-subagents"
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "title": "长对话怎样保留上下文？",
+      "steps": [
+        {
+          "label": "系统提示和工具如何装配",
+          "route": "system-prompts/engineering-principles"
+        },
+        {
+          "label": "OpenClaw 何时写长期记忆",
+          "route": "openclaw/memory/updates-and-dreaming"
+        },
+        {
+          "label": "Pi 如何切换会话分支",
+          "route": "pi/tree-sessions"
+        },
+        {
+          "label": "DeepSeek 如何压缩事件日志",
+          "route": "deepseek-harness/loop-and-compaction"
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "title": "如何搭一个编程工作台？",
+      "steps": [
+        {
+          "label": "客户端与执行环境的职责",
+          "route": "agent-runtime/workspace"
+        },
+        {
+          "label": "模型流式输出和工具参数",
+          "route": "llm-protocols/openai-responses/tools-and-streaming"
+        },
+        {
+          "label": "如何让 Agent 操作浏览器",
+          "route": "gui-automation/browser-use"
+        },
+        {
+          "label": "如何安全渲染生成式界面",
+          "route": "a2ui/protocol-and-dataflow/examples"
+        }
+      ]
+    },
+    {
+      "id": "infra",
+      "title": "推理与训练怎样提速？",
+      "steps": [
+        {
+          "label": "Prefill 与 Decode 的瓶颈",
+          "route": "inference-engines/overview"
+        },
+        {
+          "label": "KV Cache 怎样复用前缀",
+          "route": "inference-engines/kv-cache-and-prefix"
+        },
+        {
+          "label": "调度与连续批处理",
+          "route": "inference-engines/scheduling-and-acceleration"
+        },
+        {
+          "label": "为什么训练要并发运行沙箱",
+          "route": "agent-post-training/agentic-rollout-and-sandbox"
         }
       ]
     }

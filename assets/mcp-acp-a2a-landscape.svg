@@ -93,7 +93,7 @@
     <rect x="341" y="292" width="298" height="12" fill="#2563eb"/>
     <text x="490" y="294" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">ACP · IDE 宿主接入（v1.35 / v2-beta）</text>
     <text x="355" y="324" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.8" font-weight="700">定位：Coding Agent 领域的 LSP 标准</text>
-    <text x="355" y="344" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2">• 原语：Session + Prompt Turn + 19 种流式 Update</text>
+    <text x="355" y="344" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2">• 原语：Session + Prompt Turn + 流式 Update</text>
     <text x="355" y="362" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2">• 传输：stdio NDJSON（远程 HTTP/2 + WS 为 RFD）</text>
     <text x="355" y="380" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2">• 交互：原生 Diff 展示、Plan、HITL 权限弹窗</text>
     <text x="355" y="398" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2">• v2 演进：移除反向 fs/terminal，改由 MCP 暴露</text>

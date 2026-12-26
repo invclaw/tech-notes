@@ -21,6 +21,8 @@
 
 ---
 
+希望在一台 Linux 上获得多套独立用户空间，可先看 [Incus 系统容器](#/agent-sandbox/container-and-gvisor/incus)。在里面运行第二层 Docker 时，重点检查 [DinD 权限](#/agent-sandbox/container-and-gvisor/dind)。
+
 ## 2. 强化容器：如何堵住“共享内核”的缝隙？
 
 为了在保留容器镜像生态的同时把宿主机内核藏起来，业界发展出两条强化路线：

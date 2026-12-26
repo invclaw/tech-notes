@@ -35,16 +35,16 @@
 
 ```mermaid
 sequenceDiagram
-    participant Actor as 训练引擎 (FSDP2 / Megatron)
+    participant Train as 训练引擎 (FSDP2 / Megatron)
     participant GPU as 同卡 GPU 显存 (HBM)
     participant Rollout as 推理引擎 (SGLang / vLLM)
 
-    Note over Actor,Rollout: 训练刚结束：Actor 占满显存，Rollout 处于 Sleep 休眠态
-    Actor->>Rollout: 1. resume(tags=["weights"]) 仅唤醒推理权重显存槽
-    Actor->>Rollout: 2. 流式逐桶 CUDA IPC 原地覆写新权重（支持在线 FP8/FP4 量化）
-    Actor->>GPU: 3. actor.to("cpu") + empty_cache() + distributed.barrier()
+    Note over Train,Rollout: 训练刚结束：Actor 占满显存，Rollout 处于 Sleep 休眠态
+    Train->>Rollout: 1. resume(tags=["weights"]) 仅唤醒推理权重显存槽
+    Train->>Rollout: 2. 流式逐桶 CUDA IPC 原地覆写新权重（支持在线 FP8/FP4 量化）
+    Train->>GPU: 3. actor.to("cpu") + empty_cache() + distributed.barrier()
     Note over GPU: 确保全部 rank 训练态彻底退场，腾出大块连续显存
-    Actor->>Rollout: 4. resume(tags=["kv_cache"]) 唤醒 KV Cache 分页池
+    Train->>Rollout: 4. resume(tags=["kv_cache"]) 唤醒 KV Cache 分页池
     Rollout->>Rollout: 5. 开启下一轮高并发 Rollout（结束时 release_memory_occupation 休眠）
 ```
 

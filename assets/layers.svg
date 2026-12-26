@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 218" fill="none">
+  <defs>
+    <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".95" fill="#7199dd" opacity=".44"/>
+    </pattern>
+    <linearGradient id="plate" x1="0" x2="1" y2="1">
+      <stop stop-color="#fcfeff"/><stop offset="1" stop-color="#afccff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" x2="1" y2=".8">
+      <stop stop-color="#5188fc"/><stop offset="1" stop-color="#1651d5"/>
+    </linearGradient>
+    <linearGradient id="sea">
+      <stop stop-color="#f3fffc"/><stop offset="1" stop-color="#a2ecde"/>
+    </linearGradient>
+    <path id="top" d="M-96 0 -4 -43Q0 -45 4 -43L96 0Q100 2 96 4L4 47Q0 49 -4 47L-96 4Q-100 2 -96 0Z"/>
+    <path id="edge" d="M-98 2v7q0 1 2 2l92 43q4 2 8 0l92-43q2-1 2-2V2L0 48Z"/>
+    <path id="wire" d="M-1 -21 -48 1l48 22L48 1Z"/>
+    <g id="port" stroke="#2965de"><circle r="5" fill="#d9e9ff"/><circle r="1.7" fill="#2965de" stroke="none"/></g>
+    <g id="stripe" stroke="#93b9fa" stroke-width=".65">
+      <path d="m-72 -9 91 43m-66 -55 91 43m-66 -55 91 43M72 -9 -19 34m66 -55 -91 43m66 -55 -91 43"/>
+    </g>
+  </defs>
+  <rect x="7" y="5" width="357" height="208" fill="url(#dots)"/>
+  <g stroke="#88aeea" stroke-dasharray="3 4" stroke-linecap="round">
+    <path d="m17 145 254-119m-153 1 235 111M88 62v95m196-95v96M186 11v194"/>
+    <path d="m33 90 228 107m-156 0L342 86"/>
+  </g>
+  <g stroke="#3877df" stroke-linejoin="round" stroke-width="1.3">
+    <g transform="translate(186 149)">
+      <use href="#edge" fill="#5d95ef"/><use href="#top" fill="url(#plate)"/><use href="#stripe"/>
+      <path d="M-53 31 -22 46m-31-11 15 7" stroke="#eef7ff"/>
+    </g>
+    <path d="M123 85v65m125-65v65M186 99v69" stroke-dasharray="3 4"/>
+    <g transform="translate(186 102)" stroke="#269b98">
+      <use href="#edge" fill="#57ccbd"/><use href="#top" fill="url(#sea)"/>
+      <use href="#wire"/><path d="m-72 2 72 34L72 2M-60 2 0 30 60 2" stroke-opacity=".5"/>
+    </g>
+    <path d="M123 49v55m125-55v55M186 64v68" stroke-dasharray="3 4"/>
+    <g transform="translate(186 55)" stroke="#215bce">
+      <use href="#edge" fill="#164cc2"/><use href="#top" fill="url(#blue)"/>
+      <use href="#wire" stroke="white" opacity=".4"/><use href="#wire" transform="scale(1.57)" stroke="#a3c7ff"/>
+      <g stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="m-14 -4 -12 6 12 6M14 -4 26 2 14 8M6 -7 -6 11"/></g>
+    </g>
+    <path d="M109 45H76L55 66H26m242 31h38l16-16h20M110 142H78l-17 17H35M262 152h62"/>
+    <use href="#port" x="26" y="66"/><use href="#port" x="342" y="81"/><use href="#port" x="35" y="159"/><use href="#port" x="324" y="152"/>
+    <path d="M61 99h10m-5-5v10m224 72h10m-5-5v10m-1-148h10m-5-5v10"/>
+  </g>
+</svg>

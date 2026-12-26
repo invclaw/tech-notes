@@ -28,21 +28,21 @@
     <text x="52" y="154" fill="#475569" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">编辑器以子进程启动 Agent（stdio NDJSON），注入工作区与工具集</text>
 
     <rect x="40" y="180" width="424" height="92" rx="8" fill="#f0fdf4" stroke="#86efac"/>
-    <text x="52" y="199" fill="#14532d" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="700">2. 19 种富语义 session/update 流式推送（UX-First）</text>
+    <text x="52" y="199" fill="#14532d" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="700">2. 用 session/update 通知进度</text>
     <text x="52" y="218" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• 思考与正文：agent_thought_chunk / agent_message_chunk</text>
     <text x="52" y="235" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• 编码视图：tool_call_update 内嵌 diff {path,oldText,newText} + locations</text>
     <text x="52" y="252" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• 治理与协作：plan_update / compaction_update / subagent_update</text>
 
     <rect x="40" y="282" width="424" height="78" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
     <text x="52" y="301" fill="#92400e" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="700">3. 反向 HITL 审批与 v1 → v2 职责瘦身</text>
-    <text x="52" y="320" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• session/request_permission：基线必填（allow_once / allow_always 等）</text>
+    <text x="52" y="320" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• session/request_permission：按需发起（allow_once / allow_always 等）</text>
     <text x="52" y="337" fill="#b45309" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• v1 含反向 fs/* 与 terminal/* 读未保存缓冲区；</text>
     <text x="52" y="352" fill="#b45309" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">  v2 预览版将其剥离并建议改由 Client 提供 MCP Server</text>
 
     <rect x="40" y="370" width="424" height="74" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
     <text x="52" y="389" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.8" font-weight="700">4. 回合终止与会话恢复</text>
     <text x="52" y="407" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• v1：session/prompt 挂起直至返回 StopReason（end_turn / cancelled）</text>
-    <text x="52" y="424" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• v2：session/prompt 立即确认，终态改由 state_update 通知汇报</text>
+    <text x="52" y="424" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10">• v2：session/prompt 确认消息已插入，终态改由 state_update 通知汇报</text>
   </g>
 
   <!-- Right: A2A v1.0 -->

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tech Notes · 体系化技术知识库</title>
-  <meta name="description" content="项目源码分析、核心技术细节讨论沉淀与体系化知识图谱。" />
-  <link rel="stylesheet" href="./assets/app.css?v=6" />
+  <title>Tech Notes · AI 工程知识库</title>
+  <meta name="description" content="按问题和专题查阅编程 Agent 源码、互操作协议、沙箱与推理训练原理。" />
+  <link rel="stylesheet" href="./assets/app.css?v=7" />
   <link id="hljs-theme-light" rel="stylesheet" href="./vendor/github.min.css" />
   <link id="hljs-theme-dark" rel="stylesheet" href="./vendor/github-dark.min.css" disabled />
 </head>
@@ -45,7 +45,7 @@
           </span>
           <span class="brand-text">
             <strong id="site-title">Tech Notes</strong>
-            <small id="site-subtitle">体系化技术知识沉淀</small>
+            <small id="site-subtitle">AI 工程知识库</small>
           </span>
         </a>
         <button id="theme-toggle" class="icon-btn" title="切换明暗主题" aria-label="切换明暗主题">
@@ -71,7 +71,7 @@
           <circle cx="11" cy="11" r="7"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <span>搜索项目、知识点、标签…</span>
+        <span>搜索全部笔记</span>
         <kbd>⌘K</kbd>
       </button>
 
@@ -108,8 +108,12 @@
           <circle cx="11" cy="11" r="7"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input id="search-input" type="text" placeholder="输入关键词搜索标题、正文、标签…" autocomplete="off" />
-        <kbd class="esc-hint">ESC</kbd>
+        <input id="search-input" type="search" maxlength="120" aria-label="搜索笔记" placeholder="搜索标题、标签和正文…" autocomplete="off" />
+        <button class="esc-hint" id="search-close" aria-label="关闭搜索">Esc</button>
+      </div>
+      <div class="search-options">
+        <select id="search-scope" aria-label="搜索范围"></select>
+        <span id="search-status" role="status"></span>
       </div>
       <div id="search-results" class="search-results"></div>
     </div>
@@ -132,7 +136,7 @@
 
   <script src="./vendor/marked.min.js"></script>
   <script src="./vendor/highlight.min.js"></script>
-  <script src="./vendor/mermaid.min.js"></script>
-  <script src="./assets/app.js?v=6"></script>
+  <script src="./assets/search.js?v=7"></script>
+  <script src="./assets/app.js?v=7"></script>
 </body>
 </html>

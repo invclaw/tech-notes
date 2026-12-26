@@ -17,27 +17,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate manifest JSON and JS syntax
+      - name: Validate routes, test search and build the index
         run: |
           python3 -m json.tool content/manifest.json > /dev/null
           node --check assets/app.js
-          python3 - <<'PY'
-          import json, pathlib, sys
-          manifest = json.loads(pathlib.Path("content/manifest.json").read_text(encoding="utf-8"))
-          missing = []
-          def check(docs):
-            for d in docs or []:
-              p = pathlib.Path("content") / d["file"]
-              if not p.is_file():
-                missing.append(str(p))
-              check(d.get("children"))
-          for proj in manifest.get("projects", []):
-            check(proj.get("docs"))
-          if missing:
-            print("Missing markdown files referenced by manifest.json:", missing, file=sys.stderr)
-            sys.exit(1)
-          print("All manifest references verified.")
-          PY
+          node --check assets/search.js
+          node scripts/check-site.cjs --deploy
 
       - name: Deploy static site via rsync over SSH
         env:
