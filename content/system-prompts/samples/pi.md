@@ -3,7 +3,7 @@ flowchart TD
     A["读文件"] --> B["按指定片段编辑"] --> C["运行命令验证"]
 ```
 
-## 先看提示词中的具体要求
+## 基础指令与提示词摘录
 
 来源：`earendil-works/pi` → `packages/coding-agent/src/core/system-prompt.ts`
 
@@ -16,7 +16,7 @@ flowchart TD
 
 > 读完感受：**短到极致**。没有任何长篇说教，把几乎全部注意力留给真实代码和用户自己的 `AGENTS.md`。
 
-## 再查可用工具与参数
+## 内置工具与参数
 
 来源：`earendil-works/pi` → `packages/coding-agent/src/core/tools/*.ts`
 

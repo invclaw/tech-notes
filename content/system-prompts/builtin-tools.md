@@ -1,4 +1,4 @@
-## 四个项目分别提供哪些工具
+## 内置工具与默认暴露范围
 
 ```mermaid
 flowchart LR
@@ -14,7 +14,7 @@ flowchart LR
 | **[OpenCode](#/opencode/overview)** | **均衡 ~20 个** | 专用文件/搜索工具齐全，减少模型手写复杂 Shell | `read` 兼顾读文件与列目录；`shell` 超时自动转后台；`subagent` 支持向已完成子 Agent 追问 |
 | **[OpenClaw](#/openclaw/overview)** | **全栈 40+ 个**（按 12 个 `group:*` 管理） | 覆盖 IM 消息、定时任务、记忆、浏览器、桌面与多模态 | 工具按 `group:runtime`/`fs`/`memory`/`ui`/`messaging` 分组授权 + 延迟 `tool_search` 防 Schema 撑爆（MCP 大规模挂载治理详见 [MCP 生产治理与安全防线](#/agent-protocols/mcp-governance-and-security)） |
 
-## 怎样设计编辑、检索与按需加载
+## 编辑接口、检索与动态加载
 
 1. **编辑工具的两条流派**：
    - **JSON 精确替换（Pi / OpenCode `edit`）**：参数极其直观（`oldString` → `newString`），通用模型极易学会；

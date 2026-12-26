@@ -1,4 +1,4 @@
-## 在消息里放入工具调用和结果
+## tool_use 与 tool_result 内容块
 
 ```mermaid
 flowchart LR
@@ -8,7 +8,7 @@ flowchart LR
     Hist --> Edit["可选 context_management<br/>服务端 clear_tool_uses 清旧工具结果"]
 ```
 
-### ① 第 1 轮请求（注意 `cache_control` 显式缓存断点与 `thinking` 开关）
+### 首轮请求的 `cache_control` 与 `thinking`
 ```json
 {
   "model": "claude-sonnet-4-6",
@@ -39,7 +39,7 @@ flowchart LR
 }
 ```
 
-### ② 模型返回（`content[]` 块数组：思考带防篡改签名，工具 `input` 直接是对象！）
+### `content[]` 响应块、签名与工具输入对象
 ```json
 {
   "id": "msg_01XYZ",
@@ -67,7 +67,7 @@ flowchart LR
 }
 ```
 
-### ③ 第 2 轮请求（`tool_result` 必须放在紧邻的下一条 `user` 消息开头）
+### 次轮 `user` 消息开头的 `tool_result`
 ```json
 {
   "model": "claude-sonnet-4-6",
@@ -96,7 +96,7 @@ flowchart LR
 ```
 > 这种“每条 `tool_use` 必须紧跟配对 `tool_result`”的硬约束，也是 [OpenClaw Steer 跳过串行工具时必须补齐合成配对结果](#/openclaw/agent-loop/steering) 的底层协议原因之一。
 
-### ④ 块级流式 SSE（按 `index` 区分不同 Content Block）
+### 按 `index` 区分的 SSE 内容块
 ```text
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}
@@ -114,7 +114,7 @@ event: message_delta
 data: {"type":"message_delta","delta":{"stop_reason":"tool_use"}}
 ```
 
-## 长会话怎样处理缓存与工具历史
+## 缓存与历史管理
 
 ### ① 显式 `cache_control` 前缀缓存断点
 - 开发者可把缓存断点精确打在 System Prompt、Tools 定义和历史节点上（支持 **5 分钟 / 1 小时** TTL），只要断点前字节不动，下轮 `cache_read_input_tokens` 直接命中缓存；

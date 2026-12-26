@@ -1,18 +1,16 @@
-同一问题采到四条轨迹。两条通过独立测试，一条修改了测试文件，一条超时。先约定后两种情况怎样判分，才能比较组内表现。
+## 任务验证与奖励计算
 
-## 怎样给一次工具任务打分
-
-在 RLVR 里，奖励打分不再是一个脆弱的神经网络裁判，而是一个高并发、防卡死的**确定性验证集群**：
+在 RLVR 中，验证器依据可复现的任务条件计算奖励。批量运行时需处理验证并发、资源限制和超时回收。
 
 - **批处理与异步单样本双轨**：`verl` 同时提供批处理 `RewardManager`（如 `PrimeRewardManager` 用 64 进程池 + 单任务 300s 超时 + `psutil` 强杀进程树防止恶意死循环代码饿死整个批次）与异步单样本 `RewardLoopWorker`（支持规则校验、判别式 RM 与生成式 GenRM 并发打分，不拖慢快样本）；
 - **多语言代码沙箱校验**：`verl` 内置 `SandboxFusion` HTTP 客户端，覆盖 29 种语言（Python / C++ / Go / Rust / pytest / Lean / `python_gpu` 等），严格限制 `compile_timeout`、`run_timeout` 与 `memory_limit_MB`；`slime` 则全链路基于 `asyncio` 与共享 `aiohttp` 连接池并发回调规则校验器（DAPO Math / DeepScaleR / GPQA）与远端 RM，并支持按组打分（`--group-rm`）。
 
-> [!TIP] 工程避坑：为什么 Verifier 必须自带“进程树强杀”？
+> [!TIP] 验证器超时与进程树清理
 > RL 模型在探索期非常容易写出无限递归、Fork 炸弹或耗尽内存的代码。如果校验器只对主进程设软超时而没连带清理子进程组，跑几百步后整批 CPU 校验机就会被僵尸进程彻底锁死。
 
 ![RLVR GRPO/DAPO 闭环与训推偏差稳定化机制全景](./assets/rlvr-grpo-stability.svg)
 
-## 组内相对奖励怎样影响更新
+## 组内相对优势与参数更新
 
 传统 PPO 需要额外维护一个与主模型同等体量的 **Critic（Value）网络**来估计每步基线，面对数百 B 参数的 MoE 模型，多养一个 Critic 意味着显存翻倍、调参极难。以 **GRPO（Group Relative Policy Optimization）** 为代表的无 Critic 家族用极其优雅的思路绕开了这个问题：
 
@@ -28,7 +26,7 @@
 | **序列级与单边稳定损失（GSPO / CISPO）** | 长轨迹与超大 MoE 下 Token 级重要采样方差极大 | **GSPO** 采用序列级几何平均重要采样比；**CISPO**（MiniMax-M1 方案）采用单边 stop-grad 截断 `-sg(clip(r)) * A * log_prob`，兼顾大步长更新与稳定收敛 |
 | **软超长惩罚与无偏 KL** | 硬截断超长回答会误杀认真推理的长轨迹；传统 KL 近似方差大 | `DAPORewardManager` 引入软超长缓冲区线性扣分；`verl` `kl_penalty()` 实现 **`k3+` 直通估计**（前向用低方差 `k3`、反向绑定无偏 `k2` 梯度） |
 
-## 训练和推理分布不一致时怎样排查
+## 训推偏差与稳定性
 
 即便算法全对，把推理交给 [vLLM V1 / SGLang](#/inference-engines/three-engines-architecture)、把训练交给 Megatron / FSDP 后，线上依然经常出现“跑了 50 步梯度突然 NaN、模型开始胡言乱语”。根源藏在三个容易被忽略的底层偏差里：
 

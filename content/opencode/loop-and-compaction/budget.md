@@ -3,13 +3,13 @@ flowchart TD
     A["跟踪剩余输入预算"] --> B["后台准备摘要"] --> C["核对前缀是否仍适用"] --> D["按需缩短工具输出和历史"]
 ```
 
-## 从预留空间到逐级缩减
+## 预留预算与分级缩减
 
 OpenCode 的压缩系统（`SessionCompaction`）兼顾了 [Codex 远端预压缩](#/codex/core/compaction) 的流畅度与 [OpenClaw 异构模型兜底](#/openclaw/agent-loop/budget) 的稳健性：
 
 ### 触发余量与 Prompt Cache 保护
 - 默认在模型窗口上限下方保留 **15% 且至少 16K tokens** 的空闲缓冲；
-- **为什么留 15% 余量？** 实测长程会话单步工具输出在 p99 会暴涨约 22K tokens——留足缓冲能吸收大输出而不触发突发溢出，让压缩前的热对话原样发出、继续吃满服务端 Prompt Cache（详见 [Anthropic / OpenAI 缓存原理](#/llm-protocols/anthropic-messages)）。
+- **预留预算依据。** 实测长程会话单步工具输出在 p99 会暴涨约 22K tokens——留足缓冲能吸收大输出而不触发突发溢出，让压缩前的热对话原样发出、继续吃满服务端 Prompt Cache（详见 [Anthropic / OpenAI 缓存原理](#/llm-protocols/anthropic-messages)）。
 
 ### 后台预计算（Precompute Fiber）
 - 当上下文逼近压缩阈值时，系统在后台独立 Fiber 里提前对某个保留点（`keepID`）之前的历史静默做摘要（不推送流式增量、不阻塞前台交互）；
@@ -25,6 +25,6 @@ OpenCode 的压缩系统（`SessionCompaction`）兼顾了 [Codex 远端预压�
 
 若模型服务端依然返回“上下文太长”错误，还会自动按 **`85% → 70% → 50% → 35%`** 的固定阶梯缩容重试；同时兼容服务端原生压缩（如 [OpenAI Responses `/responses/compact`](#/llm-protocols/openai-responses) 返回的替换窗口）。
 
-## 与其他运行时的处理方式对照
+## 运行时压缩策略对照
 
-从[其他运行时怎样缩短历史](#/agent-runtime/architectures)对照摘要生成、保留边界和事件记录的差异。
+[跨运行时对照](#/agent-runtime/architectures)涵盖摘要生成、保留边界和事件记录。

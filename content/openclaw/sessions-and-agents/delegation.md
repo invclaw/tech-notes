@@ -3,8 +3,8 @@ flowchart TD
     A["核对发送者和可用工具"] --> B["选择子会话与上下文模式"] --> C["检查深度和并发限制"] --> D["接受任务并返回标识"]
 ```
 
-## 用 sessions_spawn 建立子任务
-**解决什么问题**：在不阻塞父轮的前提下，安全拉起本地原生子会话、外部 [ACP 协议](#/agent-protocols/acp-and-a2a) Harness，或云端工作节点上的子任务。
+## sessions_spawn 参数与执行模式
+`sessions_spawn` 异步派生本地子会话、外部 [ACP](#/agent-protocols/acp-and-a2a/acp) 运行时任务或云端节点任务。
 
 ```json
 {
@@ -30,7 +30,7 @@ flowchart TD
    - **`placement` 云端放置**：默认本地执行；若指定云端 `profile`，要求显式 `visible: true` + `worktree: true`，且**配置非法或云端失败绝不静默回退本地**。
 4. **交付模式分流**：常规任务默认走异步 Announce 回报；若需在当前 Turn 内同步汇集结果，则传 **`collect: true`**（进入 Collector 通道，配合 `agents_wait` 显式拉取）。
 
-## 深度与工具权限怎样联动
+## 派生深度与工具权限
 
 OpenClaw 默认允许递归嵌套到 **Depth 5**（可在 `agents.defaults.subagents.maxSpawnDepth` 配 `1–5`），每一层只接收直接子级的 Announce，并按层级动态裁决工具表：
 

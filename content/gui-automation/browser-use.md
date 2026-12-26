@@ -1,4 +1,4 @@
-## 宿主怎样连接浏览器
+## 浏览器控制通道
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
 - 通过 WebSocket 直接控制真实 Chromium 进程，能精确拿到 DOM、无障碍树、网络请求、Console 日志与截图；
 - 自动处理“等待元素可见、滚入视口、等待动画稳定、触发真实浏览器事件”，比拼凑模拟点击稳定得多。
 
-## 如何把可访问性树映射到页面
+## 可访问性树与元素定位
 
 ### 主流方案：Accessibility Tree（无障碍树）+ 短编号
 浏览器为了给视障读屏软件提供语义，原生就维护了一棵极其干净的 **Accessibility Tree**——天然过滤掉装饰性 `<div>`，只保留按钮、输入框、链接、复选框及其可见文本。
@@ -38,7 +38,7 @@ Agent 运行时在执行前抓取一帧 AXTree 快照，给每个可交互节点
 ### 补充方案：Set-of-Mark（SoM 视觉标注）
 当遇到自定义 `<canvas>`、图表、或无障碍属性缺失的奇葩网页时，运行时会在截图上把每个可点击区域画上带编号的彩色高亮框，把**标注后的截图 + 编号表**一起交给多模态模型，兼顾视觉理解与精准点击。
 
-### 动手试一试：3 种方式手动获取真实 AXTree
+### AXTree 提取接口
 
 1. **零代码（Chrome F12 直接看）**：
    - 打开任意网页按 `F12` → 切到 **Elements** 面板 → 右侧子标签选 **Accessibility** → 勾选 **`Enable full-page accessibility tree`**（右上角会出现一个小人图标，点击即可把整个 DOM 树一键切换成完整的无障碍树视图）。
@@ -64,7 +64,7 @@ Agent 运行时在执行前抓取一帧 AXTree 快照，给每个可交互节点
    ```
    > 若不用 Playwright，也可先用 `chrome --remote-debugging-port=9222` 启动浏览器，访问 `http://127.0.0.1:9222/json` 拿到目标 Tab 的 `webSocketDebuggerUrl`，连上 WebSocket 后发送 `{"id":1,"method":"Accessibility.getFullAXTree"}` 即可拿到一模一样的 JSON。
 
-## 页面变化时怎样验证操作
+## 页面状态变化与操作验证
 
 1. **Shadow DOM 与跨域 `iframe`**：很多登录框和支付控件嵌在多层 `iframe` 或 Shadow DOM 里，快照器必须递归穿透所有 frame 并维持全局唯一 `ref`；
 2. **动态 SPA 状态同步**：点击按钮后页面往往异步发 XHR 局部刷新，执行器需要结合网络空闲/DOM 变化短等待后再抓下一帧快照；

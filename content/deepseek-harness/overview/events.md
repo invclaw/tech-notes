@@ -3,7 +3,7 @@ flowchart TD
     A["宿主产生事件或请求"] --> B["按当前作用域找到插件"] --> C["根据事件类型广播或依次处理"] --> D["将最终结果交回调用方"]
 ```
 
-## 事件分发与 waterfall 的顺序
+## 事件分发与 waterfall
 
 普通 `EventEmitter.emit` 只能单向通知，无法拦截或改写返回值。Cordis 严格区分五种分发模式（配合 TS 声明合并与 `@mode` 校验），其中 **`waterfall`** 就是 Koa 风格的洋葱环绕中间件：
 
@@ -33,7 +33,7 @@ ctx.on('tools/execute', async (call, next) => {
 
 > **一句话串联四大原语**：**`Fiber + inject`** 管依赖自动启停，**`ctx.effect`** 管卸载逆序清场，**`Proxy + isolate`** 管同码异域隔离，**`waterfall`** 管不改主干拦截改写流程。
 
-## 这些机制如何用于 Agent
+## Agent 插件分层
 
 通用插件总线缺乏约束时极易演变为隐式回调网，DSH 用三套结构化原语收束复杂度：
 

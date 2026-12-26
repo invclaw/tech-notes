@@ -1,4 +1,4 @@
-## 客户端怎样获得面向目标服务的令牌
+## 客户端身份与令牌签发
 
 对于远程 Streamable HTTP MCP Server（本地 `stdio` 不走 OAuth，凭据由环境变量注入），MCP 将 Server 严格定义为 **OAuth 2.1 Resource Server**，并构建了完整的零预配发现与防劫持链路：
 

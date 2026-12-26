@@ -25,7 +25,7 @@
   </defs>
 
   <rect width="980" height="560" rx="14" fill="url(#ce-bg)" stroke="#cbd5e1" stroke-width="1.4"/>
-  <text x="490" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">实例对照：一次真实排障会话在「压缩前 vs 压缩后」到底保留了什么、丢弃了什么？</text>
+  <text x="490" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">排障会话示例 · 压缩前后的保留内容与摘要范围</text>
 
   <!-- LEFT: BEFORE COMPACTION -->
   <rect x="24" y="54" width="388" height="482" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>

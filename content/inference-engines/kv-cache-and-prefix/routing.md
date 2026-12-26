@@ -1,4 +1,4 @@
-## 显存之外还能把 KV 放在哪里
+## 多级 KV 缓存与卸载
 
 单张 80GB/192GB GPU 扣除模型权重后，留给 KV Cache 的热显存非常有限。面对长程多轮 Agent（用户思考 30 秒或等待外部工具执行期间，会话 KV 若被驱逐，下一轮就会触发惨烈的全量重算），三家引擎均构建了 **L1 HBM → L2 Host DRAM → L3 分布式存储** 的分级卸载体系：
 
@@ -32,7 +32,7 @@ sequenceDiagram
   - V2 原生内置四级存储编排 **`StorageManager`**（GPU HBM → Host DRAM → Disk → Remote Memory），包含 `CopyEngine`、冷页编解码 `ColdPageCodec` 及 GPUDirect Storage（`GDS`）；
   - 同时提供双端解耦的 `KvCacheConnector`（`KvCacheConnectorScheduler` / `KvCacheConnectorWorker`），仓库自带 **NVIDIA Dynamo KVBM**、**LMCache** 与 **Mooncake Store** 现成接入配置。
 
-## 怎样选择更可能命中的节点
+## 缓存感知路由
 
 在多副本集群里，如果入口网关仍采用无状态的 Round-Robin（轮询）负载均衡，一个 10 轮对话的 Agent 会被随机打到 8 台不同机器上——**每台机器本地都只有冷缓存，单机再强的 RadixCache 命中率也会瞬间暴跌到 10% 以下**。
 

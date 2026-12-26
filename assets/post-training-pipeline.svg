@@ -13,7 +13,7 @@
   </defs>
 
   <rect width="980" height="480" rx="14" fill="url(#pt-bg)" stroke="#cbd5e1" stroke-width="1.4"/>
-  <text x="490" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">权重是怎么炼成的：从随机矩阵到具备 Agent 纪律的 .safetensors 静态文件</text>
+  <text x="490" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">模型训练阶段与权重生成</text>
 
   <!-- 4 Stages Row -->
   <!-- Stage 1 -->
@@ -95,7 +95,7 @@
     <rect x="20" y="290" width="940" height="170" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
     <rect x="20" y="290" width="940" height="30" rx="12" fill="#6d28d9"/>
     <rect x="20" y="308" width="940" height="12" fill="#6d28d9"/>
-    <text x="490" y="310" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">为什么后训练决定了上层 Agent 的工程天花板？（Harness-Model 联合训练的三大投影）</text>
+    <text x="490" y="310" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700">后训练对工具调用、任务执行和运行时的影响</text>
 
     <rect x="36" y="334" width="292" height="112" rx="8" fill="#faf5ff" stroke="#d8b4fe"/>
     <text x="48" y="354" fill="#5b21b6" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.2" font-weight="700">1. 系统提示词“因模施教”</text>

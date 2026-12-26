@@ -1,6 +1,6 @@
 ![Chat Completions 与 Responses：从消息补全到工作流协议](./assets/openai-api-evolution.svg)
 
-## 多步工作为什么需要更细的记录
+## 消息模型与条目模型
 
 | 任务变化 | Chat Completions 的集成方式 | Responses 的设计回应 | 实际收益 |
 |---|---|---|---|
@@ -12,7 +12,7 @@
 
 这是协议建模的演进：把原先散落在客户端适配层里的职责，部分纳入统一接口。它不改变模型权重，也不替应用执行所有业务逻辑。上述收益是架构分析；官方同样将 Responses 定位为面向 Agent 的接口，并推荐新项目采用。[官方迁移说明](https://developers.openai.com/api/docs/guides/migrate-to-responses)
 
-## 如何对应关键字段
+## 字段与能力映射
 
 | 维度 | Chat Completions | Responses |
 |---|---|---|
@@ -31,13 +31,13 @@
 
 字段映射见[迁移指南](https://developers.openai.com/api/docs/guides/migrate-to-responses)，结构化输出边界见[官方说明](https://developers.openai.com/api/docs/guides/structured-outputs)，搜索例外见[Web search](https://developers.openai.com/api/docs/guides/tools-web-search)。
 
-## 哪些工作可以交给接口
+## 客户端与服务端职责
 
 **推理连续性**来自保留模型需要的 reasoning Items；只保存最终文本会丢掉这部分可续接状态。可读 summary 是摘要，加密状态也不是可供应用解密的完整思维链。[推理模型指南](https://developers.openai.com/api/docs/guides/reasoning)
 
 **少传历史不等于少算历史**：`previous_response_id` 简化请求体，链中历史输入仍参与计费；缓存命中和压缩才分别影响重复计算与上下文规模。切换端点不能直接推出固定性能提升。[会话状态](https://developers.openai.com/api/docs/guides/conversation-state)、[Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
 
-## 哪些场景值得迁移
+## 迁移条件与兼容性
 
 | 情况 | 建议 | 原因与代价 |
 |---|---|---|

@@ -1,4 +1,4 @@
-## 派发与回投的时序
+## 派发与回投时序
 
 OpenCode 的子 Agent 永远在后台运行，与 [单 Fiber 门铃协调器](#/opencode/loop-and-compaction) 深度咬合，解决两大工程难题：**启动竞态（子级还没登记 Job 就先跑完）**与**进程崩溃丢子任务**：
 
@@ -22,9 +22,9 @@ sequenceDiagram
     DB->>P: 8. 按响父会话 Doorbell 门铃，唤醒父 Fiber 汇总交付
 ```
 
-## 启动、追问和完成通知
+## 启动、消息传递与完成通知
 
-### `subagent` 工具：一个函数同时完成「新建、追问、切角色与改模型」
+### `subagent` 的会话创建、续接与角色切换
 
 **最小调用示例（新建 vs 追问）**：
 ```json
@@ -77,7 +77,7 @@ OpenCode 没有把子 Agent 当成内存里的裸 Promise，而是纳入持久�
 2. **附带未完成子后台清单（`formatBody`）**：在非 `subagent_join` 模式下，如果子 Agent 自己还留下了正在跑的后台任务（如后台 `shell`、Code Mode 脚本、图片/视频生成或孙子 `subagent`），会在报告正文后自动追加 `Background work still running:` 列表，并保持状态为 `running`，防止父 Agent 误判“全部干完了”。
 3. **合成消息落盘并敲响门铃**：以 `sessions.synthetic()` 将 `<background-result kind="subagent">` 写入 `recovery.parentSessionID`，通过父会话的 Doorbell 机制安全唤醒父 Fiber 处理结果。
 
-## 什么时候需要唤醒父任务
+## 父会话唤醒策略
 
 | 设计点 | OpenCode 的选择 | 带来的收益与代价 |
 |---|---|---|

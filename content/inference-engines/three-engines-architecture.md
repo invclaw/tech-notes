@@ -1,8 +1,8 @@
-## 为什么分词和模型执行分属不同进程
+## 进程分工与分词服务
 
 在 Python 主导的推理引擎里，HTTP JSON 序列化、Chat Template 渲染、Tokenizer 编解码与 SSE 流式字符串拼接都会频繁争抢 **Python GIL**。一旦高并发 Agent 同时拉起上百条长流式 SSE 连接，单进程架构下 GPU 调度循环会被前端抖动拖得支离破碎。
 
-因此 2026 年三家引擎**无一例外完成了“前端 API 进程 ↔ ZMQ IPC ↔ 独立调度/GPU 执行进程”的彻底隔离**：
+各引擎将请求解析、调度和 GPU 执行分配到不同的模块或进程。具体通信方式与运行配置有关。
 
 ```mermaid
 sequenceDiagram
@@ -27,7 +27,7 @@ sequenceDiagram
     end
 ```
 
-## 同一条请求在三种引擎中经过哪些模块
+## 请求生命周期与模块映射
 
 对照三份 2026-11-24 主线源码实证基线（vLLM V1 `@ 9cd5cde`、SGLang `@ dacaf1d7`、TensorRT-LLM `1.4.0rc5 @ e627ac85`），七个核心环节的真实模块映射如下：
 
@@ -41,9 +41,9 @@ sequenceDiagram
 | **⑥ 受约束解码与解析器** | `StructuredOutputManager`（与 GPU forward 并行填码 + `ConstraintBounds` 跳过思考）+ 新一代增量 **`ParserEngine`**（40+ 模型解析器） | `GrammarManager`（异步编译）+ `ReasonerGrammarBackend` + `FunctionCallParser`（40+ 检测器自动生成 `structural_tag`） | **`CapturableGuidedDecoder`**（`hostfunc` 嵌入 CUDA Graph + 投机回滚）+ `ThinkingBudgetLogitsProcessor` + 16+ Tool/Reasoning 解析器 |
 | **⑦ Detokenize 与 SSE 推送** | P0 `OutputProcessor` 分片解码（命中 stop 立即 `abort_requests_async`）→ `ChatStreamProcessor` 推送 `text/event-stream` | 独立 **`DetokenizerManager`** 进程分组解码 + `msgspec.json.Encoder` 零拷贝拼 SSE；首块预跑校验，失败返 HTTP 400 而非假 200 | 可选独立 **`PostprocWorker` 多进程池**卸载解码/Tool/JSON 拼装 → FastAPI `StreamingResponse` + 断连异步监听即时取消后端请求 |
 
-## 比对实现时采用的代码版本
+## 源码版本基线
 
-越过 HTTP 推理协议边界（参见 [大模型推理协议演进全景](#/llm-protocols/overview)）往下看，当前生产级自托管推理世界由 **vLLM V1**、**SGLang** 与 **TensorRT-LLM** 三强主导。本专题全部机制均基于 2026-11-24 一线源码实证核验，**三家在 2026 年都经历了决定性的范式演进**：
+[模型 API](#/llm-protocols/overview) 对应的请求处理机制可按前端服务、调度与模型执行分层对照。
 
 | 引擎 | 源码核验基线（2026-11-24） | 2026 核心架构演进（实证纠偏） | 核心设计定位 |
 |---|---|---|---|

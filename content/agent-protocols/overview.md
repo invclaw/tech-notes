@@ -1,8 +1,6 @@
-编辑器里输入「查一下登录接口为什么报错」。编辑器要展示进度，编程助手要查日志，还可能需要另一支团队的值班助手参与。这是三段不同的通信。
-
 ![Agent 三层正交互操作协议全景：ACP 宿主层、MCP 工具数据层与 A2A 跨组织协作层](./assets/mcp-acp-a2a-landscape.svg)
 
-## 根据交互对象选协议
+## 通信角色与协议职责
 
 下表对照 [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/)、[ACP v1](https://agentclientprotocol.com/protocol/v1/overview) 和 [A2A v1](https://a2a-protocol.org/latest/specification/)。实现时先确认对端版本与能力。
 
@@ -16,14 +14,14 @@
 | **发现与协商机制** | `2026-07-28` 无状态 `server/discover` + 每请求 `_meta` 自带版本/能力 | `initialize` 协商整型 `protocolVersion` 与双向 `capabilities` | 预连接发现 `GET /.well-known/agent-card.json`（支持 JWS 签名）+ `A2A-Version` 头 |
 | **长时任务与恢复** | 核心以单次调用为主；长时异步任务已移至官方扩展 `io.modelcontextprotocol/tasks` | 可选会话恢复（`load` 回放、`resume` 不回放）与实时取消 `session/cancel` | **Async-First**：原生 `INPUT_REQUIRED` / `AUTH_REQUIRED` 中断态、Webhook 推送与 `SubscribeToTask` 断线重订 |
 
-> [!WARNING] 关键概念消歧：此 ACP 非彼 ACP
-> 开源社区曾出现两个同名缩写 **ACP**：
-> 1. **Agent Client Protocol**（Zed 等编辑器生态主导，本专题主角）：用于 **IDE ↔ Coding Agent**，已被 [OpenCode](#/opencode/server-and-ecosystem) 与 [DeepSeek Harness](#/deepseek-harness/overview) 原生集成；
+> [!NOTE] ACP 名称与适用范围
+
+> 1. **Agent Client Protocol** 连接编辑器和编程 Agent。[OpenCode](#/opencode/server-and-ecosystem) 与 [DeepSeek Harness](#/deepseek-harness/overview) 均提供相应实现。
 > 2. **Agent Communication Protocol**（IBM BeeAI 早期提出）：用于 Agent 间通信，**已于 2025 年 8 月归档并并入 Linux Foundation 下的 A2A**。
 
-## 沿一次报错排查追踪三种协议
+## 跨协议调用时序
 
-假设开发者在编辑器中要求修复接口错误，代码仓库和运维平台由不同团队管理。下面省略能力协商和鉴权。
+协议组合示例涵盖编辑器请求、代码仓库访问和远端诊断。时序图省略能力协商与鉴权消息。
 
 ```mermaid
 sequenceDiagram
@@ -47,6 +45,6 @@ sequenceDiagram
     Coder-->>IDE: [ACP v1] prompt 响应 end_turn
 ```
 
-- **ACP 管好“人和 Coding Agent 的工作台体验”**：让任意编辑器只需对接一套协议，就能换插不同的 Coding Agent，获得原生 Diff 渲染、计划进度条、工作区注入和 HITL 审批弹窗；
-- **MCP 管好“Agent 和确定性工具/数据的标准化插口”**：无论是本地 Coding Agent 还是远端运维 Agent，内部统一通过 MCP 连接数据库、Git、监控与知识库；
-- **A2A 管好“跨组织、跨团队的自主协作边界”**：运维团队不需要把生产监控 API 密钥和内部排障 Prompt 交给你，只需发布一张 `AgentCard`，按任务单接收委派、交付脱敏后的 `Artifact` 诊断报告。
+- [ACP](#/agent-protocols/acp-and-a2a/acp) 承载编辑器会话、Diff 更新、计划进度和权限请求。
+- [MCP](#/agent-protocols/mcp-architecture) 提供工具与资源访问接口，调用方可以是本地或远程 Agent。
+- [A2A](#/agent-protocols/acp-and-a2a/a2a) 通过 `AgentCard` 公布能力，以任务和产物表达跨服务委派与交付。

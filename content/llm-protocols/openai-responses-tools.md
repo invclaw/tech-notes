@@ -15,7 +15,7 @@ sequenceDiagram
     R-->>C: output[] 中的 message
 ```
 
-## 一次响应由哪些对象组成
+## 响应对象层次
 
 以下是**字段结构示意**，省略无关字段；并非每次请求都会产生所有类型。
 
@@ -43,7 +43,7 @@ sequenceDiagram
 
 `output_text` 是 SDK 汇总文本的便利接口；需要执行工具或回放历史时，要处理 `output` Items。[API 参考](https://developers.openai.com/api/reference/resources/responses/methods/create)
 
-## 工具参数与结果如何关联
+## 函数参数与结果关联
 
 | 位置 | Chat Completions | Responses |
 |---|---|---|
@@ -54,7 +54,7 @@ sequenceDiagram
 
 两者的 `arguments` 都是 JSON 字符串。严格 Schema 约束不能代替业务校验；参数流尚未完成时不要执行函数。[Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 
-## 流式事件如何拼出完整参数
+## 增量事件与参数组装
 
 | 阶段 | Chat Completions | Responses |
 |---|---|---|
@@ -71,9 +71,9 @@ sequenceDiagram
 
 *核对日期：2026-11-29；示例为可运行参考，本次文档维护不发起付费模型调用。*
 
-## 托管工具省去了哪些步骤
+## 托管工具的执行边界
 
-| 工具类型 | 谁执行 | 应用负责什么 |
+| 工具类型 | 执行主体 | 应用职责 |
 |---|---|---|
 | 自定义 `function` | 你的程序 | 校验参数、授权、执行、回传 `function_call_output` |
 | 托管 `web_search` / `file_search` / `code_interpreter` | 平台管理执行流程 | 配置工具与资源、处理状态、引用和输出 |

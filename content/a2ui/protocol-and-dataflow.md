@@ -1,4 +1,4 @@
-## 两端分别发送什么消息
+## 双向消息类型
 
 每一条 A2UI v1.0 线缆消息都是一个带 `"version": "1.0"` 的 JSON 信封对象，且**严格只包含一个消息键**：
 
@@ -40,9 +40,9 @@ sequenceDiagram
 > 1. **`surfaceId` 唯一且配置不可变**：对已激活的 `surfaceId` 重复发 `createSurface` 会直接报 `INTEGRITY_ERROR`；创建后默认 `catalogId` 固定，如需更改必须先 `deleteSurface` 再重建；
 > 2. **删键必须显式传 `null`**：v1.0 的 `updateDataModel` 强制要求携带 `value` 字段，省略会触发 Schema 校验失败——删除某个路径的键需显式设置 `"value": null`。
 
-## 组件如何绑定到可变数据
+## 数据绑定与模板
 
-为什么不直接用嵌套 JSON 表达组件树？因为深层嵌套 JSON 在流式生成时极易括号错位、难以局部打补丁。A2UI 将组件树压平为**一维数组 + `ComponentId` 引用**：`createSurface` 会隐式创建不可修改的 `Surface` 根容器（固定引用 `"child": "root"`），模型只需提供 `"id": "root"` 的入口组件即可挂载整棵树。
+A2UI 使用扁平组件数组和 `ComponentId` 引用描述组件树。组件可以按 ID 增量更新，从而减少对完整嵌套对象的依赖。
 
 下面是一个符合 v1.0 规范的联系表单 JSONL 流（已精简展示核心结构）：
 
@@ -69,7 +69,7 @@ sequenceDiagram
 - **集合模板相对路径 + `@index`**：当 `List` / `Column` 使用动态模板渲染数组（如 `/items`）时，子组件里的相对路径（如 `{"@path": "title"}`）自动解析为 `/items/0/title`、`/items/1/title`；同时内置系统函数 `{"@call": "@index"}` 返回当前 0-based 迭代序号。
 - **`@` 保留键防碰撞**：任何未被协议识别的单 `@` 键都会直接被校验器拒绝（`INVALID_RESERVED_KEY`）；如果业务字典真的需要字面量 `@type` 键，必须写成 `"@@type"` 转义，从而彻底消除普通对象含 `"path"` / `"call"` 字段被误判的隐患。
 
-## 客户端可用的基础组件与函数
+## 基础组件与客户端函数
 
 开箱即用的 Basic Catalog 定义了 **18 个跨端基础组件** 与 **15 个安全客户端函数**：
 

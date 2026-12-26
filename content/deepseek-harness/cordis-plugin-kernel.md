@@ -1,8 +1,8 @@
 ![DeepSeek Harness Cordis 插件内核架构](./assets/dsh-cordis-plugin-kernel.svg)
 
-## 依赖就绪时，哪个插件能启动
+## Fiber 与依赖注入
 
-如果手写启动代码，既要人工维护 `initFs()` → `initToolRead()` 的先后顺序，又很难在运行中途把 `LocalFs` 热替换成 `SshFs`。在 Cordis 中，两个插件完全不互相 `import`，只通过服务名 `'fs'` 声明依赖：
+Cordis 通过服务名声明插件依赖。文件读取插件依赖 `fs` 服务，具体实现可以来自 `LocalFs` 或 `SshFs`。
 
 ```ts
 // 插件 A：提供 ctx.fs 服务（继承 Service）
@@ -40,7 +40,7 @@ stateDiagram-v2
 - **依赖级联热替换**：运行中卸载 `LocalFs` 准备切换 `SshFs` 时，Cordis 自动先把 `ToolRead` 卸载退回 `PENDING`，等 `SshFs` 一上线再自动重跑 `apply()` 接上远程文件系统；
 - **防崩溃与防重入**：卸载期间，`fiber.committed` 会**保留旧服务引用直到所有依赖方清理完毕**，避免清理函数访问已撤销服务崩溃；`fiber.inertia` 锁定进行中的转换 Promise，防止并发热重载竞态。
 
-## 插件失效后如何撤销注册
+## 副作用清理与注册撤销
 
 传统插件最容易漏写 `removeEventListener` / `clearInterval` 导致内存泄漏。Cordis 要求把“申请资源”与“释放资源”成对放进 `ctx.effect()`：
 
@@ -58,9 +58,9 @@ function HeartbeatPlugin(ctx: Context) {
 - **几乎所有 Cordis 注册 API 底层都是 `ctx.effect()`**：`ctx.on(...)` 自动压入摘除监听器、`super(ctx, 'fs')` 自动压入注销服务、`ctx.plugin(Child)` 自动压入卸载子 Fiber、`ctx.tools.register(...)` 自动压入撤下工具 Schema；
 - 当 `fiber.dispose()` 触发或上游依赖下线时，Cordis 沿 Fiber 树**自底向上、按注册逆序（LIFO）**执行全部 `disposer`（支持同步、Promise 与 Generator 逐项 `yield`），确保卸载 Provider 时它暴露给模型的工具立即消失，不留任何僵尸状态。
 
-## 同一份代码怎样访问不同上下文
+## Context 代理与服务隔离
 
-`ToolRead` 的代码写死了 `ctx.fs.read(path)`，Cordis 怎么做到**会话 A 读本机、会话 B 读远端 SSH 且互不打架**？
+`ToolRead` 统一调用 `ctx.fs.read(path)`。上下文作用域决定具体的文件系统实现，允许本地和 SSH 会话共用工具代码。
 
 核心秘密在于：**`ctx` 是一个 ES `Proxy`（`ReflectService.handler`）**，背后由两张表协作解析：
 1. 每个 `ctx` 携带自己的“门牌号地图” **`ctx[Context.isolate]`**（服务名 → 唯一 `Symbol` 标签）；

@@ -1,6 +1,6 @@
-## 服务端如何描述餐厅卡片
+## 卡片组件描述
 
-先看扁平邻接表拼出的真实树形拓扑（所有节点 ID 严格遵循 UAX #31，不含连字符）：
+本例使用扁平邻接表表示组件树，节点标识遵循 UAX #31。
 
 ```mermaid
 flowchart TD
@@ -61,7 +61,7 @@ v1.0 支持在一条 **`createSurface`** 内同时内联 `components` 与初始 
 }
 ```
 
-## React 如何渲染这些组件
+## React 客户端渲染
 
 ```tsx
 import { A2uiSurface, type ReactCatalogComponent } from '@a2ui/react';

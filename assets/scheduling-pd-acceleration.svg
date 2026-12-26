@@ -81,7 +81,7 @@
     <text x="877" y="163" text-anchor="middle" fill="#15803d" font-family="-apple-system,PingFang SC,sans-serif" font-size="9.4">专注流式逐字生成</text>
 
     <rect x="516" y="178" width="424" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="528" y="196" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.8" font-weight="700">为何对 Agent 价值巨大？</text>
+    <text x="528" y="196" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.8" font-weight="700">Agent 负载特征</text>
     <text x="528" y="214" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4">• 彻底消除“某会话注入 50K 代码文件 → 拖垮全机其他用户吐字”的相互干扰</text>
     <text x="528" y="232" fill="#334155" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.4">• 支持异构并行（TRT-LLM CacheFormatter）与三分离 EPD（多模态编码独立）</text>
   </g>

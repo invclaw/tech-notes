@@ -16,11 +16,13 @@ function collect(project, docs, isChild = false) {
       assert(!routes.has(route), 'Duplicate route ' + route);
       routes.add(route);
     }
-    assert(!isChild || !doc.children?.length, doc.file + ' must be a chapter or one of its readings');
+    assert(!isChild || !doc.children?.length, doc.file + ' exceeds two levels of entries');
     assert(!index[doc.file], 'Duplicate file ' + doc.file);
     assert(doc.title && doc.summary && !/^\d+[. ·]/.test(doc.title), 'Check chapter title or summary: ' + doc.file);
+    assert(!/[?？]/.test(doc.title + doc.summary), 'Use a descriptive title and summary: ' + doc.file);
     const md = fs.readFileSync('content/' + doc.file, 'utf8');
     index[doc.file] = search.sections(md);
+    assert(index[doc.file].every(([title]) => !/[?？]$/.test(title)), 'Use descriptive headings: ' + doc.file);
     assert(index[doc.file].length > 1, doc.file + ' has no section headings');
     assert(/^(?:!\[|```mermaid)/m.test(md), doc.file + ' missing a figure or diagram');
     sectionsByRoute.set(project.id + '/' + doc.slug, index[doc.file].length - 1);
@@ -48,12 +50,9 @@ for (const { project, doc } of rows) {
       `Invalid bookmark ${doc.file}?section=${from} -> ${target}`);
   }
 }
-for (const guide of manifest.guides) {
-  for (const step of guide.steps) links.push([guide.id, step.route]);
-}
 const missing = links.filter(([, route]) => route && !routes.has(route));
 assert.deepEqual(missing, [], 'Missing routes ' + JSON.stringify(missing));
-console.log(rows.length, 'documents,', links.length, 'internal links and guide steps checked.');
+console.log(rows.length, 'documents,', links.length, 'internal links checked.');
 for (const [query, file] of Object.entries({
   'OpenClaw': 'openclaw/overview.md', 'OpenClaw 路由': 'openclaw/sessions-and-agents.md',
   'OpenClaw 压缩': 'openclaw/compaction.md', 'OpenClaw 插话': 'openclaw/agent-loop/steering.md',

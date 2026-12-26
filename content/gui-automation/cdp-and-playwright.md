@@ -1,8 +1,8 @@
 ![CDP 与 Playwright 底层通信原理](./assets/cdp-playwright-arch.svg)
 
-## CDP 如何控制浏览器
+## CDP 控制协议
 
-当你在本机或容器里启动 Chromium/Chrome 时加上一个调试参数（`--remote-debugging-port=9222`），浏览器就会开放一个本地 WebSocket 调试口。任何外部程序连上这条 WebSocket，就能以 **JSON-RPC 2.0** 双向通信，获得与 Chrome F12 完全同等的“上帝视角”和内核操控权。
+Chromium 的远程调试接口通过 WebSocket 传输 CDP 命令、响应和事件。调试端点拥有广泛的浏览器控制能力，需要限制可访问范围。
 
 CDP 把浏览器能力按**域（Domain）**划分得非常清晰：
 - **`Page`**：跳转网页、截屏、导出 PDF、监听页面加载事件；
@@ -12,7 +12,7 @@ CDP 把浏览器能力按**域（Domain）**划分得非常清晰：
 - **`Network`**：实时监听或拦截每一个 HTTP 请求与响应、读写 Cookie（非常适合做 SSRF 内网访问拦截）；
 - **`Target`**：管理多标签页（Tab）、新弹窗与跨域 `iframe`——通过 `sessionId` 字段，在**同一条 WebSocket 连接上并发多路复用**控制几十个页面。
 
-### 直观看看原生 CDP 报文长什么样
+### CDP 命令与响应报文
 
 ```json
 // 1. 客户端发指令：让当前 Tab 跳转到登录页
@@ -28,9 +28,9 @@ CDP 把浏览器能力按**域（Domain）**划分得非常清晰：
 { "id": 3, "method": "Input.dispatchMouseEvent", "params": { "type": "mousePressed", "x": 320, "y": 480, "button": "left", "clickCount": 1 } }
 ```
 
-## Playwright 封装了哪些工作
+## Playwright 自动等待与定位器
 
-如果你直接手写原生 CDP 去驱动浏览器，很快会被现实网页折磨崩溃：按钮还没渲染出来、动画还在滑、上面盖了个 Cookie 弹窗、输入框嵌在三层跨域 `iframe` 里、刚拿到节点 ID 页面就局部刷新失效了……
+直接使用 CDP 操作动态页面时，调用方需要处理元素尚未渲染、动画、遮挡与跨框架定位等状态。
 
 **Playwright** 站在 CDP 之上，把这些工程脏活全部封装成了确定性原语：
 
@@ -39,7 +39,7 @@ CDP 把浏览器能力按**域（Domain）**划分得非常清晰：
 3. **自动穿透 Shadow DOM 与跨域 `iframe`**：内部自动替你附着每个子 frame 的 CDP `Target` 和 `sessionId`，上层调用者只需要面对统一的操作接口。
 4. **受管下载、网络路由与 Trace 录屏**：统一接管文件下载目录、支持按规则拦截/改写请求，还能录制完整操作时间线方便事后排障。
 
-## 给模型暴露哪些页面信息
+## 模型可见的页面状态
 
 | 对比维度 | 老牌 Selenium（WebDriver HTTP） | 现代 CDP + Playwright（WebSocket） |
 |---|---|---|

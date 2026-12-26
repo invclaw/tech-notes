@@ -3,10 +3,10 @@ flowchart TD
     A["远端任务或工具返回界面信息"] --> B["宿主提取组件与数据"] --> C["前端渲染并收集用户动作"] --> D["将动作送回任务上下文"]
 ```
 
-## 界面描述由哪一层传送
+## 任务、事件与工具结果的承载方式
 
 ### A2UI over A2A（跨组织远端 Agent 自带原生界面）
-当你的主控 Agent 通过 [A2A v1.0](#/agent-protocols/acp-and-a2a) 调用远端差旅或财务 Agent 时，远端 Agent 可以顺带返回一个可交互的“选座/报销审批表单”，且无需把内部代码交给宿主：
+通过 [A2A](#/agent-protocols/acp-and-a2a/a2a) 委派任务时，远端 Agent 可返回表单的声明式描述，由宿主负责组件渲染与交互。
 - **能力宣告**：远端 Agent 在 `AgentCard.capabilities.extensions` 中声明 URI `https://a2ui.org/a2a-extension/a2ui/v1.0` 及 `supportedCatalogIds` / `acceptsInlineCatalogs`；
 - **协商与传输**：请求侧在消息 `metadata["a2uiRendererCapabilities"]` 中附上自身支持的目录（或 HTTP 头 `X-A2A-Extensions` 显式激活），远端响应将 A2UI 帧装入 A2A `DataPart` 并标注 `mimeType: "application/a2ui+json"`。
 
@@ -14,7 +14,7 @@ flowchart TD
 **AG-UI** 负责标准化 Agent 后端到前端应用的**实时执行态事件流**（文本流、推理过程、工具执行进度、状态同步、人机中断），而 **A2UI** 负责其中的**声明式原生 UI 载荷**——AG-UI 是“实时状态总线”，A2UI 是跑在总线上的“原生界面蓝图”。
 
 ### A2UI 与 MCP / MCP Apps 的四种官方集成模式
-很多人容易把 **A2UI** 与 **MCP Apps（`ui://` 沙箱 HTML）** 当成“二选一对手”，实际上 A2UI v1.0 官方专门给出了**四种互补共生模式**（参见 `mcp-overview` 规范）：
+A2UI v1.0 与 MCP Apps 可以组合部署。`mcp-overview` 列出以下集成方式。
 
 | 集成模式 | 外层宿主归属 | MCP Server 输出形态 | 核心机制与适用场景 |
 |---|---|---|---|

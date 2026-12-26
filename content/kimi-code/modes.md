@@ -3,7 +3,7 @@ flowchart TD
     A["先确认任务属于哪个会话"] --> B["选择本机或远程执行位置"] --> C["检查当前身份与工具权限"] --> D["观察任务状态和结果"]
 ```
 
-## 不同任务入口改变什么
+## 会话模式与执行位置
 
 | 特性 | 入口 / 实现机制 | 核心解决的问题 |
 |---|---|---|
@@ -14,7 +14,7 @@ flowchart TD
 | **动态工具加载与模型池** | `select_tools` 按 `<tools_added>` 通告动态挂载；`config.toml` 配 subagent 模型池别名 | 避免全量工具 Schema 撑爆上下文；允许主 Agent 按任务难度给子级挑专用/更便宜模型 |
 | **多模态与会话级自治** | 原生支持粘贴图片与**视频**（`ReadMediaFile`）；`CronCreate/List/Delete`（单会话 ≤50）；`NotifyUser` 进展卡片；Beta 提示词预测 | 覆盖录屏排障、会话内定时巡检、长轮次无打断进度汇报等真实研发痛点 |
 
-## 权限链约束哪些扩展
+## 权限策略与扩展发现
 
 - **三档权限 + 细粒度策略模块**：提供 `manual` / `auto`（Ask When Needed）/ `yolo` 三档，但底层拆分了十余条独立策略规则（只读 Bash 识别、Git 工作区内写放行、`.git` 控制路径保护、敏感文件拦截、危险命令强制询问、企业 `managed-policy` 管控），且 Plan 模式的退出审批永不被 `/yolo` 跳过。
 - **分层自定义 Agent 发现**：按 **`--agent-file` > 项目（`.kimi-code/agents/`）> `extra_agent_dirs` > 用户（`~/.kimi-code/agents/`）> Plugin > 内置** 优先级加载 Markdown 定义（组织受管插件处于最高优先级）；覆盖内置 Agent 必须显式声明 `override: true`，并明确警示陌生仓库项目级 Agent 的信任风险。

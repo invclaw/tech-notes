@@ -132,7 +132,7 @@
   <!-- Bottom Security & Design Takeaways Bar -->
   <g filter="url(#a2ui-shadow)">
     <rect x="24" y="416" width="932" height="106" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-    <text x="40" y="440" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" font-weight="700">A2UI 核心安全与工程边界（为什么比“让 LLM 直接吐 HTML/JS”更适合生产跨边界场景？）</text>
+    <text x="40" y="440" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" font-weight="700">A2UI 组件渲染与宿主安全边界</text>
 
     <rect x="40" y="452" width="290" height="56" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
     <text x="52" y="471" fill="#1e3a8a" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.2" font-weight="700">1. 安全信任边界（Data, Not Code）</text>

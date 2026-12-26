@@ -1,4 +1,4 @@
-## 比较任务结束后留下的状态
+## 任务状态与生命周期对照
 
 | 对比维度 | **范式 A：CLI 扩展（`examples/extensions/subagent`）** | **范式 B：p4 持久化插件（`apps/p4/plugins/subagents`）** |
 |---|---|---|
@@ -8,7 +8,7 @@
 | **上下文继承** | 始终干净（`--no-session`，零历史包袱） | 支持 **`context: "fresh" | "fork"`**（可从父级本轮前分叉） |
 | **权限与安全** | 默认仅加载用户目录代理；加载 `.pi/agents` 需项目信任确认；子进程靠 `--tools` 限权 | 按 `tools` 白名单（直连工具 + Code Mode 命名空间）细粒度裁剪 |
 
-## 短任务如何经由 CLI 返回结果
+## CLI 子进程与结果返回
 
 这套扩展完整演示了如何仅靠 1 个 TypeScript 文件，把普通 CLI 组装成支持**单任务、并发池、链式流水线**的多 Agent 工具：
 
@@ -56,7 +56,7 @@ flowchart TD
 4. **流式观测与中断传播**：实时读取子进程 stdout 的 JSON 事件流，把子级的工具调用、轮数、Token（含 `cacheRead`/`cacheWrite`）与费用通过 `onUpdate` 实时渲染到终端；一旦用户按 `Ctrl+C`，父级 `AbortSignal` 会立即传播终止所有在途子进程。
 5. **双层输出防撑爆**：并行模式下单个任务输出硬截断在 **50KB**（`PER_TASK_OUTPUT_CAP`），最终拼回给父模型前再做一次 `truncateHead` 总量截断，同时把完整详情保留在 UI `details` 中供人展开审阅。
 
-## 可恢复任务怎样记录进度
+## 持久任务与进度恢复
 
 在 Pi 的持久化应用框架（`p4`）中，子 Agent 不再是一次性子进程，而是拥有唯一名字、可跨重启恢复的一等会话对象。所有操作统一通过单个 **`subagent`** 工具的 `action` 分发：
 

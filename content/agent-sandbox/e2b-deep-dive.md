@@ -1,8 +1,8 @@
 ![E2B 底层全栈架构与快照秒启原理](./assets/e2b-arch.svg)
 
-## 从控制面找到执行节点
+## 控制面与执行节点
 
-从你调用 `Sandbox.create()` 到沙箱里跑完一行 Python，请求穿越四层组件：
+`Sandbox.create()` 到实例内执行命令的请求路径包括四层组件。
 
 1. **① Client SDK（TypeScript / Python）**：面向 Agent 的极简客户端，封装了生命周期（`create` / `pause` / `connect` / `kill`）、命令流式执行（`commands.run` / `pty`）、文件操作（`files.read` / `write` / `watchDir`）与端口域名获取（`getHost(port)`）。
 2. **② Edge Proxy & Control Plane（边缘代理与控制面）**：
@@ -13,7 +13,7 @@
 4. **④ Firecracker MicroVM 内部（独立 Guest Linux + `envd`）**：
    - 每台沙箱拥有**完全独立的 Guest Linux 内核**和隔离网络栈，即使内部拿到 root 权限也无法触碰宿主机或其他租户。
 
-## 模板和快照省去了哪些启动工作
+## 模板与快照启动
 
 传统虚拟机冷启动要经历 BIOS/UEFI → 引导加载器 → Linux 内核初始化 → systemd 拉起服务，动辄 15–30 秒，完全无法满足 Agent 实时交互。E2B 靠**「模板预热快照 + 按需缺页加载」**彻底绕过了开机流程：
 
@@ -26,14 +26,14 @@
    - **关键加速——`userfaultfd`（UFFD 按需缺页加载）**：不需要先把几 GB 内存快照全读进物理内存才启动，而是先建立虚拟映射，MicroVM 跑到哪一页内存才瞬间按需加载哪一页；
    - 磁盘层叠加一个轻量的 **Copy-on-Write（写时复制）差异层**，所有写入只落入本沙箱私有增量盘——**150–300ms 内，一台装好全套环境且 `envd` 正在监听端口的独立内核虚拟机直接复活！**
 
-## envd 如何接收命令
+## envd 通信接口
 
 如果每台临时沙箱都走 SSH，就需要动态注入/轮换 SSH 密钥、处理首连握手延迟与文件传输协议。E2B 在每台 MicroVM 镜像里预装了一个极轻量的 Go 守护进程 **`envd`**（默认监听 `49983` 端口）：
 
 - **统一 Connect/gRPC + HTTP 协议**：一条强类型通道同时承载命令执行（流式 `stdout`/`stderr` + 真实 PTY 终端）、文件二进制上传下载、实时目录监听（`watchDir`）与环境变量注入；
 - **Code Interpreter 扩展模板**：在 `envd` 旁再常驻一个 **Jupyter Kernel**，提供 `runCode()` 有状态执行——同一沙箱内多次执行 Python 代码能**跨轮保留内存变量、DataFrame 和数据库连接**，并自动拦截 Matplotlib/Seaborn 生成的图表以 Base64 PNG 返回给多模态 Agent。
 
-## 暂停前后保留哪些状态
+## 暂停与状态恢复
 
 E2B 相比普通容器沙箱的另一大杀手锏是**完整状态休眠（Beta/托管能力）**：
 - **Pause（冻结休眠）**：调用 `await sbx.pause()` 时，Orchestrator 会把此刻**正在运行的整个 MicroVM 内存页 + 磁盘写时复制增量**拍成新快照持久化到对象存储，立刻释放宿主机 CPU/内存并停止计费；

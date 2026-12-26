@@ -1,8 +1,8 @@
-## 先确定谁可以共用宿主内核
+## 租户信任边界
 
 ```mermaid
 flowchart TD
-    J["待执行的 CI 作业"] --> T{"注册前能确认代码来源、凭据和网络边界？"}
+    J["待执行的 CI 作业"] --> T{"代码来源、凭据和网络边界已确认"}
     T -->|同一互信域的受控构建| C["非特权系统容器 · 独立 UID 映射"]
     T -->|未知来源或外部 PR| V["经过验证的一次性 VM 或专用宿主"]
     V -->|缺少合格容量| R["等待或拒绝，保持原隔离要求"]
@@ -14,7 +14,7 @@ flowchart TD
 
 如果一个 Runner 既可能接到内部合并任务，也可能接到未审查的外部 PR，就按风险更高的任务选择隔离边界。签名、发布、内网访问还需要独立的身份、网络和密钥策略。参见 [GitHub 自托管 Runner 安全指南](https://docs.github.com/en/actions/reference/security/secure-use)。
 
-## 根盘为什么能快速克隆？
+## 根盘快照与写时复制
 
 在 [Incus 的 Btrfs 驱动](https://linuxcontainers.org/incus/docs/main/reference/storage_btrfs/)里，镜像和实例各有子卷。镜像在本地就绪后，可从已有子卷创建可写快照。初始数据块共享，修改时写入新块，其他实例仍读取原数据。
 
@@ -26,17 +26,17 @@ flowchart TD
 
 首次拉取、解包、快照、启动和注册应分别计时。不要把已有本地镜像的创建延迟当作端到端冷启动延迟。
 
-## vCPU 能分给六个容器吗？
+## vCPU 配额与并发吞吐
 
 假设六个单线程编译任务始终有工作。在 60 秒内，2 vCPU 的名义预算约为 120 核秒。即使没有额外开销且完全公平，每个任务平均也只有约 20 核秒。等待网络的任务可能从并发获益，持续编译则容易增加排队。
 
-| 配置或指标 | 应该怎样读 |
+| 配置或指标 | 含义与约束 |
 |---|---|
 | `limits.cpu=1` | 容器可见或可用 CPU 数量。多个实例可能共享同一 CPU |
 | `limits.cpu.allowance` 与 `cpu.weight` | 前者可配置时间预算，后者控制竞争时的相对份额。两者都不会增加总算力 |
 | 内存、根卷、进程上限 | 分别限制。外层计入所有子进程，还需为代理、存储和系统服务留余量 |
 | 验收 | 固定镜像，分别跑 2、4、6 路，重复记录整机成功任务数/分钟、单任务耗时、控制请求 P95、停止与销毁长尾 |
 
-先跑[内层 Docker 功能验证](#/agent-sandbox/container-and-gvisor/dind)，再做满载测试。记录创建、可接单、实际开工、结束和回收五个时间点。实例存活时间和作业执行时间适合回答不同的问题。
+容量测试以[内层 Docker 可正常运行](#/agent-sandbox/container-and-gvisor/dind)为前提。创建、就绪、作业启动、作业结束和资源回收五个时间点可用于区分排队时间、执行耗时与实例存活时间。
 
-继续读 [Incus 实例选项](https://linuxcontainers.org/incus/docs/stable-6.0/reference/instance_options/)、[云端编程工作台](#/agent-runtime/workspace)和[训练中的并发沙箱](#/agent-post-training/agentic-rollout-and-sandbox)。
+参考 [Incus 实例选项](https://linuxcontainers.org/incus/docs/stable-6.0/reference/instance_options/)、[云端编程工作台](#/agent-runtime/workspace)和[训练中的并发沙箱](#/agent-post-training/agentic-rollout-and-sandbox)。

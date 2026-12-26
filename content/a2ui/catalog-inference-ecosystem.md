@@ -1,8 +1,8 @@
 ![Agent 协议四层协同与生成式 UI 光谱](./assets/a2ui-protocol-ecosystem.svg)
 
-## 用两种格式生成同一张表单
+## Direct JSON 与 Express
 
-标准 JSON 很适合作为线缆协议（自描述、强 Schema 校验、跨语言），但**直接逼大模型逐 token 手写 Wire JSON 有三个致命代价**：
+Wire JSON 提供跨语言传输和 Schema 校验能力。模型直接生成完整报文时，主要成本来自 token 开销、结构约束和增量更新。
 1. 重复键名（`"id"`、`"component"`、`"@path"`）和手写 ID 使输出长度暴涨至紧凑构造语法的 **~3 倍**；
 2. 把完整 JSON Schema 塞进 System Prompt 消耗约 **~2 倍** 输入 Token；
 3. 深层花括号、引号转义与跨节点 ID 引用在小模型/快模型上极易出错。
@@ -20,7 +20,7 @@ flowchart LR
     Retry --> LLM
 ```
 
-### 直观对比：同一个登录表单的 Express DSL 写法
+### 登录表单的 Express DSL 表示
 在 Express 推理格式下，模型只需写出极紧凑的位置参数构造语句，服务端自动编译为标准的 `createSurface` + `updateComponents` + `updateDataModel`：
 
 ```text
@@ -34,7 +34,7 @@ password_field = TextField("Password", $/password, _, "obscured", [?length(8, "A
 login_btn = Button(Text("Sign in"), _, Event("login", {email: $/email}))
 ```
 
-## 怎样组合和管理组件目录
+## 组件目录组合与治理
 
 生产应用极少只用 Basic Catalog，通常会封装自己的企业级组件库（如 `OrderSummaryCard`、`StockKlineChart`、`ApprovalDrawer`）。A2UI v1.0 对自定义 Catalog 制定了严格的可验证契约：
 
@@ -55,7 +55,7 @@ login_btn = Button(Text("Sign in"), _, Event("login", {email: $/email}))
 
 > 此外，社区已出现如 Vercel `json-render`（提供 A2UI 适配器）、OpenUI 等多套兼容生态工具。
 
-## 核对各层负责的内容
+## 协议分层与职责
 
 - 纵向接工具与数据源 → **[MCP](#/agent-protocols/mcp-architecture)**
 - IDE / 编辑器宿主交互 → **[ACP](#/agent-protocols/acp-and-a2a)**

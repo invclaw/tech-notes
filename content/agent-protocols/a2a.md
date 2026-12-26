@@ -9,15 +9,15 @@ flowchart TD
     E -->|需要后续工作| N["同一上下文另建新任务"]
 ```
 
-## v1.0 的协议对象
-| 对象 | 如何使用 |
+## v1.0 协议对象
+| 对象 | 用途 |
 |---|---|
 | `AgentCard` | 从 `/.well-known/agent-card.json` 等渠道发现服务。按 `supportedInterfaces` 选择 JSON-RPC、gRPC 或 HTTP+JSON，结合 `skills` 与 `securitySchemes` 确认能力和认证要求。可选签名可用于验证名片 |
 | `Message` 与 `Part` | `SendMessage` 发送消息。每个 Part 可承载文本、原始字节、URL 或结构化数据。声明流式能力后还可用 `SendStreamingMessage` |
 | `Task` | `GetTask` 查询进度，`ListTasks` 列表，`CancelTask` 请求取消。支持订阅的服务可用 `SubscribeToTask`。等待补充输入时继续原任务 |
 | `Artifact` 与 `contextId` | Artifact 存放交付物。终态 Task 不能重开。相关后续工作可沿用上下文，用 `referenceTaskIds` 关联旧任务 |
 
-## 从 Agent Card 到 SendMessage
+## 服务发现与 SendMessage
 
 读取 `GET /.well-known/agent-card.json`，示例服务优先使用 JSON-RPC。
 

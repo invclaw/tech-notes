@@ -3,7 +3,7 @@ flowchart TD
     A["解析工作区约束"] --> B["选择编辑或命令工具"] --> C["提交修改并检查差异"]
 ```
 
-## 先看提示词中的具体要求
+## 系统指令与提示词摘录
 
 来源：`openai/codex` → `codex-rs/core/gpt-5.2-codex_prompt.md`
 
@@ -21,7 +21,7 @@ flowchart TD
 | `## Presenting your work and final message`<br>`- Default: be very concise; friendly coding teammate tone. Don't dump large files you've written; reference paths only. No "save/copy this file" - User is on the same machine.`<br>`- For code changes: Lead with a quick explanation of the change... Do not start this explanation with "summary", just jump right in.` | **## 成果汇报与排版**<br>- 默认极简、像友善的编程队友；不要把写好的大文件全文贴出来，只引用路径；别说“请保存/复制此文件”，用户就在同一台机器上。<br>- 汇报代码改动时直接讲改了什么、在哪改的、为什么改，**别用“Summary/总结：”这种机械开头**。 |
 | `- File References: Use inline code (src/app.ts:42), do not use file:// URIs, do not provide line ranges.` | - 文件引用：用行内代码 `src/app.ts:42`（CLI 自动变可点击链接），不用 `file://` URI，不写行号区间。 |
 
-## 再查可用工具与参数
+## 内置工具与参数
 
 来源：`openai/codex` → `codex-rs/core/src/tools/handlers/*_spec.rs`
 

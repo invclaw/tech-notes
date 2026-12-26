@@ -63,7 +63,7 @@
     <rect x="24" y="328" width="932" height="134" rx="12" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
     <rect x="24" y="328" width="932" height="28" rx="12" fill="#6d28d9"/>
     <rect x="24" y="344" width="932" height="12" fill="#6d28d9"/>
-    <text x="490" y="347" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.8" font-weight="700">MRTR（Multi Round-Trip Requests · SEP-2322）：无状态服务器如何向人类反问？</text>
+    <text x="490" y="347" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.8" font-weight="700">MRTR（Multi Round-Trip Requests · SEP-2322）与无状态服务端的交互请求</text>
 
     <rect x="40" y="368" width="276" height="80" rx="8" fill="#faf5ff" stroke="#d8b4fe"/>
     <text x="52" y="387" fill="#5b21b6" font-family="-apple-system,PingFang SC,sans-serif" font-size="10.8" font-weight="700">Step 1 · Client 发起工具调用（id: 2）</text>

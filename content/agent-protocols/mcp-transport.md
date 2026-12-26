@@ -1,6 +1,4 @@
-SSE 是一类 HTTP 响应的事件流格式，Streamable HTTP 是 MCP 的传输约定。一次 Streamable HTTP 请求也可以收到 SSE 格式的响应。
-
-## 两个接口和一个接口，数的是什么？
+## 端点数量与请求方向
 
 ```mermaid
 sequenceDiagram
@@ -24,9 +22,9 @@ sequenceDiagram
 
 `/sse`、`/messages` 和 `/mcp` 都是示例路径。旧客户端应读取 `endpoint` 事件给出的 URI。这里数的是协议端点，不能据此推断 TCP 连接数、请求次数或工具数量。即便每次都 POST 到同一路径，仍能用 `method` 区分操作，用 `params.name` 区分工具。
 
-**SSE 是服务端到客户端的事件流格式。** MCP 的 Streamable HTTP 定义发送请求和接收响应的方式。客户端声明接受两种响应格式，按实际 `Content-Type` 解析。读取 POST 的事件流可用流式 HTTP 客户端，浏览器原生 `EventSource` 只发 GET。
+客户端通过 `Accept` 声明支持的响应类型，并依据响应的 `Content-Type` 选择解析方式。POST 请求返回的事件流可使用流式 HTTP 客户端读取。浏览器原生 `EventSource` 只发送 GET。
 
-旧版服务端在 GET 响应流里先发一条事件。例如下面这两行告诉客户端，接下来应该向 `/messages?session_id=s1` 发送 POST。查询参数的名字由实现决定。
+旧版服务端通过 GET 响应流的 `endpoint` 事件通知客户端 POST 目标地址。示例中的查询参数名由服务端定义。
 
 ```text
 event: endpoint
@@ -34,7 +32,7 @@ data: /messages?session_id=s1
 
 ```
 
-## 三版协议别混用
+## 协议版本与会话语义
 
 | 版本 | 发送请求 | 接收结果与长期通知 |
 |---|---|---|
@@ -44,7 +42,7 @@ data: /messages?session_id=s1
 
 排查 2025 版时，GET 收到 `405` 可能仅表示没有独立的下行流。若初始化响应分配了 `Mcp-Session-Id`，后续请求需带上它。若服务端还提供事件 ID，可以在恢复时用 `Last-Event-ID` 标出已收到的位置。会话标识和事件位置各有用途。
 
-## 怎么从报文里找到工具？
+## JSON-RPC 方法与工具标识
 
 在已提供 `get_build` 的测试服务上设置 `MCP_URL`。下面按 2026-07-28 发出一个请求，工具名和参数须与目标服务匹配。`-N` 关闭 curl 输出缓冲。
 
@@ -65,7 +63,7 @@ data: {"jsonrpc":"2.0","id":8,"result":{"resultType":"complete","content":[{"typ
 
 ```
 
-## 为什么负载均衡更简单？
+## 负载均衡与状态依赖
 
 旧版接收流在节点 A，工具请求却可能发到节点 B。需要粘性路由或跨节点回传。结果随 POST 返回后，该节点可直接写响应。长订阅仍占用连接，网关要检查流式缓冲和空闲超时。业务本身的状态、幂等和持久化也仍需设计。
 

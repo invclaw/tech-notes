@@ -1,4 +1,4 @@
-## 通信发生在树的哪两端
+## 树形拓扑与结果投递
 
 遵循 `dsh` 的 [「Service Definition + Provider + Consumer」接缝哲学](#/deepseek-harness/overview)，子 Agent 体系严格拆成三层：
 
@@ -80,7 +80,7 @@ flowchart TD
 flowchart TD
     In["wait_agent(timeout_ms ∈ [10s, 3600s])"] --> Sub["1. 先订阅 agent/inbox/inserted 与 agent/disposed<br/>（订阅先于检查，绝不漏掉并发缝隙里的到达事件）"]
     Sub --> Check["2. 扫描当前调用者 agent.inbox.nextStep"]
-    Check --> Seen{"存在未被本次 rootCallId<br/>报告过的新消息 ID？"}
+    Check --> Seen{"存在本次 rootCallId<br/>尚未报告的新消息 ID"}
     Seen -->|"有新消息"| Rec["记录已报告 ID 集合到 WeakMap(agent, rootCallId)<br/>拆除监听器，返回 { timedOut: false }"]
     Seen -->|"暂无新消息"| Block["阻塞等待收件箱事件 / 超时 / Abort / 插件卸载"]
     Block -->|"新消息到达"| Rec

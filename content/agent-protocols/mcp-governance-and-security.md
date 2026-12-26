@@ -1,6 +1,6 @@
 ![MCP 生产级治理架构：OAuth 2.1 CIMD 鉴权链路、Schema 膨胀治理与六大安全防线](./assets/mcp-oauth-security-arch.svg)
 
-## 工具过多时如何按需发现
+## 工具发现与按需加载
 
 每个 MCP 工具都包含名称、长段自然语言描述与多层嵌套 JSON Schema。当 Agent 同时连上 GitHub、Jira、Slack、数据库与 CI 等 10 个 MCP Server（合计 100–200 个工具）时，光是 `tools[]` 定义就会吃掉 **20K–40K 输入 Token**——既推高每次请求的成本与 TTFT，又因选项过多导致模型选错工具。
 
@@ -11,7 +11,7 @@
 3. **Code Mode / PTC（Programmatic Tool Calling）替代高频单步调用**：对于“查 50 条工单 → 过滤聚合 → 批量更新”类工作流，把 MCP 工具封装为沙箱内可调用 SDK，由模型写一段脚本在沙箱里循环执行（见 [DeepSeek Harness PTC 运行时](#/deepseek-harness/sandbox-ptc-gui/tools) 与 [Codex Code Mode](#/codex/core-and-loop)），一次往返省下几十轮上下文膨胀；
 4. **工具热插拔严禁污染静态前缀**：运行中增删 MCP 工具时，避免原地修改 System Prompt 顶部，改为像 [Codex `WorldState`](#/codex/core/world-state) 那样追加增量工具目录 Diff，或像 [DeepSeek Harness 带外扩展](#/deepseek-harness/wire-extensions) 那样隔离宿主元数据。
 
-## 从发现到执行有哪些风险
+## 威胁模型与防护措施
 
 | 威胁类型 | 攻击机理（官方安全规范核验） | 生产级纵深防线 |
 |---|---|---|

@@ -1,15 +1,13 @@
-## 单个执行者和门铃信号
+## 单执行者与 Doorbell 信号
 
-与 [OpenClaw 三层循环 + 退出前二次复查](#/openclaw/agent-loop/termination) 解决的是同一个本质问题——**如何保证单个 Session 严格串行，同时在“刚刚决定结束”的并发缝隙里绝不漏掉新来的用户消息或插话（Steer）？**
-
-OpenCode 用一套非常干净的**门铃状态机**解决：
+每个 Session 内仅允许一个执行者消费输入。退出前的状态复查用于处理收尾阶段到达的消息，类似 [OpenClaw 的终止条件检查](#/openclaw/agent-loop/termination)。
 
 ```mermaid
 flowchart LR
     Idle["Idle 空闲"] -->|"wake / run"| Run["启动单 Fiber 执行<br/>持续 drain 收件箱（input / steer / 子Agent回报）"]
     Run -->|"执行中途新消息到达"| Bell["按响门铃（pendingWake）<br/>按宽作用域合并：input 覆盖 steer"]
     Bell -->|"本轮 drain 结束后发现门铃响过"| Run
-    Run -->|"门铃安静 → 进入退出收尾"| Exit{"收尾清理期间<br/>门铃是否再次被按响？"}
+    Run -->|"门铃安静 → 进入退出收尾"| Exit{"收尾清理期间<br/>收到新的唤醒信号"}
     Exit -->|"安静"| Idle
     Exit -->|"响了"| Successor["立刻拉起继任 Fiber<br/>绝不遗弃缝隙消息"]
 ```
@@ -20,7 +18,7 @@ flowchart LR
   - 正常结束或用户主动打断时释放 Claim；
   - **如果是服务器关停、进程崩溃或 `SIGKILL`**，Claim 会留在数据库里——下次服务重启时直接扫描残留 Claim 自动续跑未完成的回合，**把崩溃恢复变成数据库的确定性属性，而不依赖可能根本跑不到的 shutdown hook**。
 
-## 沿伪代码走一轮
+## 输入认领与调度伪代码
 
 下例沿用 [ReAct 记号](#/agent-runtime/react)，分别标出模型决策、执行和观察。函数名归纳职责，省略部分异常分支。
 

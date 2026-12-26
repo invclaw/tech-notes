@@ -1,6 +1,6 @@
-## 派生时共享什么，隔离什么
+## 线程派生与上下文隔离
 
-Codex 的子 Agent 不是轻量级单次 LLM 调用，而是完整的持久化 `CodexThread` 实例（拥有自己的 Rollout、Turn 状态机、工具沙箱与角色配置），底层由四个 Rust 组件协同支撑：
+Codex 使用持久化的 `CodexThread` 表示子 Agent。每个实例有独立的 Rollout 和 Turn 状态，并关联沙箱与角色配置。
 
 ```mermaid
 flowchart TD
@@ -18,7 +18,7 @@ flowchart TD
 - **角色与拓扑基础设施**：内置 `agent-roles`（如只读探索 `explorer.toml`、等待监控 `awaiter.toml`）、`agent-graph-store`（持久化协作关系图）以及 `agent-message-board`（跨 Agent 异步消息板）；
 - **状态同步感知**：主线程上下文压缩时会通过 [`WorldState`](#/codex/core/world-state) 重算多 Agent 模式开关与可用角色，避免压缩后“忘记”协作能力。
 
-## 两代工具怎样传递消息
+## 多 Agent 工具版本差异
 
 | 演化维度 | **MultiAgent V1（`multi_agent_v1` 命名空间）** | **MultiAgent V2（邮箱 + 路径协作）** |
 |---|---|---|
@@ -28,7 +28,7 @@ flowchart TD
 | **`wait_agent` 语义** | 阻塞等待指定代理进入终态，直接返回最终输出 | **只等待任意活跃代理的邮箱更新/终态信号**（遇用户 Steer 提前打断），返回摘要而不重复吐正文 |
 | **生命周期回收** | 完成后仍占并发名额，必须手动 **`close_agent`** 级联关闭（可 `resume_agent` 复活） | 拆分为 **`interrupt_agent`（仅停当前 Turn）** 与 **`stop_agent`（停 Turn 并释放槽位，收到消息可自动重夺槽位恢复）** |
 
-## 从创建到等待和关闭
+## 创建、通信、等待与关闭
 
 ### `spawn_agent`：线程派生、历史分叉与元数据控制
 
@@ -52,7 +52,7 @@ flowchart TD
 
 ### `send_input`（V1）→ `send_message` & `followup_task`（V2）
 
-**为什么要把一个工具拆成两个？**
+**工具职责拆分**
 在多 Agent 协同中，“给正在干活的队友留个便条”和“把一个已经空闲的队友叫醒派新活”是完全不同的控制语义：
 
 - **`send_message`（V2，纯投递）**：把消息及时投进目标代理的邮箱，**不会触发新的 Turn**。适合向正在运行的同级或父级回报进展、补充上下文，避免把已经收尾的代理意外拉起空烧一轮 Token。
@@ -83,8 +83,8 @@ sequenceDiagram
     W-->>M: 返回唤醒摘要（不含大段消息正文，正文由邮箱正常注入）
 ```
 
-- **为何不直接返回正文？** 避免同一份长报告既出现在 `wait_agent` 的工具返回值里，又出现在后续邮箱通知里造成双倍 Token 消耗；
-- **为何响应用户 `Steered`？** 一旦用户在父 Agent 等待期间发了新指示，立刻打断等待让父级第一时间回应人类，不让用户干等超时。
+- **返回值与消息去重。** 避免同一份长报告既出现在 `wait_agent` 的工具返回值里，又出现在后续邮箱通知里造成双倍 Token 消耗；
+- **`Steered` 的中断语义。** 一旦用户在父 Agent 等待期间发了新指示，立刻打断等待让父级第一时间回应人类，不让用户干等超时。
 
 ### 生命周期控制：`list_agents`、`interrupt_agent`、`stop_agent` 与 `close_agent`
 

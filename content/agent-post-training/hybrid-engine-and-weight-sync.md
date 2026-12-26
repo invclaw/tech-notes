@@ -1,8 +1,8 @@
-采样节点用第 12 版模型完成一批任务。训练节点据此更新到第 13 版。下一批请求从什么时候开始使用新权重，取决于两端怎样共享设备、传送参数和确认版本。
+采样器基于已发布权重生成轨迹。训练器更新参数后，权重版本通过同步通道传播至推理节点。
 
 ![RL 训推混合集群：Colocated 同卡共置 vs Disaggregated 训推分离与权重热同步引擎对比](./assets/rl-hybrid-weight-sync.svg)
 
-## 哪些模块需要一起调度
+## 训推模块与调度边界
 
 早期 RL 框架往往把训练引擎和推理引擎硬揉在同一个脚本里写死权重切分转换（比如早期 `verl` 的 `FSDPSGLangShardingManager`、`MegatronVLLMShardingManager`），每换一个训练后端或推理引擎就要重写整套胶水代码。
 
@@ -10,7 +10,7 @@
 - **`verl` (`9bdd3713`)**：已完全退役旧版 `RayPPOTrainer` 与 `sharding_manager/` 目录，拆成正交三层——**统一训练后端 `BaseEngine`**（屏蔽 FSDP2 / Megatron / VeOmni / TorchTitan 差异，统一吐出逐张量/分片/增量参数）+ **独立热同步层 `verl/checkpoint_engine/`** + **三模式调度器 `PPOTrainerSync` / `PPOTrainerColocateAsync` / `PPOTrainerSeparateAsync`**；
 - **`slime` (`79aa41a8`)**：选择**垂直深耕 Megatron-LM + SGLang** 组合，把两者的并行拓扑转换（PP/EP 广播 → TP All-Gather → HF 权重格式转换）与 SGLang 内存占用接口（`release_memory_occupation` / `resume_memory_occupation`）打磨到极致。
 
-## 训练和推理共用 GPU 还是分开放置
+## GPU 共置与分离部署
 
 把训练和推理摆在 GPU 集群上，本质是**时分复用（同卡共置）**与**空间隔离（训推分离）**的架构取舍：
 
@@ -22,7 +22,7 @@
 | **长周期沙箱与容错** | 同步共置每步必须中止并休眠推理引擎，不适合动辄跑几分钟的 Coding Agent 沙箱 | **天然适配长程 Agent**：训练侧崩溃重启或扩缩容时，推理池（含 SGLang/vLLM PD 分离实例）与在途沙箱轨迹全程不断 |
 | **策略陈旧度** | 同步模式天然 **100% On-Policy（staleness = 0）** | 异步流水线必然引入 Off-Policy 陈旧度，必须配套陈旧度上界控制与 [TIS/OPSM/R3 校正](#/agent-post-training/rl-algorithms-and-stability) |
 
-## 共用时如何错开显存峰值
+## 共置模式的显存管理
 
 同卡共置最大的工程坑，是**训练侧权重还没退回 CPU，推理侧就同时把权重槽和几十 GB KV Cache 全唤醒回来，瞬间 OOM 炸机**。源码核验显示，`verl`（`ActorRolloutRefWorker.update_weights`）与 `slime`（`train.py`）不约而同收敛到完全一致的**两阶段唤醒协议**（这也直接解释了我们在 [vLLM V1 / TRT-LLM 源码](#/inference-engines/three-engines-architecture) 中看到的 `Sleep/WakeUp` 与 `/release_memory` 控制面接口的真正用途）：
 

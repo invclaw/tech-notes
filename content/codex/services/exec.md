@@ -1,6 +1,6 @@
-## Exec Server 如何承接进程和文件操作
+## 进程与文件系统接口
 
-很多人误以为 `app-server` 和 `exec-server` 是平级互调的两个服务，实际上它们是**以 `Codex Core` 为大脑的一上一下两层边界**：
+`app-server` 暴露面向客户端的控制接口，`exec-server` 提供进程与文件系统操作。Codex Core 位于两者之间，负责调用编排与执行环境选择。
 
 ```mermaid
 flowchart LR

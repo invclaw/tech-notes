@@ -1,10 +1,8 @@
-同一个测试环境里，轨迹 A 一次就修复了问题，轨迹 B 反复运行测试，轨迹 C 卡在下载依赖。先确定每条轨迹需要留下的记录，才能安全处理慢任务和超时。
-
 ![多轮 Agentic RL Rollout 两大范式与长尾沙箱并发治理全景](./assets/agentic-rl-rollout-arch.svg)
 
-## 谁维护模型与工具之间的状态
+## 轨迹状态与工具交互
 
-怎么把“模型 ↔ 沙箱/工具”的几十轮交互精准还原成训练引擎能吃的 Token 序列与 `loss_mask`？2026 年两大开源框架走出了极具代表性的两条路线：
+多轮交互记录需要转换为训练使用的 token 序列与 `loss_mask`。以下两种实现分别在框架内部与协议代理层维护轨迹。
 
 ### 流派 A：框架内状态机（`verl` `ToolAgentLoop`）
 - **核心机制**：在 RL 框架内部用有限状态机（`PENDING → GENERATING → PROCESSING_TOOLS → TERMINATED`）直接驱动 ReAct 循环，每轮用 `asyncio.gather` 并发调用实现 `create / execute / calc_reward / release` 生命周期的 `BaseTool`，支持按样本动态过滤工具集；
@@ -19,7 +17,7 @@
   - `REALIGN`：局部微调重对齐且将变更段 `loss_mask` 置 0；
   - `FORK`：发生压缩或历史重写时，自动切分出新的训练分段，并用 `response_trained` 标记保证共享前缀上的历史模型输出**绝不被重复训练两次**。
 
-## 慢任务会拖住哪些计算
+## 长尾任务调度
 
 多轮 Agent Rollout 呈现极端的**重尾分布**：同一批 128 条轨迹里，90 条在 20 秒内跑完，最后 2 条因为模型决定从源码重编整个 C++ 项目跑了 6 分钟。如果同步等全批跑完再训练，98% 的 GPU 会白白闲置 5 分钟。
 
@@ -48,7 +46,7 @@ sequenceDiagram
 - **`slime` 的全异步预取与流式续推**：
   - `AsyncRolloutWorker` 通过 `--fully-async-group-prefetch-factor` 维护大于单批所需的在途任务池；权重更新期间调用 `pause_rollout_admission` 仅拦新请求、**不杀在途沙箱与 CLI 进程**；同时支持 SSE 流式累积（`generate_streaming`）与实时监控 `staleness/mean`、`staleness/max`。
 
-## 怎样隔离验证环境和奖励信号
+## 沙箱隔离与奖励完整性
 
 当 RL 从小规模实验走向万级并发环境 Rollout，沙箱基建与奖励安全就成了决定上限的隐形战场（底层容器与 MicroVM 原理详见 [AI Agent 沙箱五级隔离谱系](#/agent-sandbox/overview) 与 [E2B 深度架构解析](#/agent-sandbox/microvm-and-cloud/e2b)）：
 

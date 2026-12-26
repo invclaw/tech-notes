@@ -12,7 +12,7 @@ sequenceDiagram
     end
 ```
 
-## 从 HTTP 到 JSON-RPC 字段
+## HTTP 与 JSON-RPC 字段映射
 
 ### 示例 A：`tools/call` + L7 路由镜像头 + `structuredContent`
 

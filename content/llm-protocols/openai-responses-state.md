@@ -1,6 +1,6 @@
 ```mermaid
 flowchart TD
-    A["新输入 + 所需历史"] --> B{"历史由谁提供？"}
+    A["新输入 + 所需历史"] --> B{"会话历史来源"}
     B --> C["客户端：重放 input / output Items"]
     B --> D["服务端：previous_response_id 或 conversation"]
     C --> E["构成当前有效上下文"]
@@ -11,9 +11,9 @@ flowchart TD
     G --> I["命中时降低重复计算成本"]
 ```
 
-## 谁负责保存历史
+## 历史存储与状态续接
 
-| 方式 | 下轮提交 | 适合什么 | 边界 |
+| 方式 | 下轮提交 | 适用场景 | 边界 |
 |---|---|---|---|
 | 手动回放 | 原输入 + 所需原样输出 Items + 新输入 | 自主管理存储、裁剪、无状态请求 | 不能只保留文本，丢掉推理、调用关联或 phase |
 | `previous_response_id` | 前次响应 ID + 新消息 / 工具结果 | 简单连续对话或工具链 | 需要前次响应可用；引用不代表无限上下文 |
@@ -21,7 +21,7 @@ flowchart TD
 
 顶层 `instructions` 不会随 `previous_response_id` 自动继承；要持续生效就在后续请求重传，或将常驻规则放入初始 `developer` 消息。示例中的顶层 `tools` 也按需重传。[会话状态指南](https://developers.openai.com/api/docs/guides/conversation-state) · [请求字段参考](https://developers.openai.com/api/reference/resources/responses/methods/create)
 
-## 加密推理条目能续接什么
+## 加密推理条目
 
 `reasoning` Item 是模型继续推理所需的结构；`summary` 是可读摘要，`encrypted_content` 则是不透明状态。支持的推理模型可以在无状态请求间回传它；不要自行改写、解密或以摘要替代。
 
@@ -46,9 +46,9 @@ print(second.output_text)
 
 当前文档说明，`store:false` 或 ZDR 无状态模式已默认返回加密推理；显式 `include` 仍被接受，可兼容既有集成。具体跨轮推理使用范围依模型和 reasoning 配置而定，不能承诺“无损无限记忆”。[Reasoning 指南](https://developers.openai.com/api/docs/guides/reasoning#preserve-reasoning-without-stored-responses)
 
-## 上下文何时需要缩短
+## 上下文压缩
 
-| 路线 | 触发方式 | 后续怎样用 |
+| 路线 | 触发方式 | 续接方式 |
 |---|---|---|
 | 请求内自动压缩 | `context_management: [{type:"compaction", compact_threshold: ...}]` | 服务端在阈值触发时输出 compaction Item；按选择的链式模式继续 |
 | 独立压缩端点 | `POST /v1/responses/compact` | 返回新的规范上下文窗口，整体作为下一请求输入 |
@@ -69,7 +69,7 @@ print(next_response.output_text)
 
 [Codex 远端压缩](#/codex/core/compaction) 在协议之上增加了调度和上下文重建；后台预压缩属于 Harness 实现，并非每次调用压缩端点天然具备的能力。另见 [OpenClaw 的客户端修剪与摘要](#/openclaw/agent-loop/budget)。
 
-## 如何核对计费与留存
+## 计费、缓存与留存
 
 | 常见误解 | 正确理解 |
 |---|---|

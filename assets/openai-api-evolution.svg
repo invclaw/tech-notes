@@ -3,7 +3,7 @@
 <desc id="desc">左右对比两代 API 的核心对象、工具执行、状态管理与流式事件；底部区分状态续接、缓存与压缩。</desc>
 <defs><style>text{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;fill:#172b4d} .title{font-size:27px;font-weight:700}.head{font-size:23px;font-weight:700}.body{font-size:18px}.small{font-size:16px}.label{font-size:17px;font-weight:600}.muted{fill:#425570}</style></defs>
 <rect width="1200" height="740" rx="20" fill="#f1f5fb"/>
-<text x="40" y="49" class="title">同一个模型调用，为什么需要两种协议？</text>
+<text x="40" y="49" class="title">Chat Completions 与 Responses</text>
 <text x="40" y="79" class="body muted">任务从一问一答走向多步执行，协议也从消息容器走向类型化工作流。</text>
 <rect x="32" y="105" width="552" height="461" rx="14" fill="#fff" stroke="#94a7c0"/>
 <rect x="608" y="105" width="560" height="461" rx="14" fill="#fff" stroke="#3d8278"/>

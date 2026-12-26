@@ -1,4 +1,4 @@
-## Turn 与 Step 的事件边界
+## Turn、Step 与事件域
 
 DeepSeek Harness 清晰区分 **Step（单次模型请求 + 它触发的工具批次）** 与 **Turn（零或多个 Step，从领取首条输入到不再欠下任何工作）**：
 
@@ -15,7 +15,7 @@ flowchart TD
     Stream -->|"成功"| Msg["记录 assistant/message（嵌入紧凑带时间 stream）"]
     Msg --> Tools["工具批次执行：tool/call → pre/execute/post → tool/result"]
     Tools --> SE["step/end"]
-    SE --> More{"工具欠下新请求，或有 Steer/下一步输入？"}
+    SE --> More{"存在待处理的工具请求、Steer 或后续输入"}
     More -->|"是"| Claim
     More -->|"否"| Stop["agent/turn-stopping（串行终局检查点）→ turn/end"]
 ```
@@ -32,7 +32,7 @@ flowchart TD
 2. **显式并发安全分类器（`isConcurrencySafe(args)`）**：模型单步发出多个工具调用时，只有显式返回 `true` 的调用才会进入并发滚动池，其余自动落入串行屏障（Barrier），且在真正启动前按参数动态分类；
 3. **严格白名单防元数据泄漏**：面向模型的 `schemas()` 仅暴露 `name` / `description` / `parameters`，`timeoutMs`（协作超时预算）、`isConcurrencySafe`、`execute` 等宿主元数据绝不进入模型上下文。
 
-## 沿伪代码走一轮
+## 执行循环伪代码
 
 下例沿用 [ReAct 记号](#/agent-runtime/react)，分别标出模型决策、执行和观察。函数名归纳职责，省略部分异常分支。
 

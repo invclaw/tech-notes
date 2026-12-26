@@ -110,12 +110,6 @@
     const res = await fetch('./content/manifest.json?t=' + Date.now());
     if (!res.ok) throw new Error('无法加载 manifest.json');
     state.manifest = await res.json();
-    for (const project of state.manifest.projects) {
-      project.docs.forEach((chapter, index) => {
-        chapter.number = String(index + 1).padStart(2, '0');
-        chapter.children?.forEach((child, i) => { child.number = `${index + 1}.${i + 1}`; });
-      });
-    }
     if (state.manifest.site?.title) {
       els.siteTitle.textContent = state.manifest.site.title;
     }
@@ -154,10 +148,9 @@
         <li class="nav-doc-item${hasChildren ? ' collapsed' : ''}">
           <div class="nav-doc-row">
             <a class="nav-doc-link ${activeRoute === route ? 'active' : ''}" href="#/${escapeHtml(route)}">
-              <span class="nav-number">${doc.number}</span>
               <span>${escapeHtml(doc.title)}</span>
             </a>
-            ${hasChildren ? `<button class="nav-sub-toggle" aria-expanded="false" type="button" aria-label="${escapeHtml(doc.title)}的细读文章">
+            ${hasChildren ? `<button class="nav-sub-toggle" aria-expanded="false" type="button" aria-label="${escapeHtml(doc.title)}的子条目">
               <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
@@ -208,7 +201,7 @@
                 </svg>
                 <span>${escapeHtml(proj.shortName || proj.name)}</span>
               </span>
-              <small>${proj.docs.length} 章</small>
+              <small>${flattenDocs(proj.docs).length} 篇</small>
             </button>
             <ul class="nav-doc-list">
               ${renderNavItems(proj.id, proj.docs || [], route)}
@@ -488,54 +481,21 @@
     headings.forEach(h => state.observer.observe(h));
   }
 
-  const guideIcons = {
-    protocols: 'M3 8h17l-4-4M21 16H4l4 4',
-    sandbox: 'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7 5l9 5',
-    loop: 'M20 10A8 8 0 0 0 5 7L3 10m0-6v6h6M4 14a8 8 0 0 0 15 3l2-3m0 6v-6h-6',
-    context: 'M4 4h16v13H9l-5 4zM8 9h8M8 13h5',
-    ui: 'M2 4h20v16H2zM2 9h20M8 9v11',
-    infra: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
-  };
-
-  function guideIcon(id) {
-    return `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${guideIcons[id] || guideIcons.infra}"/></svg>`;
-  }
-
-  function guideSteps(guide, current = '') {
-    const docs = getAllDocs();
-    return guide.steps.map(({ route, label }, i) => {
-      const entry = docs.find(({ doc, project }) => route === project.id + '/' + doc.slug);
-      const active = current === route;
-      return `<a href="#/${escapeHtml(route)}" ${active ? 'aria-current="page"' : ''}>
-        <span class="step-n">${String(i + 1).padStart(2, '0')}</span>
-        <span>${escapeHtml(label)}<small>${escapeHtml(entry?.doc.title.replace(/^[\d. ·]+/, '') || route)}</small></span>
-        <span aria-hidden="true">${active ? '●' : '→'}</span></a>`;
-    }).join('');
-  }
-
-  function relatedGuide(route) {
-    const guide = state.manifest.guides.find(g => g.steps.some(s => s.route === route));
-    return guide ? `<details class="reading-path">
-      <summary>相关阅读 · ${escapeHtml(guide.title)}</summary>
-      <div class="guide-steps">${guideSteps(guide, route)}</div></details>` : '';
-  }
-
   function projectCard(project) {
     const docs = flattenDocs(project.docs);
     return `<details id="topic-${project.id}" class="topic">
       <summary>
-        <span><b>${escapeHtml(project.shortName || project.name)}</b><small>${project.docs.length} 章${docs.length > project.docs.length ? ' · ' + (docs.length - project.docs.length) + ' 篇细读' : ''}</small></span>
+        <span><b>${escapeHtml(project.shortName || project.name)}</b><small>${docs.length} 篇</small></span>
         <span>${escapeHtml(project.focus || project.description)}</span>
       </summary>
-      <div>${docs.map(({ doc, parent }) => `<a ${parent ? 'class="child"' : ''} href="#/${project.id}/${doc.slug}"><span class="nav-number">${doc.number}</span> ${escapeHtml(doc.title)}</a>`).join('')}</div>
+      <div>${docs.map(({ doc, parent }) => `<a ${parent ? 'class="child"' : ''} href="#/${project.id}/${doc.slug}">${escapeHtml(doc.title)}</a>`).join('')}</div>
     </details>`;
   }
 
   function renderHome() {
-    const { projects, guides, site } = state.manifest;
+    const { projects, site } = state.manifest;
     const groups = groupProjectsByCategory(projects);
     const params = routeParams();
-    const active = guides.find(g => params.get('guide') === g.id) || guides[0];
     document.title = site.title + ' · ' + site.subtitle;
     els.docContainer.innerHTML = `
       <header class="intro">
@@ -546,20 +506,9 @@
             ${els.searchTrigger.querySelector('svg').outerHTML}
             <span>搜索概念、协议、代码片段…</span><kbd>${els.searchTrigger.querySelector('kbd').textContent}</kbd>
           </button>
-          <div class="quick">试试 ${['ACP', 'Incus', '上下文压缩', 'KV Cache'].map(t =>
-            `<button data-search="${t}">${t}</button>`).join('')}</div>
         </div>
         <img src="./assets/layers.svg" alt="" width="370" height="218">
       </header>
-      <section class="guides">
-        <h2>按问题阅读</h2>
-        <div class="guide-panel">
-          <div class="guide-choices">${guides.map(g => `<button data-guide="${g.id}" aria-pressed="${g === active}">
-            ${guideIcon(g.id)}<span>${escapeHtml(g.title)}</span><span aria-hidden="true">›</span></button>`).join('')}</div>
-          <select aria-label="选择问题" class="guide-select">${guides.map(g => `<option value="${g.id}" ${g === active ? 'selected' : ''}>${escapeHtml(g.title)}</option>`).join('')}</select>
-          <div aria-live="polite" class="guide-steps">${guideSteps(active)}</div>
-        </div>
-      </section>
       <section class="catalog">
         <div class="catalog-head"><h2>专题索引</h2>
           <div>${['全部', ...groups.map(([name]) => name)].map((name, i) =>
@@ -571,15 +520,6 @@
       </section>`;
 
     const root = els.docContainer;
-    function selectGuide(id) {
-      const guide = guides.find(g => g.id === id);
-      root.querySelectorAll('[data-guide]').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === id));
-      root.querySelector('.guide-select').value = id;
-      root.querySelector('.guide-steps').innerHTML = guideSteps(guide);
-      history.replaceState(null, '', '#/?guide=' + id);
-    }
-    root.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => selectGuide(b.dataset.guide));
-    root.querySelector('.guide-select').onchange = e => selectGuide(e.target.value);
     const filters = root.querySelectorAll('[data-group]');
     filters.forEach(button => button.onclick = () => {
       filters.forEach(b => b.setAttribute('aria-pressed', b === button));
@@ -607,7 +547,7 @@
     if (project) {
       project.open = true;
       project.scrollIntoView({ block: 'start' });
-    } else if (params.has('guide')) root.querySelector('.guides').scrollIntoView();
+    }
   }
 
 
@@ -664,20 +604,14 @@
       const rendered = window.marked.parse(md);
       document.title = `${doc.title} · ${project.name} · ${state.manifest.site?.title || 'Tech Notes'}`;
 
-      const chapter = parent || doc;
-      const index = project.docs.indexOf(chapter);
-      const prev = parent || project.docs[index - 1];
-      const sibling = parent?.children[parent.children.indexOf(doc) + 1];
-      const next = sibling || project.docs[index + 1];
-
       const subpagesHtml = (doc.children && doc.children.length)
         ? `
           <section class="subpage-section">
-            <h2>本章细读</h2>
+            <h2>子条目</h2>
             <div class="subpage-grid">
               ${doc.children.map((c) => `
                 <a class="subpage-card" href="#/${escapeHtml(project.id)}/${escapeHtml(c.slug)}">
-                  <strong>${c.number}　${escapeHtml(c.title)} →</strong>
+                  <strong>${escapeHtml(c.title)} →</strong>
                   ${c.summary ? `<p>${escapeHtml(c.summary)}</p>` : ''}
                 </a>
               `).join('')}
@@ -691,9 +625,9 @@
           <div class="doc-breadcrumb">
             <a href="#/">首页</a>
             <span>/</span>
-            <a href="#/?project=${project.id}">${escapeHtml(project.shortName || project.name)}</a>
+            <span>${escapeHtml(project.category)}</span>
             <span>/</span>
-            <span>第 ${index + 1} / ${project.docs.length} 章</span>
+            <a href="#/?project=${project.id}">${escapeHtml(project.shortName || project.name)}</a>
             ${parent ? `<span>/</span><a href="#/${escapeHtml(project.id)}/${escapeHtml(parent.slug)}">${escapeHtml(parent.title)}</a>` : ''}
           </div>
           <h1 class="doc-title-main">${escapeHtml(doc.title)}</h1>
@@ -701,17 +635,10 @@
         </div>
         <div class="markdown-body">${rendered}</div>
         ${subpagesHtml}
-        ${(prev || next) ? `
-          <nav class="doc-pager" aria-label="章节导航">
-            ${prev ? `<a class="pager-link prev" href="#/${escapeHtml(project.id)}/${escapeHtml(prev.slug)}"><small>← ${parent ? '回到本章' : '上一章'}</small><strong>${escapeHtml(prev.title)}</strong></a>` : '<div></div>'}
-            ${next ? `<a class="pager-link next" href="#/${escapeHtml(project.id)}/${escapeHtml(next.slug)}"><small>${sibling ? '下一篇细读' : '下一章'} →</small><strong>${escapeHtml(next.title)}</strong></a>` : ''}
-          </nav>
-        ` : ''}
         <div class="doc-badges">
           ${(doc.tags || []).map(t => `<button class="badge accent" data-search="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('')}
           ${doc.updatedAt ? `<span>更新于 ${escapeHtml(doc.updatedAt)}</span>` : ''}
         </div>
-        ${relatedGuide(route)}
       `;
 
       const body = els.docContainer.querySelector('.markdown-body');
@@ -809,7 +736,7 @@
         <div class="search-item-meta">${escapeHtml(project.shortName || project.name)}${title ? ' / ' + highlighted(title, groups) : ''}</div>
         <div class="search-item-title">${highlighted(doc.title, groups)}</div>
         <div class="snippet">${highlighted(snippet, groups)}</div>
-      </a>`).join('') || `<div class="search-empty">${state.searchRows ? '没有匹配的笔记，试试减少关键词或切换到全站。' : '正在搜索全文…'}</div>`;
+      </a>`).join('') || `<div class="search-empty">${state.searchRows ? '当前范围内没有匹配的条目。' : '正在搜索全文…'}</div>`;
     els.searchResults.scrollTop = 0;
     els.searchResults.querySelector('a')?.classList.add('selected');
   }

@@ -1,12 +1,12 @@
-## 从一次餐厅预订开始
+## 组件描述与客户端渲染
 
-用户要选日期、人数和时段。Agent 发出组件和数据描述，客户端在自己的目录里找到可用的选择器和按钮。用户调整人数时可以只更新本地状态，点下预订后再把动作交给服务端。
+Agent 下发组件标识、属性和数据绑定关系。客户端按本地目录实例化控件，处理局部状态与校验，并在触发动作时回传事件。
 
 ![A2UI v1.0 端到端架构全景](./assets/a2ui-architecture-overview.svg)
 
-## 表单比来回追问方便在哪里
+## 交互模型对照
 
-传统 Agent 应用在人机交互上长期卡在三个极端之间：
+常见的实现包括文本交互、预置卡片和动态生成的界面。
 
 | 既有路线 | 典型做法 | 核心痛点 |
 |---|---|---|
@@ -19,7 +19,7 @@
 > [!TIP] 与 GUI 自动化的镜像关系
 > [Browser Use 与 Computer Use](#/gui-automation/overview) 解决的是**“Agent 反向去读懂并操作存量人类 UI”**；而 **A2UI** 解决的是**“Agent 主动按需构造原生 UI 给人类交互”**——两者恰好构成 Agent 时代人机界面的正反两面。
 
-## 谁负责描述，谁负责执行
+## 协议职责与信任边界
 
 1. **安全优先（Security-First：Data, Not Code）**
    - 协议只传递受 JSON Schema 约束的**声明式数据**，严禁携带可执行脚本；
@@ -30,7 +30,7 @@
 3. **原生渲染与跨端可移植（Native Rendering & Portability）**
    - 同一个远端 Agent 吐出的一套 A2UI 协议流，在 Web 端渲染为 React / Lit / Angular，在移动端渲染为 Flutter / SwiftUI / Jetpack Compose——天然继承宿主主题、暗黑模式与系统无障碍能力（WAI-ARIA / VoiceOver / TalkBack）。
 
-## 哪些界面适合动态生成
+## 动态界面的适用范围
 
 A2UI 并非要消灭其他 UI 形态，而是精准卡位在**“高可控原生体验”**与**“动态组合灵活性”**的甜点区：
 
@@ -41,7 +41,7 @@ A2UI 并非要消灭其他 UI 形态，而是精准卡位在**“高可控原生
 | **沙箱 Web 应用** | **MCP Apps (`ui://`)** | 双重 `iframe` 沙箱 | 网页级（受 iframe 限制） | 需要 3D 画布、复杂自定义图表、交互地图或复用存量完整 Web 应用 |
 | **开放代码生成** | 现场生成 HTML/React | 独立沙箱预览页 | 取决于生成质量 | 原型探索、一次性可视化 Artifact 创作 |
 
-> [!TIP] 什么时候**不该**用 A2UI？
+> [!TIP] A2UI 的适用边界
 > 如果你的界面强依赖任意自定义 CSS 动效、WebGL/Canvas 绘图，或想把一个已经写好的复杂 SaaS Web 工具直接嵌进聊天窗口，优先选用 **MCP Apps（`ui://` 沙箱 HTML）**，或在 A2UI Surface 中直接通过 `McpApp` 组件混合嵌入（详见 [第 3 章 · 生态与 MCP 四大集成模式](#/a2ui/catalog-inference-ecosystem)）。
 
 本文按 [A2UI](https://github.com/google/A2UI) 的 v1.0 协议组织。

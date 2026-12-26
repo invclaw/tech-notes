@@ -1,4 +1,4 @@
-## 从用户授权到一批任务完成
+## 用户授权、批量派发与结果汇总
 
 ### 强用户门控与独响应约束（`AgentSwarmService`）
 - **绝不允许模型擅自开启高耗电 Swarm**：`AgentSwarmService.enter('tool')` 在代码中直接抛出校验错误。用户输入 `/swarm` 为常驻开启，输入 `/swarm <任务>` 则以 `trigger = 'task'` 启动并在**当前回合结束（`onCoreTurnLifecycle.onEnded`）时自动关闭**。
@@ -39,7 +39,7 @@ flowchart TD
     Suspend --> RL["进入 rateLimitMode<br/>初始容量 = max(1, 已成功数) - 1<br/>单任务指数退避 3000ms × 2^(n-1)"]
     RL -->|"持续遇 429"| Shrink["每 2000ms 最多再缩容 -1（保底 1）<br/>若首响前即限流则全局间隔翻倍"]
     RL -->|"有成员顺利 onReady 就绪"| Reset["全局发车间隔重置回 3000ms"]
-    Reset --> Wait3m{"平稳运行满 3 分钟<br/>无新 429？"}
+    Reset --> Wait3m{"连续 3 分钟无新 429"}
     Wait3m -->|"是"| Grow["rateLimitCapacity += 1<br/>缓慢探顶恢复并发"]
     Wait3m -->|"否"| RL
 ```

@@ -1,4 +1,4 @@
-## 怎样从追加式日志重建窗口
+## 摘要条目与窗口重建
 
 ### 触发时机与非破坏结构
 - **自动触发公式**：`contextTokens > contextWindow - reserveTokens`（默认预留 **16,384 tokens**），在多轮工具完成后的 `prepareNextTurn` 阶段检查（若当前工具批次刚好终结整轮且无排队消息，则跳过无意义的压缩）；同时支持 `/compact [聚焦指令]` 手动触发，以及溢出 / `length` 截断后的一次性压缩重试；
@@ -22,6 +22,6 @@ flowchart LR
 3. **摘要请求主动关闭 Prompt Cache 写入**：
    - 一次性压缩提示词几乎不会被后续请求复用，关闭缓存写可避免白白支付高昂的 Cache Write 费用（对比 [Anthropic Messages 缓存计费机制](#/llm-protocols/anthropic-messages)）。
 
-## 同一个问题的其他实现
+## 运行时压缩策略对照
 
-从[其他运行时怎样缩短历史](#/agent-runtime/architectures)对照摘要生成、保留边界和事件记录的差异。
+[跨运行时对照](#/agent-runtime/architectures)涵盖摘要生成、保留边界和事件记录。

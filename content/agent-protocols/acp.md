@@ -1,6 +1,6 @@
-这里讨论连接编辑器与编程 Agent 的 Agent Client Protocol。先按稳定版 v1 走一轮，最后单独说明预览版的差异。
+**协议版本**　ACP v1。预览版的完成信号与 v1 分列。
 
-## 一次改代码、跑测试的往返
+## 编程回合与请求时序
 
 ```mermaid
 sequenceDiagram
@@ -25,7 +25,7 @@ sequenceDiagram
 
 v1 的标准通道是 **stdio**。编辑器通常启动 Agent 子进程，向其 stdin 写入每行一条的 UTF-8 JSON-RPC 2.0 消息，从 stdout 读取返回，日志走 stderr。远程传输见[传输规范与草案](https://agentclientprotocol.com/protocol/v1/transports)。上图假定身份认证已满足，且用户允许本次调用。
 
-## 方法速查与能力协商
+## 方法与能力协商
 
 例如，客户端在 `initialize` 里声明能读取未保存文件，在 `session/new` 里指定工作区绝对路径。以下只列客户端发出的两条请求，两次请求之间需等待协商成功并完成必要认证。空数组表示没有由客户端注入的 MCP 服务。
 
@@ -34,7 +34,7 @@ v1 的标准通道是 **stdio**。编辑器通常启动 Agent 子进程，向其
 {"jsonrpc":"2.0","id":2,"method":"session/new","params":{"cwd":"/workspace/demo","mcpServers":[]}}
 ```
 
-| 谁发起 | 方法 | 用来做什么 |
+| 发起方 | 方法 | 语义 |
 |---|---|---|
 | 客户端 | `initialize`、按需 `authenticate` | 交换版本、双方能力和认证方式。`auth/status`、`logout` 按声明使用 |
 | 客户端 | `session/new`、`session/list`、`session/load`、`session/resume` | 创建或找回对话。load 回放历史，resume 不回放。后面三项都要检查能力 |
@@ -45,7 +45,7 @@ v1 的标准通道是 **stdio**。编辑器通常启动 Agent 子进程，向其
 | 客户端 | `session/options`、`session/set_config_option`、`session/set_mode`、`session/set_title` | 按能力修改配置、模式和标题。模型列表由实现提供 |
 | 客户端 | `session/close`、`session/delete` | 分清关闭活跃会话与删除历史。两者都可选 |
 
-## 三种 ID 分别关联什么？
+## 请求、会话与工具调用标识
 
 下面截取已建会话 `s1` 中的消息。第一行由客户端发出，其余三行由 Agent 返回。第二、三行之间的审批单独列在下方。每行都是独立 JSON。
 
@@ -58,7 +58,7 @@ v1 的标准通道是 **stdio**。编辑器通常启动 Agent 子进程，向其
 
 `sessionId` 选对话，`id` 配对请求与响应，`toolCallId` 合并同一次工具执行的更新。审批是独立 RPC，即使请求 7 尚未结束，客户端也必须能回答请求 81。`end_turn` 表示这轮结束，测试是否通过还要看退出码。
 
-### 审批为什么还能反向发请求？
+### 权限审批与反向请求
 
 两个进程的读写通道同时可用。下面第一条是 Agent 发出的请求，第二条是编辑器确认本次允许。审批使用独立的 `id`，同时携带 `t1`，界面据此把按钮放到正确的工具项下。
 
@@ -67,7 +67,7 @@ v1 的标准通道是 **stdio**。编辑器通常启动 Agent 子进程，向其
 {"jsonrpc":"2.0","id":81,"result":{"outcome":{"outcome":"selected","optionId":"once"}}}
 ```
 
-## 如何把事件映射到界面？
+## 事件到界面状态的映射
 
 | 渲染区域 | `sessionUpdate` 变体举例 |
 |---|---|
@@ -83,7 +83,7 @@ v1 的标准通道是 **stdio**。编辑器通常启动 Agent 子进程，向其
 
 取消时客户端发送无 `id` 的 `session/cancel`，还要对未完成的审批回传 `cancelled`，并等待原 prompt 的取消响应。审批本身不提供[进程隔离](#/agent-sandbox/overview)。
 
-## v2 预览版改变了完成信号
+## v2 预览版的完成信号
 
 v1 等原请求返回 `stopReason`。v2 预览版在消息插入后返回 `messageId`，前台任务结束看 `state_update` 的 `idle` 与 `stopReason`。v2 移除 v1 客户端文件系统、终端执行和会话模式接口，客户端工具可通过 [MCP](#/agent-protocols/mcp-architecture) 提供。
 

@@ -1,4 +1,4 @@
-## 先判断执行能力来自哪里
+## 能力来源与执行环境
 
 ```mermaid
 flowchart LR
@@ -15,7 +15,7 @@ flowchart LR
 | **[Codex](#/codex/overview)** | 无内置浏览器引擎（统一经 **MCP** 挂载，如 Playwright MCP） | 无内置桌面引擎（经 **MCP** 接入，或在宿主如 OpenClaw 中复用宿主能力） | 把外部 Computer Use / Browser MCP 纳入 **Guardian 上下文审查 + App-Server 审批流（Elicitation）** 统一治理 |
 | **[Pi](#/pi/overview)** | 无内置（核心仅留 7 个文件/Shell 基础工具） | 无内置 | 彻底贯彻极简内核哲学：全部交给 **MCP** 或 **TypeScript Extensions** 按需组装 |
 
-## 按项目查接入路径
+## 项目集成方式
 
 ### OpenClaw：全栈原生 + 展示与操作拆权
 OpenClaw 是四家中唯一把 Browser Use 与 Computer Use 都做成一等内建能力的框架：

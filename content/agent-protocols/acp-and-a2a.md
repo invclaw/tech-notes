@@ -1,17 +1,17 @@
 ![ACP 会话流式交互模型与 A2A v1.0 不可变 Task 状态机对照](./assets/acp-a2a-protocol-flows.svg)
 
-## 会话回合与委派任务怎样区分
+## 会话回合与委派任务
 
 | 观察点 | [ACP · 编程回合](#/agent-protocols/acp-and-a2a/acp) | [A2A · 独立任务](#/agent-protocols/acp-and-a2a/a2a) |
 |---|---|---|
 | 入口 | 编辑器先协商能力、建立会话 | 客户端读取 Agent Card，选择接口和技能 |
 | 持续更新 | 同一会话内按 toolCallId 合并工具执行和 Diff | 通过任务 ID 查询或在支持时订阅状态与产物 |
 | 等待人类 | Agent 反向请求许可，客户端作答 | 任务可进入等待输入或授权的状态 |
-| 何时结束 | v1 的 prompt 返回 stopReason。v2 预览版另看状态通知 | 收到直接回复或跟踪 Task 到终态 |
+| 结束条件 | v1 的 prompt 返回 stopReason。v2 预览版另看状态通知 | 收到直接回复或跟踪 Task 到终态 |
 
-[ACP 与 A2A 都可以和 MCP 配合](#/agent-protocols/overview)。一次修复里，编辑器发起 ACP 回合，编程 Agent 用 MCP 读仓库、向远端服务委派诊断，最终把 Diff 送回编辑器。内部并发运行子 Agent 不要求新增跨服务协议。
+[协议组合](#/agent-protocols/overview)中，编辑器通过 ACP 管理本地回合，编程 Agent 通过 MCP 访问仓库，通过 A2A 委派远端任务。进程内的子 Agent 并发调度可以独立实现。
 
-## 宿主还可以怎样接入 Agent
+## 宿主集成方式
 
 下表按站内已有项目分析归纳，用于比较设计选项。产品版本、适配器和默认配置可能变化。
 

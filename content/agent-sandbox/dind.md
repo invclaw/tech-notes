@@ -1,11 +1,11 @@
-## 追踪一次 mount 调用
+## mount 系统调用的权限检查
 
 ```mermaid
 flowchart TD
     A["内层 dockerd 启动工作负载"] --> B["运行时为子容器准备挂载"]
-    B --> C{"外层继承的 seccomp 允许调用？"}
-    C -->|允许| D{"对目标命名空间有 CAP_SYS_ADMIN？"}
-    D -->|有| E{"AppArmor 等策略与文件系统允许？"}
+    B --> C{"继承的 seccomp 过滤规则"}
+    C -->|允许| D{"目标命名空间内的 CAP_SYS_ADMIN"}
+    D -->|有| E{"AppArmor 策略与文件系统限制"}
     E -->|允许| F["这次挂载成功"]
     C -->|拒绝| G["操作被拦，检查对应策略"]
     D -->|无| G
@@ -16,7 +16,7 @@ flowchart TD
 
 新建用户命名空间可以在其中取得局部能力，但父进程安装的 seccomp 过滤器会随 `fork` 继承并跨 `execve` 保留。新命名空间无法解除它。类似地，管理内部网桥需要对相应网络命名空间具备 `CAP_NET_ADMIN`。
 
-## 外层究竟给了什么？
+## 外层授权与用户命名空间
 
 | 外层配置 | 内层运行时的处境 |
 |---|---|
@@ -27,7 +27,7 @@ flowchart TD
 
 [Incus 6.0.7 的策略模板](https://github.com/lxc/incus/blob/v6.0.7/internal/server/apparmor/instance_lxc.profile.go)分别判断 `nesting` 和 `unprivileged`。两处分支都有挂载相关规则。只看到一条 `mount,` 不能说明启用 nesting 后所有挂载都能成功。宿主模块、OverlayFS 支持和可写的 cgroup 子树仍要单独核对。
 
-## 两种 Docker 环境怎样对照？
+## Docker 与 Incus 的嵌套策略
 
 在已启用嵌套支持的非特权系统容器上，可以从宿主核对生效配置。再对比普通 Docker 容器的外层策略。以下查询只读取状态，实例名以实际环境为准。
 
@@ -38,7 +38,7 @@ docker inspect -f 'privileged={{.HostConfig.Privileged}} capAdd={{.HostConfig.Ca
 
 检查 `security.nesting`、`security.privileged`、UID 映射和宿主内核支持。Docker 的 `CapAdd` 与 `SecurityOpt` 为空表示没有显式追加，仍可能有默认限制。两种外层都可以支持嵌套，也都可能因宿主策略失败。
 
-## 怎么验证第二层真的能跑？
+## 嵌套执行验证
 
 在隔离的测试实例内使用已导入的本地镜像。先确认没有接入宿主 Docker socket，避免把宿主代跑误判为 DinD。
 

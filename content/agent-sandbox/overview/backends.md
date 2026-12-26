@@ -8,9 +8,9 @@ flowchart TD
     E --> F["客体内核"]
 ```
 
-## 先检查实际启用的后端
+## 执行后端与隔离粒度
 
-把主流 AI Agent 的沙箱放到同一张架构坐标系里看，其实分属**四条不同的技术路线**（更完整的五级隔离谱系与内核原理可跳转阅读基建专题 **[AI Agent 沙箱技术全景](#/agent-sandbox/overview)**）：
+各项目的默认执行位置、进程隔离和宿主依赖有所区别。隔离机制见[沙箱与虚拟化](#/agent-sandbox/overview)。
 
 | 代表项目 | 核心沙箱技术 | 隔离粒度 | 启动速度与依赖 | 核心优势与局限 |
 |---|---|---|---|---|
@@ -19,10 +19,8 @@ flowchart TD
 | **Claude Code** | **OS 原生进程级沙箱**（同样是 macOS Seatbelt + Linux `bwrap`）+ 域名级网络代理 + 人工审批 | **单条子进程级** + 细粒度出网代理 | **毫秒级启动、零镜像维护** | **优势**：轻快且可做细粒度域名放行；**局限**：同样共享宿主机工具链，定位面向单人本机开发 |
 | **云端 MicroVM 沙箱**（如 E2B / Firecracker / Daytona） | **轻量虚拟机（MicroVM）或独立云容器** | **独立内核级（MicroVM）** 或独立云主机 | 秒级开机/唤醒 + 网络往返延迟 | **优势**：隔离强度最高（独立内核，几乎杜绝宿主机逃逸），免本机装容器；**局限**：有网络延迟、文件同步成本与租约费用 |
 
-> [!FOCUS] 为什么 OpenClaw 选了“容器为主”，而不是像 Codex 只用 `bwrap` / Seatbelt？
+## 嵌套命名空间与外层授权
 
-## 外层容器已经隔离，还能再开一层吗？
+容器中的 Gateway 使用 `bwrap` 创建新命名空间时，内层进程仍受宿主内核配置、外层权限和安全策略的限制。
 
-假设 Gateway 运行在容器里，工具还想用 `bwrap` 创建新的命名空间。第二层能否建立取决于内核开关、外层权限和安全策略。先确认工具实际运行的宿主，再检查失败的操作和当前授权范围。
-
-同一问题也见 [Docker in Docker 的限制](#/agent-sandbox/container-and-gvisor/dind)。OpenClaw 里是否启用沙箱、哪些会话使用它，另查[执行后端配置](#/openclaw/security/sandbox-backends)。
+外层授权的影响见 [Docker in Docker](#/agent-sandbox/container-and-gvisor/dind)。沙箱启用范围与后端选项见 [OpenClaw 执行后端配置](#/openclaw/security/sandbox-backends)。

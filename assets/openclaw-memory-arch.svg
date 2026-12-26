@@ -28,7 +28,7 @@
   <rect x="24" y="54" width="290" height="464" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
   <rect x="24" y="54" width="290" height="30" rx="12" fill="#1e293b"/>
   <rect x="24" y="72" width="290" height="12" fill="#1e293b"/>
-  <text x="169" y="74" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700">一、记忆分层（存什么）</text>
+  <text x="169" y="74" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700">记忆载体与保留范围</text>
 
   <!-- 1. Instructions -->
   <g filter="url(#m-shadow)">
@@ -80,7 +80,7 @@
   <rect x="346" y="54" width="308" height="464" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
   <rect x="346" y="54" width="308" height="30" rx="12" fill="#0f766e"/>
   <rect x="346" y="72" width="308" height="12" fill="#0f766e"/>
-  <text x="500" y="74" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700">二、更新与安全晋升（如何更新）</text>
+  <text x="500" y="74" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700">记忆更新与写入校验</text>
 
   <!-- Hot write path -->
   <g filter="url(#m-shadow)">
@@ -128,7 +128,7 @@
   <rect x="686" y="54" width="270" height="464" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
   <rect x="686" y="54" width="270" height="30" rx="12" fill="#2563eb"/>
   <rect x="686" y="72" width="270" height="12" fill="#2563eb"/>
-  <text x="821" y="74" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700">三、双车道召回（如何消费）</text>
+  <text x="821" y="74" text-anchor="middle" fill="#ffffff" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700">常驻上下文与按需召回</text>
 
   <!-- Lane 1 -->
   <g filter="url(#m-shadow)">

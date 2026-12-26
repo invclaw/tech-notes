@@ -1,12 +1,12 @@
-以日志查询为例。模型只需知道有哪些查询工具、参数怎么填。宿主里的 MCP 客户端负责与提供工具的服务端通信，服务端负责实际查询。
+宿主中的 MCP 客户端与服务端协商协议版本和可用能力。服务端公布工具名称和参数 Schema，并执行通过校验的调用。
 
 ![MCP 2026-07-28 架构大重构：无状态 Streamable HTTP、L7 镜像头与 MRTR 交互模型对照](./assets/mcp-stateless-mrtr-arch.svg)
 
-## 谁负责连接与版本协商
+## 连接与版本协商
 
 MCP 架构由三类角色构成：**Host**（LLM 应用容器，掌控安全策略与用户同意）、**Client**（Host 内与 Server 保持严格 1:1 关系的连接器）与 **Server**（提供工具/资源/提示词）。Host 决定向每个 Server 传递哪些内容。最小化披露还需要限制工具参数、凭据和进程能访问的文件。
 
-理解现代 MCP，必须先分清 **Legacy（以 `2025-11-25` 为例）** 与 **Modern（`2026-07-28` 起）** 的代际差异：
+MCP 的 `2025-11-25` 版与 `2026-07-28` 版在能力发现、会话状态和消息交互方式上存在差异。
 
 | 维度 | Legacy 时代（`2025-11-25`） | Modern 时代（`2026-07-28`，SEP-2567 / SEP-2575） |
 |---|---|---|
@@ -16,11 +16,11 @@ MCP 架构由三类角色构成：**Host**（LLM 应用容器，掌控安全策�
 | **Streamable HTTP 形态** | 单端点 POST，独立 GET SSE、DELETE 和断线续传均按支持情况使用 | **收束为纯 POST 单端点**（GET/DELETE 返 `405`），移除 `Last-Event-ID`；长连接推送改为 **向同一端点 POST `subscriptions/listen`**；关闭 SSE 流本身即取消 |
 | **L7 网关可观测性** | 网关看不见 JSON Body 里的工具名，难以按工具限流/路由 | **强制 HTTP 镜像头（SEP-2243）**：`Mcp-Method`、`Mcp-Name` 与 `x-mcp-header` 标注的 `Mcp-Param-{Name}`；Server **MUST** 校验与 Body 一致，否则拒收 **`-32020`** |
 
-> [!TIP] `stdio` 与 `Streamable HTTP` 怎么选？
+> [!TIP] `stdio` 与 `Streamable HTTP` 的适用环境
 > - **`stdio`（NDJSON 换行定界）**：适合本地 CLI 工具，但官方安全文档明确强调 **`stdio` 不是沙箱**，子进程与客户端共享同一 OS 权限域；
 > - **二代 `Streamable HTTP`**：远程与多租户生产首选。强制校验入站 `Origin` 头（无效返 `403` 防 DNS Rebinding），本地调试仅绑定 `127.0.0.1`。
 
-## 工具、资源和提示模板怎样被发现
+## 工具、资源与提示模板
 
 | 原语 | 控制方 | 核心 RPC 与 `2026-07-28` 关键特性 |
 |---|---|---|
@@ -30,9 +30,9 @@ MCP 架构由三类角色构成：**Host**（LLM 应用容器，掌控安全策�
 
 **全局缓存规范（SEP-2549）**：`2026-07-28` 要求 `server/discover`、全部 `*/list` 与 `resources/read` 的成功响应 **MUST** 返回 `resultType: "complete"` 及 **`CacheableResult`（`ttlMs` + `cacheScope: "public" | "private"`）**，与 `listChanged` 推送失效互补。
 
-## 服务端需要补充输入时怎么办
+## MRTR、Elicitation 与补充输入
 
-无状态服务端不再拥有持久下推通道，那么工具执行到一半需要向用户要参数或授权怎么办？`2026-07-28` 给出的答案是 **MRTR（Multi Round-Trip Requests，SEP-2322）**：
+`2026-07-28` 版的 **MRTR（Multi Round-Trip Requests，SEP-2322）** 支持在无状态交互中补充参数或授权信息。
 
 1. **废除服务端主动 Request**：Server 收到 `tools/call` 后，不再反向发 JSON-RPC Request，而是直接返回 `resultType: "input_required"`，内含 `inputRequests` 与可选不透明 **`requestState`**；
 2. **客户端完成交互并换新 ID 重试**：Client 完成表单录入或外部认证后，以**新的 JSON-RPC `id`** 重发原请求，附上 `inputResponses` 并原样回传 `requestState`（Server **MUST** 用 HMAC/AEAD 保护 `requestState` 完整性并绑定用户主体与短 TTL）；

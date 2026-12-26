@@ -6,9 +6,9 @@ flowchart TD
     C --> E["按当前语法状态限制候选"]
 ```
 
-## 投机解码怎样验证草稿
+## 候选生成与草稿验证
 
-Decode 阶段 GPU 算力严重过剩而显存带宽吃紧。**投机解码**用一个极轻量的草稿器（Drafter）先一口气猜出后续 `k` 个 Token，再让目标大模型在**一次前向里并行验证**这 `k` 个 Token——把单次权重读取的带宽摊薄到多个 Token 上，在数学上保持**输出分布 100% 无损等价**。
+在访存带宽受限的 Decode 阶段，投机解码使用草稿器（Drafter）生成 `k` 个候选 token，由目标模型并行验证。实际收益取决于接受率、验证成本和批大小。
 
 对于 Coding Agent 来说，代码补丁、工具调用的 JSON 键名、文件路径与重复模板具有极高的可预测性，投机解码往往能带来 **1.8×–3× 的体感提速**。2026 年三家引擎的投机路线已全面告别早期的 Medusa/Lookahead，收敛至三大现代家族：
 
@@ -16,7 +16,7 @@ Decode 阶段 GPU 算力严重过剩而显存带宽吃紧。**投机解码**用�
 2. **零显存开销无模型草稿器**：**N-gram**（vLLM 支持 GPU 稠密扫描 `ngram_gpu`，SGLang 支持 C++ 扩展与外部语料注入 `/add_external_corpus`）与 **Suffix Automaton（SA）**（TRT-LLM `SAWorker` / vLLM `suffix`），特别适合在代码改写与长上下文引用场景中直接从历史上下文秒猜重复片段；
 3. **新一代并行草稿与自适应治理**：三家均已跟进 **DFlash / DSpark**（TRT-LLM 另有 **PARD**）并行多 Token 起草；更重要的是全部引入了**在线接受率自适应步长**（vLLM `OnlineAcceptanceEstimator` / SGLang `adaptive_spec_params`）与低接受率自动熔断（TRT-LLM `SpeculationGate`），避免低可预测文本反而被投机拖慢。
 
-## 约束解码怎样排除非法候选
+## 语法状态与候选过滤
 
 Agent 调用工具时最怕两件事：一是流式输出的 JSON 参数缺括号、转义错导致反序列化失败（见 [双 API 的参数分片处理](#/llm-protocols/openai-responses/tools-and-streaming) 与 [内置工具 JSON vs `apply_patch`](#/system-prompts/builtin-tools)）；二是模型退化成“嘴上调工具”把调用语法当普通正文吐出来（见 [OpenClaw Agent Loop 纠偏](#/openclaw/agent-loop)）。
 

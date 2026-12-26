@@ -10,7 +10,7 @@
   </defs>
 
   <rect width="980" height="390" rx="14" fill="url(#cgk-bg)" stroke="#cbd5e1" stroke-width="1.4"/>
-  <text x="490" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">如何堵住“共享宿主机内核”风险？Docker vs gVisor vs Kata 分层对比</text>
+  <text x="490" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system,PingFang SC,sans-serif" font-size="16.5" font-weight="700">Docker、gVisor 与 Kata 的内核隔离边界</text>
 
   <!-- Col 1: Docker / Podman -->
   <g filter="url(#cgk-shadow)">

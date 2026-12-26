@@ -3,7 +3,7 @@ flowchart TD
     A["识别模型系列"] --> B["选择系统模板"] --> C["附加可用工具的定义"]
 ```
 
-## 先看提示词中的具体要求
+## 基础指令与模型专用模板
 
 ### 默认基础提示词（`packages/core/src/session/runner/prompt/system.txt`）
 
@@ -31,7 +31,7 @@ flowchart TD
 | `By default, treat new messages received during ongoing work as steering the active task rather than replacing it. Incorporate corrections and constraints, and answer questions briefly in commentary before continuing. Replace the task only when the user clearly cancels it or requests an incompatible objective.` | 默认把执行中途收到的新消息当作**引导（Steer）当前任务**而非推倒重来：吸收纠偏与约束，在解说中简短回答问题后继续干活；只有用户明确取消或提出互斥目标时才替换任务。 |
 | `## Final Answer`<br>`In the final answer, lead with the outcome, not the steps you took to reach it. Cover the most important information, use only as much structure as the answer needs, and avoid long-winded explanations unless necessary.` | **## 最终答复**<br>最终答复**先给结论，不要先流水账式复述步骤**；聚焦核心信息，结构够用即可，除非必要不写长篇大论。 |
 
-## 再查可用工具与参数
+## 内置工具与参数
 
 来源：`anomalyco/opencode` → `packages/core/src/tool/plugin/*.ts`
 
