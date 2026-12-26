@@ -671,6 +671,10 @@ a:hover { text-decoration: underline; }
   transition: opacity 0.15s;
 }
 .mermaid-card:hover::after { opacity: 1; }
+.mermaid-card[aria-busy] { cursor: progress; }
+.mermaid-card[aria-busy]::before { content: "正在加载图表…"; color: var(--text-muted); font-size: 13px; }
+.mermaid-card[aria-busy]::after { display: none; }
+.mermaid-card[aria-busy] .mermaid { overflow: hidden; height: 0; }
 .mermaid-card svg { max-width: 100%; height: auto; }
 
 [data-theme="dark"] .mermaid-card .nodeLabel,

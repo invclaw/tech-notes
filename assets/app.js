@@ -367,6 +367,7 @@
       if (lang === 'mermaid') {
         const card = document.createElement('div');
         card.className = 'mermaid-card';
+        card.setAttribute('aria-busy', 'true');
         card.dataset.mermaidSrc = codeEl.textContent;
         card.innerHTML = `<div class="mermaid">${escapeHtml(codeEl.textContent)}</div>`;
         pre.replaceWith(card);
@@ -405,7 +406,20 @@
       wrap.appendChild(pre);
     });
 
-    // Render Mermaid
+    // Images lightbox + caption
+    container.querySelectorAll('img').forEach((img) => {
+      if (img.alt) {
+        const cap = document.createElement('div');
+        cap.className = 'figure-caption';
+        cap.textContent = img.alt;
+        img.insertAdjacentElement('afterend', cap);
+      }
+      img.addEventListener('click', () => {
+        openImgLightbox(img, img.alt || '图解预览（支持滚轮滚动与顶部缩放）');
+      });
+    });
+
+    // Navigation and image controls should work even on a slow first diagram load.
     if (mermaidBlocks.length) {
       try {
         await loadMermaid();
@@ -431,21 +445,10 @@
           source.textContent = card.dataset.mermaidSrc;
           card.replaceChildren('图表加载失败，以下为原始描述。', source);
         }
+      } finally {
+        mermaidBlocks.forEach(card => card.removeAttribute('aria-busy'));
       }
     }
-
-    // Images lightbox + caption
-    container.querySelectorAll('img').forEach((img) => {
-      if (img.alt) {
-        const cap = document.createElement('div');
-        cap.className = 'figure-caption';
-        cap.textContent = img.alt;
-        img.insertAdjacentElement('afterend', cap);
-      }
-      img.addEventListener('click', () => {
-        openImgLightbox(img, img.alt || '图解预览（支持滚轮滚动与顶部缩放）');
-      });
-    });
   }
 
   function routeParams() {
@@ -712,10 +715,14 @@
       `;
 
       const body = els.docContainer.querySelector('.markdown-body');
-      await enhanceRenderedDom(body);
-      if (state.renderId !== renderId) return;
+      const diagrams = enhanceRenderedDom(body);
       buildToc(body);
       state.ready = true;
+      if (routeParams().has('part')) jumpToSection();
+
+      // A diagram above a bookmarked heading can change its final position.
+      await diagrams;
+      if (state.renderId !== renderId) return;
       if (routeParams().has('part')) {
         const hash = location.hash;
         await Promise.all([...body.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
