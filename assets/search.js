@@ -64,6 +64,8 @@
 
   function search(rows, groups, scope) {
     const matches = [];
+    const words = groups.map(group => group[0]);
+    const phrase = words.join(' ');
     for (const { project, doc, meta, fields, parts } of rows) {
       if (scope && scope !== project.id && scope !== project.category) continue;
       const base = groups.map(group =>
@@ -86,9 +88,19 @@
       const snippet = offsets.length ? (start ? '…' : '') + body.slice(start, start + 100) : doc.summary;
       const subject = meta[0].replace(/^[\d. ·]+/, '');
       const exact = groups.length === 1 && doc.slug.split('/').at(-1) === groups[0][0];
-      const phrase = groups.map(g => g[0]).join(' ');
-      const topic = exact || Boolean(phrase && subject.startsWith(phrase));
-      const rank = (exact ? 70 : topic ? 40 : 0) + totals.reduce((sum, v) => sum + v, 0) + best * 0.4;
+      // For "OpenClaw 路由", prioritize the routing chapter over articles
+      // that merely cite it. A bare project name opens its first chapter.
+      const name = (project.shortName || project.id).toLowerCase();
+      const names = [name, project.id, ...(project.searchNames || [])];
+      const projectOnly = names.includes(phrase);
+      const inProject = projectOnly || names.some(n => words.includes(n));
+      const entry = projectOnly && project.docs?.[0] === doc;
+      const tags = (doc.tags || []).map(t => t.toLowerCase());
+      const keyword = tags.includes(phrase) || (inProject && tags.some(t => t !== name && words.includes(t)));
+      const topic = entry || exact || keyword || Boolean(phrase && subject.startsWith(phrase));
+      const primary = subject.startsWith(phrase + ' ');
+      const rank = (primary ? 35 : 0) + (entry ? 180 : inProject ? 85 : 0) + (exact ? 70 : topic ? 40 : 0)
+        + (keyword ? 30 : 0) + totals.reduce((sum, v) => sum + v, 0) + best * 0.4;
       matches.push({ project, doc, rank, section: topic ? 0 : section, title: topic ? '' : title, snippet: topic ? doc.summary : snippet });
     }
     return matches.sort((a, b) => b.rank - a.rank);

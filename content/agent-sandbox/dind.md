@@ -1,6 +1,3 @@
-> [!FOCUS] 两边都用 Namespace
-> 宿主上的 Docker 能创建第一层容器，因为创建动作由宿主运行时执行。换成 Docker in Docker（DinD），第二次创建由已经受第一层限制的进程执行。关键问题是，外层把哪些管理能力留给了内层？
-
 ## 追踪一次 mount 调用
 
 ```mermaid

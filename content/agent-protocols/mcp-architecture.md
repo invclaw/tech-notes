@@ -1,11 +1,8 @@
-> [!FOCUS] 请求如何携带自己的上下文？
-> 2026-07-28 版移除了协议级连接会话。版本和能力随请求传递，服务端可在结果里请求补充输入。若想看一次工具调用的 HTTP 收发，先读 [SSE 和 Streamable HTTP 的三个版本](#/agent-protocols/mcp-architecture/transport)。
+以日志查询为例。模型只需知道有哪些查询工具、参数怎么填。宿主里的 MCP 客户端负责与提供工具的服务端通信，服务端负责实际查询。
 
 ![MCP 2026-07-28 架构大重构：无状态 Streamable HTTP、L7 镜像头与 MRTR 交互模型对照](./assets/mcp-stateless-mrtr-arch.svg)
 
----
-
-## 1. 角色隔离边界与两代生命周期对照
+## 谁负责连接与版本协商
 
 MCP 架构由三类角色构成：**Host**（LLM 应用容器，掌控安全策略与用户同意）、**Client**（Host 内与 Server 保持严格 1:1 关系的连接器）与 **Server**（提供工具/资源/提示词）。Host 决定向每个 Server 传递哪些内容。最小化披露还需要限制工具参数、凭据和进程能访问的文件。
 
@@ -23,9 +20,7 @@ MCP 架构由三类角色构成：**Host**（LLM 应用容器，掌控安全策�
 > - **`stdio`（NDJSON 换行定界）**：适合本地 CLI 工具，但官方安全文档明确强调 **`stdio` 不是沙箱**，子进程与客户端共享同一 OS 权限域；
 > - **二代 `Streamable HTTP`**：远程与多租户生产首选。强制校验入站 `Origin` 头（无效返 `403` 防 DNS Rebinding），本地调试仅绑定 `127.0.0.1`。
 
----
-
-## 2. 三大服务端原语与 `CacheableResult`
+## 工具、资源和提示模板怎样被发现
 
 | 原语 | 控制方 | 核心 RPC 与 `2026-07-28` 关键特性 |
 |---|---|---|
@@ -35,9 +30,7 @@ MCP 架构由三类角色构成：**Host**（LLM 应用容器，掌控安全策�
 
 **全局缓存规范（SEP-2549）**：`2026-07-28` 要求 `server/discover`、全部 `*/list` 与 `resources/read` 的成功响应 **MUST** 返回 `resultType: "complete"` 及 **`CacheableResult`（`ttlMs` + `cacheScope: "public" | "private"`）**，与 `listChanged` 推送失效互补。
 
----
-
-## 3. MRTR 反问机制、Elicitation 与核心瘦身
+## 服务端需要补充输入时怎么办
 
 无状态服务端不再拥有持久下推通道，那么工具执行到一半需要向用户要参数或授权怎么办？`2026-07-28` 给出的答案是 **MRTR（Multi Round-Trip Requests，SEP-2322）**：
 
@@ -47,96 +40,3 @@ MCP 架构由三类角色构成：**Host**（LLM 应用容器，掌控安全策�
    - **`Elicitation`（`elicitation/create`）成为唯一活跃的核心客户端原语**：支持 **Form Mode**（扁平基础类型表单，**严禁**索要密码/API Key）与 **URL Mode**（跳出至系统安全浏览器页完成敏感录入或第三方 OAuth，彻底杜绝凭据经手 MCP Client）；
    - **`Roots`、`Sampling`、`Logging` 正式进入弃用期**（至少 12 个月窗口，最早 `2027-07-28` 移除）：官方建议目录改由参数/Resource 传、Server 自行直连 LLM API、日志走 `stderr` 或 OpenTelemetry；
    - **`Tasks` 异步长任务移出核心成为官方扩展 `io.modelcontextprotocol/tasks`（SEP-2663）**：改为服务端主导，精简为 `tasks/get` 轮询 + `tasks/update` 提交中途输入 + `tasks/cancel` 五态状态机（`working` / `input_required` / `completed` / `failed` / `cancelled`）。
-
----
-
-## 4. 规范核验最小 Wire 示例（`2026-07-28`）
-
-### 示例 A：`tools/call` + L7 路由镜像头 + `structuredContent`
-
-```http
-POST /mcp HTTP/1.1
-Host: example.com
-Content-Type: application/json
-Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2026-07-28
-Mcp-Method: tools/call
-Mcp-Name: get_weather_data
-```
-
-```json
-// Client -> Server
-{
-  "jsonrpc": "2.0",
-  "id": 5,
-  "method": "tools/call",
-  "params": {
-    "name": "get_weather_data",
-    "arguments": { "location": "New York" },
-    "_meta": {
-      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-      "io.modelcontextprotocol/clientCapabilities": {}
-    }
-  }
-}
-
-// Server -> Client
-{
-  "jsonrpc": "2.0",
-  "id": 5,
-  "result": {
-    "resultType": "complete",
-    "content": [
-      { "type": "text", "text": "{\"temperature\": 22.5, \"humidity\": 65}" }
-    ],
-    "structuredContent": { "temperature": 22.5, "humidity": 65 }
-  }
-}
-```
-
-### 示例 B：MRTR 人机交互 `elicitation/create` 往返
-
-```json
-// 1) Server -> Client: 返回 input_required + 签名保护的 requestState
-{
-  "jsonrpc": "2.0",
-  "id": 2,
-  "result": {
-    "resultType": "input_required",
-    "inputRequests": {
-      "github_login": {
-        "method": "elicitation/create",
-        "params": {
-          "mode": "form",
-          "message": "Please provide your GitHub username",
-          "requestedSchema": {
-            "type": "object",
-            "properties": { "name": { "type": "string" } },
-            "required": ["name"]
-          }
-        }
-      }
-    },
-    "requestState": "eyJsb2NhdGlvbiI6Ik5ldyBZb3JrIn0..."
-  }
-}
-
-// 2) Client -> Server: 必须换新 id 重试，携带 inputResponses 与原样 requestState
-{
-  "jsonrpc": "2.0",
-  "id": 3,
-  "method": "tools/call",
-  "params": {
-    "name": "get_weather",
-    "arguments": { "location": "New York" },
-    "inputResponses": {
-      "github_login": { "action": "accept", "content": { "name": "octocat" } }
-    },
-    "requestState": "eyJsb2NhdGlvbiI6Ik5ldyBZb3JrIn0...",
-    "_meta": {
-      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-      "io.modelcontextprotocol/clientCapabilities": { "elicitation": { "form": {} } }
-    }
-  }
-}
-```

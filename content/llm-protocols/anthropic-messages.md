@@ -1,7 +1,4 @@
-> [!FOCUS] 定位
-> **`POST /v1/messages`** 是 Claude 全系原生协议（Claude Code 底座）。核心特色：**统一 Content Block 块数组（工具入参直接是 JSON 对象）+ 显式 `cache_control` 缓存断点 + 服务端 `clear_tool_uses` 工具清理**。
-
-## 1. 请求与返回完整示例（同一天气查询场景）
+## 在消息里放入工具调用和结果
 
 ```mermaid
 flowchart LR
@@ -97,7 +94,7 @@ flowchart LR
   ]
 }
 ```
-> 这种“每条 `tool_use` 必须紧跟配对 `tool_result`”的硬约束，也是 [OpenClaw Steer 跳过串行工具时必须补齐合成配对结果](#/openclaw/agent-loop) 的底层协议原因之一。
+> 这种“每条 `tool_use` 必须紧跟配对 `tool_result`”的硬约束，也是 [OpenClaw Steer 跳过串行工具时必须补齐合成配对结果](#/openclaw/agent-loop/steering) 的底层协议原因之一。
 
 ### ④ 块级流式 SSE（按 `index` 区分不同 Content Block）
 ```text
@@ -117,16 +114,14 @@ event: message_delta
 data: {"type":"message_delta","delta":{"stop_reason":"tool_use"}}
 ```
 
----
-
-## 2. 专为长程 Agent 设计的两项杀手锏
+## 长会话怎样处理缓存与工具历史
 
 ### ① 显式 `cache_control` 前缀缓存断点
 - 开发者可把缓存断点精确打在 System Prompt、Tools 定义和历史节点上（支持 **5 分钟 / 1 小时** TTL），只要断点前字节不动，下轮 `cache_read_input_tokens` 直接命中缓存；
 - 这也解释了为什么 [OpenClaw](#/openclaw/agent-loop/compaction) 坚持不随意修改早期图片、且等 Cache TTL 过期再做客户端修剪，以及 [Codex](#/codex/core/compaction) 坚持稳定前缀置顶 + `WorldState` 只发增量 Diff。
 
 ### ② 服务端工具结果清理（`context_management` · `clear_tool_uses`）
-在请求中声明清理规则，服务端自动清掉早期冗长工具输出，而客户端本地历史完好无损——[OpenClaw Session Pruning](#/openclaw/agent-loop/compaction) 在 Anthropic 直连路由上直接委托的正是这个字段：
+在请求中声明清理规则，服务端自动清掉早期冗长工具输出，而客户端本地历史完好无损——[OpenClaw Session Pruning](#/openclaw/agent-loop/budget) 在 Anthropic 直连路由上直接委托的正是这个字段：
 
 ```json
 {

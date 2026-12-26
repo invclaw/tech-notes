@@ -1,11 +1,8 @@
-> [!FOCUS] Agentic RL 最大的瓶颈往往不在 GPU，而在“多轮工具循环 + 万级沙箱 + 长尾拖尾”
-> 单轮数学题只需推理引擎吐完一段文本就能算分；但 **Coding Agent 的一条 RL 轨迹可能包含 30 轮工具调用、数次大仓库编译、中途触发上下文压缩、耗时横跨 10 秒到 10 分钟**。如果处理不好重分词漂移、长尾气泡与沙箱保活，万卡集群 70% 的算力都会在空等里烧掉。
+同一个测试环境里，轨迹 A 一次就修复了问题，轨迹 B 反复运行测试，轨迹 C 卡在下载依赖。先确定每条轨迹需要留下的记录，才能安全处理慢任务和超时。
 
 ![多轮 Agentic RL Rollout 两大范式与长尾沙箱并发治理全景](./assets/agentic-rl-rollout-arch.svg)
 
----
-
-## 1. 多轮轨迹采集的两大工程流派：状态机 vs 透明协议代理
+## 谁维护模型与工具之间的状态
 
 怎么把“模型 ↔ 沙箱/工具”的几十轮交互精准还原成训练引擎能吃的 Token 序列与 `loss_mask`？2026 年两大开源框架走出了极具代表性的两条路线：
 
@@ -15,16 +12,14 @@
 - **内置多模型 ToolParser**：开箱支持 Hermes、Qwen3-Coder XML、GLM、Kimi、DeepSeek-V4、Gemma4 等解析器与 `stop_token_ids` 声明，并通过 `LLMServerClient` 传递 `session_id` 实现 Sticky Session 路由，最大化推理引擎 [Prefix Cache 命中率](#/inference-engines/kv-cache-and-prefix)。
 
 ### 流派 B：透明协议代理 + TITO 树（`slime` `BaseAdapter` + `TrajectoryManager`）
-- **核心痛点**：真实生产级 Coding Agent（如 [Codex](#/codex/overview)、Claude Code、[OpenCode](#/opencode/overview)）内部有极其复杂的系统提示词、文件补丁、`WorldState` 与上下文压缩逻辑，不可能为了跑 RL 把它们全部重写进训练框架；
+- **核心痛点**：真实生产级 Coding Agent（如 [Codex](#/codex/overview)、Claude Code、[OpenCode](#/opencode/overview)）内部有复杂的系统提示词、文件补丁、`WorldState` 与上下文压缩逻辑，不可能为了跑 RL 把它们全部重写进训练框架；
 - **零侵入拦截 + Token-In-Token-Out（TITO）**：`slime` 直接在沙箱里拉起真正的 headless **`ClaudeCodeHarness` 与 `CodexHarness`**，把它们的 API 地址指向本地代理 `BaseAdapter`（兼容 OpenAI / Anthropic / Responses 协议）。代理拦截每一轮 HTTP 请求，优先拼接之前模型真正吐出的原始 `prompt_ids + output_ids`，仅对新增工具返回套用模板——**既零侵入复用了真实 Agent，又彻底根除客户端剥离 `<think>` 或重排 JSON 造成的重分词漂移**；
 - **原生处理上下文压缩的树状轨迹**：真实 Agent 跑几十轮中途会触发 [Compaction 上下文压缩](#/codex/core/compaction) 改写历史前缀。`slime` 的 `TrajectoryManager` 将整次会话组织为 `MessageNode` 树，自动识别三种分支形态：
   - `CLEAN`：前缀精确延续，继续拉长当前训练序列；
   - `REALIGN`：局部微调重对齐且将变更段 `loss_mask` 置 0；
   - `FORK`：发生压缩或历史重写时，自动切分出新的训练分段，并用 `response_trained` 标记保证共享前缀上的历史模型输出**绝不被重复训练两次**。
 
----
-
-## 2. 长尾拖尾治理（Straggler）与 Partial Rollout
+## 慢任务会拖住哪些计算
 
 多轮 Agent Rollout 呈现极端的**重尾分布**：同一批 128 条轨迹里，90 条在 20 秒内跑完，最后 2 条因为模型决定从源码重编整个 C++ 项目跑了 6 分钟。如果同步等全批跑完再训练，98% 的 GPU 会白白闲置 5 分钟。
 
@@ -53,9 +48,7 @@ sequenceDiagram
 - **`slime` 的全异步预取与流式续推**：
   - `AsyncRolloutWorker` 通过 `--fully-async-group-prefetch-factor` 维护大于单批所需的在途任务池；权重更新期间调用 `pause_rollout_admission` 仅拦新请求、**不杀在途沙箱与 CLI 进程**；同时支持 SSE 流式累积（`generate_streaming`）与实时监控 `staleness/mean`、`staleness/max`。
 
----
-
-## 3. 万级并发沙箱与 Reward Hacking 防护
+## 怎样隔离验证环境和奖励信号
 
 当 RL 从小规模实验走向万级并发环境 Rollout，沙箱基建与奖励安全就成了决定上限的隐形战场（底层容器与 MicroVM 原理详见 [AI Agent 沙箱五级隔离谱系](#/agent-sandbox/overview) 与 [E2B 深度架构解析](#/agent-sandbox/microvm-and-cloud/e2b)）：
 

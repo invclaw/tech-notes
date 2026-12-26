@@ -1,12 +1,6 @@
-> [!FOCUS] 两大生产落地关键
-> 1. **把“适合模型生成的语法”与“适合跨端传输的协议”解耦**：线上永远走标准 JSON Schema，但模型推理可切换紧凑 **Express DSL**，直降 Token 成本与括号幻觉；
-> 2. **把 A2UI 放进完整的四层协议栈**：A2UI 与 [MCP / ACP / A2A](#/agent-protocols/overview) 以及 AG-UI 并非互斥竞争，而是正交互补。
-
 ![Agent 协议四层协同与生成式 UI 光谱](./assets/a2ui-protocol-ecosystem.svg)
 
----
-
-## 1. 推理格式解耦：Direct JSON vs Express DSL
+## 用两种格式生成同一张表单
 
 标准 JSON 很适合作为线缆协议（自描述、强 Schema 校验、跨语言），但**直接逼大模型逐 token 手写 Wire JSON 有三个致命代价**：
 1. 重复键名（`"id"`、`"component"`、`"@path"`）和手写 ID 使输出长度暴涨至紧凑构造语法的 **~3 倍**；
@@ -40,9 +34,7 @@ password_field = TextField("Password", $/password, _, "obscured", [?length(8, "A
 login_btn = Button(Text("Sign in"), _, Event("login", {email: $/email}))
 ```
 
----
-
-## 2. Mixable Catalogs 治理与多端原生 Renderer 矩阵
+## 怎样组合和管理组件目录
 
 生产应用极少只用 Basic Catalog，通常会封装自己的企业级组件库（如 `OrderSummaryCard`、`StockKlineChart`、`ApprovalDrawer`）。A2UI v1.0 对自定义 Catalog 制定了严格的可验证契约：
 
@@ -63,31 +55,7 @@ login_btn = Button(Text("Sign in"), _, Event("login", {email: $/email}))
 
 > 此外，社区已出现如 Vercel `json-render`（提供 A2UI 适配器）、OpenUI 等多套兼容生态工具。
 
----
-
-## 3. 四层协议协同：A2UI 如何与 A2A、AG-UI、MCP 配合？
-
-### 3.1 A2UI over A2A（跨组织远端 Agent 自带原生界面）
-当你的主控 Agent 通过 [A2A v1.0](#/agent-protocols/acp-and-a2a) 调用远端差旅或财务 Agent 时，远端 Agent 可以顺带返回一个可交互的“选座/报销审批表单”，且无需把内部代码交给宿主：
-- **能力宣告**：远端 Agent 在 `AgentCard.capabilities.extensions` 中声明 URI `https://a2ui.org/a2a-extension/a2ui/v1.0` 及 `supportedCatalogIds` / `acceptsInlineCatalogs`；
-- **协商与传输**：请求侧在消息 `metadata["a2uiRendererCapabilities"]` 中附上自身支持的目录（或 HTTP 头 `X-A2A-Extensions` 显式激活），远端响应将 A2UI 帧装入 A2A `DataPart` 并标注 `mimeType: "application/a2ui+json"`。
-
-### 3.2 A2UI over AG-UI（实时前后端事件流承载）
-**AG-UI** 负责标准化 Agent 后端到前端应用的**实时执行态事件流**（文本流、推理过程、工具执行进度、状态同步、人机中断），而 **A2UI** 负责其中的**声明式原生 UI 载荷**——AG-UI 是“实时状态总线”，A2UI 是跑在总线上的“原生界面蓝图”。
-
-### 3.3 A2UI 与 MCP / MCP Apps 的四种官方集成模式
-很多人容易把 **A2UI** 与 **MCP Apps（`ui://` 沙箱 HTML）** 当成“二选一对手”，实际上 A2UI v1.0 官方专门给出了**四种互补共生模式**（参见 `mcp-overview` 规范）：
-
-| 集成模式 | 外层宿主归属 | MCP Server 输出形态 | 核心机制与适用场景 |
-|---|---|---|---|
-| **1. A2UI 调无头 MCP 工具** | 自有 A2UI 应用 | 普通 JSON / 文本 | 通过 `@a2ui/catalog-mcp` 的 `callMcpTool` 由按钮/输入直接触发 MCP 工具，结果自动写回 Surface Data Model |
-| **2. A2UI over MCP** | 自有 A2UI 应用 | `a2ui://` 布局模板（`application/a2ui+json`） | MCP Server 通过 `resources/list` 与 `resources/read` 暴露可复用 A2UI 静态布局，`tools/call` 仅返回极小的 `updateDataModel` 增量，极致省 Token |
-| **3. MCP Apps 嵌入 A2UI** | 自有 A2UI 应用 | `ui://` 沙箱 HTML（`text/html;profile=mcp-app`） | 在 A2UI Surface 中直接放置 `McpApp` 组件，用**双重 iframe 沙箱**隔离挂载第三方复杂 HTML 小应用 |
-| **4. A2UI 跑在 MCP App 内** | Claude Desktop / Cursor / VS Code 等外部宿主 | 内嵌 A2UI Renderer 的 `ui://` HTML 包 | 当外部宿主只原生支持 MCP Apps 而非 A2UI 时，将 A2UI Web Renderer 打包进 `ui://` 交付，一套 Agent 后端通吃所有宿主 |
-
----
-
-## 4. 架构设计一句话总结
+## 核对各层负责的内容
 
 - 纵向接工具与数据源 → **[MCP](#/agent-protocols/mcp-architecture)**
 - IDE / 编辑器宿主交互 → **[ACP](#/agent-protocols/acp-and-a2a)**

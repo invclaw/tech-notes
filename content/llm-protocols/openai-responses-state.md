@@ -1,6 +1,3 @@
-> [!FOCUS] 先区分三件事
-> **状态续接管“历史在哪里”，Prompt Cache 管“重复前缀是否重算”，Compaction 管“有效上下文有多大”。** 三者可以配合，却不能互相替代。概念与迁移取舍见 [OpenAI 两代 API 总览](#/llm-protocols/openai-responses)。
-
 ```mermaid
 flowchart TD
     A["新输入 + 所需历史"] --> B{"历史由谁提供？"}
@@ -14,7 +11,7 @@ flowchart TD
     G --> I["命中时降低重复计算成本"]
 ```
 
-## 1. 三种状态管理方式
+## 谁负责保存历史
 
 | 方式 | 下轮提交 | 适合什么 | 边界 |
 |---|---|---|---|
@@ -24,7 +21,7 @@ flowchart TD
 
 顶层 `instructions` 不会随 `previous_response_id` 自动继承；要持续生效就在后续请求重传，或将常驻规则放入初始 `developer` 消息。示例中的顶层 `tools` 也按需重传。[会话状态指南](https://developers.openai.com/api/docs/guides/conversation-state) · [请求字段参考](https://developers.openai.com/api/reference/resources/responses/methods/create)
 
-## 2. 加密推理：续接状态，不是开放完整思维链
+## 加密推理条目能续接什么
 
 `reasoning` Item 是模型继续推理所需的结构；`summary` 是可读摘要，`encrypted_content` 则是不透明状态。支持的推理模型可以在无状态请求间回传它；不要自行改写、解密或以摘要替代。
 
@@ -49,7 +46,7 @@ print(second.output_text)
 
 当前文档说明，`store:false` 或 ZDR 无状态模式已默认返回加密推理；显式 `include` 仍被接受，可兼容既有集成。具体跨轮推理使用范围依模型和 reasoning 配置而定，不能承诺“无损无限记忆”。[Reasoning 指南](https://developers.openai.com/api/docs/guides/reasoning#preserve-reasoning-without-stored-responses)
 
-## 3. 压缩：将历史转成更小的可续接窗口
+## 上下文何时需要缩短
 
 | 路线 | 触发方式 | 后续怎样用 |
 |---|---|---|
@@ -70,9 +67,9 @@ print(next_response.output_text)
 
 独立端点输入必须仍在模型上下文窗口内；返回值可能同时包含保留消息和加密 compaction Item，**应整体使用，不自行猜测保留窗口或只抽取加密项**。自动压缩则按官方文档的链式模式处理；两种返回处理规则不要混用。[Compaction 官方指南](https://developers.openai.com/api/docs/guides/compaction)
 
-[Codex 远端压缩](#/codex/core/compaction) 在协议之上增加了调度和上下文重建；后台预压缩属于 Harness 实现，并非每次调用压缩端点天然具备的能力。另见 [OpenClaw 的客户端修剪与摘要](#/openclaw/agent-loop/compaction)。
+[Codex 远端压缩](#/codex/core/compaction) 在协议之上增加了调度和上下文重建；后台预压缩属于 Harness 实现，并非每次调用压缩端点天然具备的能力。另见 [OpenClaw 的客户端修剪与摘要](#/openclaw/agent-loop/budget)。
 
-## 4. 计费、缓存与存储边界
+## 如何核对计费与留存
 
 | 常见误解 | 正确理解 |
 |---|---|

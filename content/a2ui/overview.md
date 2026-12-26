@@ -1,14 +1,10 @@
-> [!NOTE] 规范核验基准
-> 本文基于 [google/A2UI](https://github.com/google/A2UI)（`a2ui-project/a2ui`）官方 **v1.0 现行稳定规范**（`specification/v1_0`）整理，同时对照已废弃的 v0.8 与过渡版 v0.9/v0.9.1。
+## 从一次餐厅预订开始
 
-> [!FOCUS] 一句话理解 A2UI
-> **A2UI（Agent-to-User Interface）是一套“用数据而非代码描述界面”的开放生成式 UI 协议**：远端 Agent 流式下发符合白名单 Schema 的声明式 JSON 蓝图，客户端直接用宿主自己的原生组件（React / Flutter / SwiftUI / Compose 等）安全渲染，不执行任何外部脚本、也不依赖笨重的 WebView / iframe。
+用户要选日期、人数和时段。Agent 发出组件和数据描述，客户端在自己的目录里找到可用的选择器和按钮。用户调整人数时可以只更新本地状态，点下预订后再把动作交给服务端。
 
 ![A2UI v1.0 端到端架构全景](./assets/a2ui-architecture-overview.svg)
 
----
-
-## 1. 为什么需要 A2UI？纯文本对话与 HTML 生成的三大死结
+## 表单比来回追问方便在哪里
 
 传统 Agent 应用在人机交互上长期卡在三个极端之间：
 
@@ -23,9 +19,7 @@
 > [!TIP] 与 GUI 自动化的镜像关系
 > [Browser Use 与 Computer Use](#/gui-automation/overview) 解决的是**“Agent 反向去读懂并操作存量人类 UI”**；而 **A2UI** 解决的是**“Agent 主动按需构造原生 UI 给人类交互”**——两者恰好构成 Agent 时代人机界面的正反两面。
 
----
-
-## 2. A2UI 的三大核心设计哲学
+## 谁负责描述，谁负责执行
 
 1. **安全优先（Security-First：Data, Not Code）**
    - 协议只传递受 JSON Schema 约束的**声明式数据**，严禁携带可执行脚本；
@@ -36,9 +30,7 @@
 3. **原生渲染与跨端可移植（Native Rendering & Portability）**
    - 同一个远端 Agent 吐出的一套 A2UI 协议流，在 Web 端渲染为 React / Lit / Angular，在移动端渲染为 Flutter / SwiftUI / Jetpack Compose——天然继承宿主主题、暗黑模式与系统无障碍能力（WAI-ARIA / VoiceOver / TalkBack）。
 
----
-
-## 3. 生成式 UI 光谱与选型法则
+## 哪些界面适合动态生成
 
 A2UI 并非要消灭其他 UI 形态，而是精准卡位在**“高可控原生体验”**与**“动态组合灵活性”**的甜点区：
 
@@ -52,18 +44,4 @@ A2UI 并非要消灭其他 UI 形态，而是精准卡位在**“高可控原生
 > [!TIP] 什么时候**不该**用 A2UI？
 > 如果你的界面强依赖任意自定义 CSS 动效、WebGL/Canvas 绘图，或想把一个已经写好的复杂 SaaS Web 工具直接嵌进聊天窗口，优先选用 **MCP Apps（`ui://` 沙箱 HTML）**，或在 A2UI Surface 中直接通过 `McpApp` 组件混合嵌入（详见 [第 3 章 · 生态与 MCP 四大集成模式](#/a2ui/catalog-inference-ecosystem)）。
 
----
-
-## 4. 直击本质：A2UI 不就是 DOM 组件的 JSON 表示吗？
-
-**本质上它确实就是 SDUI（Server-Driven UI，服务端用 JSON 声明式描述组件树）**，与飞书卡片 JSON、大厂移动端动态卡片一脉相承。但它**不是**把 Web DOM（`div` / `style` / `onClick`）序列化成 JSON，而是专门针对**「大模型流式生成」**与**「跨组织不可信 Agent」**做了 5 项工程改造：
-
-| 对比点 | 普通 DOM 的 JSON 表示 | A2UI 的针对性改造 |
-|---|---|---|
-| **语义白名单 vs DOM/CSS** | 描述 `div`、`style`、`className`，强绑定浏览器 | **无 DOM、无 CSS、无脚本**；仅组合宿主白名单语义组件，一份 JSON 跨 React / Flutter / SwiftUI / Compose 原生渲染 |
-| **拍平邻接表 vs 嵌套树** | 深度嵌套 `{ type, children: [...] }`，流式生成极易括号错位 | 拍成一维数组 + `id` 引用，天然适配 **LLM 边吐边渲**与局部增量 patch |
-| **自带状态与本地校验** | 纯 DOM JSON 是死快照，交互需手写胶水或频繁回服务端 | 拆开组件骨架与 Data Model，自带 `@path` 双向绑定与 `@checks` 本地校验，填表开窗 **0 延迟不调 LLM** |
-| **面向不信任的第三方** | 传统 SDUI 仅用于自家前后端互信场景 | 面向 A2A/MCP 跨组织委派：远端 Agent 只能拼白名单积木、触达不到宿主 DOM/PII、`openUrl` 强制用户点击激活 |
-| **推理与传输解耦** | 模型手写完整组件 JSON 极烧输出 Token | 线缆走标准 JSON，模型推理可切紧凑 **Express DSL**（省 ~3 倍输出 Token）由服务端流式编译 |
-
-一句话总结：A2UI 的真正价值不是发明了“用 JSON 画 UI”，而是当一个客户端需要同时接入几十个跨团队、跨厂商 Agent 时，提供一套像 MCP/A2A 一样的**通用原生界面开放约定**。
+本文按 [A2UI](https://github.com/google/A2UI) 的 v1.0 协议组织。

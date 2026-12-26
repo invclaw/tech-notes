@@ -1,7 +1,4 @@
-> [!NOTE] 本页聚焦
-> 深入拆解 Windows 进程级沙箱的底层内核机制：Windows 没有 Unix 式的 Namespace，它是如何依靠 **Restricted Token（受限令牌）**、**AppContainer（默认全拒绝）** 和 **Job Object（进程树与资源收口）** 实现等效甚至更细粒度隔离的？
-
-## 1. Windows 安全模型底座：Access Token + ACL + SRM
+## 访问令牌如何参与权限判断
 
 要理解 Windows 沙箱，先抓住它最核心的访问控制模型：
 - 每个进程都背着一张由内核颁发的**安全令牌（Access Token）**，里面写着：我是谁（用户 SID）、我属于哪些组（组 SIDs）、我有哪些系统特权（Privileges）、以及我的**完整性级别（Integrity Level，从 Untrusted / Low / Medium / High 到 System）**。
@@ -18,9 +15,7 @@ flowchart LR
     P -.->|"关入 Job Object"| Job["资源封顶 + KILL_ON_JOB_CLOSE<br/>取消即原子杀全树"]
 ```
 
----
-
-## 2. 第一层：Restricted Token（受限令牌）
+## 受限令牌减少哪些权限
 
 早期和轻量场景常用 `CreateRestrictedToken` 基于当前用户令牌做“减法”：
 1. **剥离高危特权**：清空 `SeDebugPrivilege`、`SeBackupPrivilege` 等所有管理员级特权；
@@ -31,9 +26,7 @@ flowchart LR
 > [!WARNING] Restricted Token 的局限
 > 如果某个目录的 ACL 里写着 `Everyone: Allow Read` 或 `Authenticated Users: Allow Read`，仅靠 Restricted Token 有时仍可能读到一些公共可读路径。因此现代强隔离方案普遍升级到了 **AppContainer**。
 
----
-
-## 3. 第二层：AppContainer（现代“默认全拒绝”强隔离）
+## AppContainer 能访问哪些资源
 
 Chromium/Edge 渲染进程、UWP 应用以及 Codex 的现代 Windows 沙箱都基于 **AppContainer**（Windows 8+ 原生内核特性），它从“做减法”彻底转向了**“默认全拒绝 + 显式白名单授权”**：
 
@@ -47,18 +40,14 @@ Chromium/Edge 渲染进程、UWP 应用以及 Codex 的现代 Windows 沙箱都�
    - AppContainer 进程拥有**独立的内核对象命名空间**（Named Pipes / Mutex / Shared Memory 等无法直接触碰宿主机全局对象）；
    - 叠加 **UIPI（用户界面特权隔离）**，低完整性进程无法向中/高完整性的桌面窗口（如用户的终端、浏览器、IDE）发送键盘/鼠标消息或做 DLL 注入。
 
----
-
-## 4. 第三层：Job Object（资源限额与一键清理进程树）
+## Job Object 怎样限制进程组
 
 令牌解决了“能访问什么”，而 **Job Object** 解决的是“能消耗多少资源、以及取消任务时怎么杀干净”——它在角色上等价于 Linux 的 `cgroups + PID 清理`：
 - **资源硬封顶**：可限制沙箱内最大活跃进程数（防 Fork 炸弹）、CPU 速率上限、以及单进程/全 Job 内存提交上限；
 - **防逃逸出 Job**：禁止子进程通过 `CREATE_BREAKAWAY_FROM_JOB` 脱离管控；
 - **关闭即全灭（`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`）**：只要 Agent 取消任务或父进程异常退出导致 Job 句柄关闭，Windows 内核会**原子级终止该 Job 下的全部子孙进程**，彻底杜绝残留僵尸后台进程。
 
----
-
-## 5. 最小实践单元与 Agent 交互方式
+## 如何观察执行限制
 
 Windows 没有类似 `bwrap` 的单行 CLI，Agent 运行时（如 Codex Windows 沙箱）通过 Win32 API 按固定四步拉起一个最小受控子进程，并通过匿名管道（Anonymous Pipes）或 ConPTY 交互：
 

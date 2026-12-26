@@ -1,5 +1,4 @@
-> [!FOCUS] 一个端点能提供上百个工具
-> 旧版 HTTP + SSE 先开接收通道，再向另一个地址发送调用。Streamable HTTP 把调用结果放回这次 POST 的响应里。这个响应既能是普通 JSON，也能用 SSE 逐条发送进度和最终结果。
+SSE 是一类 HTTP 响应的事件流格式，Streamable HTTP 是 MCP 的传输约定。一次 Streamable HTTP 请求也可以收到 SSE 格式的响应。
 
 ## 两个接口和一个接口，数的是什么？
 

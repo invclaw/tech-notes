@@ -1,5 +1,4 @@
-> [!FOCUS] ACP 传递一轮任务里的交互
-> Agent Client Protocol 连接编辑器与编程 Agent。客户端可以渲染计划、工具状态、Diff 和审批，无需猜测终端文本的含义。这里以稳定版 v1 为准，与 Agent 间的 [A2A](#/agent-protocols/acp-and-a2a/a2a) 分开讨论。
+这里讨论连接编辑器与编程 Agent 的 Agent Client Protocol。先按稳定版 v1 走一轮，最后单独说明预览版的差异。
 
 ## 一次改代码、跑测试的往返
 

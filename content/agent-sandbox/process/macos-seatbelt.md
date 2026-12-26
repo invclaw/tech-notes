@@ -1,15 +1,10 @@
-> [!NOTE] 本页聚焦
-> 深入拆解 **macOS Seatbelt** 的内核工作机制：策略怎么进内核、每次文件/网络操作怎么被拦截、为什么孙进程逃不出去，以及它在 Coding Agent 中的实战边界。
-
-## 1. 底层内核底座：XNU TrustedBSD MAC 框架
+## 内核从哪里检查操作
 
 macOS 的底层内核 XNU 内置了源自 FreeBSD 的 **MAC（Mandatory Access Control，强制访问控制）框架**。和传统的 Unix 文件权限（DAC，看 `rwx` 和属主）不同，MAC 是**凌驾于普通用户权限之上的内核级强制策略检查**——即使进程拥有某个文件的读写权限，只要 MAC 策略说“不许写”，内核也会直接拒绝。
 
 苹果基于 MAC 框架实现了一个核心内核扩展 **`Sandbox.kext`**（俗称 **Seatbelt**）。我们平时听到的 macOS App Sandbox、Safari 渲染进程沙箱、以及 Codex / Claude Code 在 macOS 上调用的 `sandbox-exec`，底层全都是这套机制。
 
----
-
-## 2. 从声明式策略到内核拦截的完整链路
+## 策略从声明到生效的路径
 
 ```mermaid
 flowchart LR
@@ -32,9 +27,7 @@ flowchart LR
    - `ucred` 在 `fork()` / `exec()` 时自动被所有子进程、孙进程继承；
    - 沙箱内的进程**永远无法卸载或放宽自己的策略**（哪怕想通过 `sandbox_init` 重新初始化，内核也只允许“更严格”或直接拒绝）。
 
----
-
-## 3. Coding Agent 实战中的常见设计与注意点
+## 编程助手能访问哪些目录
 
 - **“只写工作区 + 仅连本地代理”模式**：
   - 典型 Coding Agent 的策略会默认 `(deny default)`，然后显式放行：系统共享库只读、当前项目工作区与 `/tmp` 可读写、屏蔽 `~/.ssh` / `~/.aws` 等敏感目录；
@@ -44,9 +37,7 @@ flowchart LR
 - **符号链接与路径规范化坑**：
   - Seatbelt 按真实解析后的路径做匹配（例如 macOS 上 `/tmp` 实际是 `/private/tmp` 的软链、`/var` 是 `/private/var` 的软链），写策略时必须放行规范化后的真实路径，否则命令会莫名其妙报 `EPERM`。
 
----
-
-## 4. 最小实践单元与 Agent 交互方式
+## 如何验证一次受限执行
 
 Agent 运行时在 macOS 上每次执行命令时，直接 `spawn("sandbox-exec", ["-p", profile, ...cmd])`，通过操作系统标准流管道（`stdin` / `stdout` / `stderr`）或 PTY 实时收发输出，无需常驻守护进程：
 

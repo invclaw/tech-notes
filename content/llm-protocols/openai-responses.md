@@ -1,9 +1,6 @@
-> [!FOCUS] 从这一页开始
-> **Chat Completions 以“生成下一条 assistant 消息”为中心；Responses 以“完成一段包含推理、工具与输出的工作”为中心。** 这一页集中说明两者的区别、Responses 的改进和迁移取舍。要看代码或上下文机制，再按需进入下方两个子页。
-
 ![Chat Completions 与 Responses：从消息补全到工作流协议](./assets/openai-api-evolution.svg)
 
-## 1. 为什么仅给消息增加字段不够？
+## 多步工作为什么需要更细的记录
 
 | 任务变化 | Chat Completions 的集成方式 | Responses 的设计回应 | 实际收益 |
 |---|---|---|---|
@@ -15,7 +12,7 @@
 
 这是协议建模的演进：把原先散落在客户端适配层里的职责，部分纳入统一接口。它不改变模型权重，也不替应用执行所有业务逻辑。上述收益是架构分析；官方同样将 Responses 定位为面向 Agent 的接口，并推荐新项目采用。[官方迁移说明](https://developers.openai.com/api/docs/guides/migrate-to-responses)
 
-## 2. 放在一起看：关键字段与能力
+## 如何对应关键字段
 
 | 维度 | Chat Completions | Responses |
 |---|---|---|
@@ -34,13 +31,13 @@
 
 字段映射见[迁移指南](https://developers.openai.com/api/docs/guides/migrate-to-responses)，结构化输出边界见[官方说明](https://developers.openai.com/api/docs/guides/structured-outputs)，搜索例外见[Web search](https://developers.openai.com/api/docs/guides/tools-web-search)。
 
-## 3. 为什么更适合 Agent，但不保证总是更快、更便宜？
+## 哪些工作可以交给接口
 
 **推理连续性**来自保留模型需要的 reasoning Items；只保存最终文本会丢掉这部分可续接状态。可读 summary 是摘要，加密状态也不是可供应用解密的完整思维链。[推理模型指南](https://developers.openai.com/api/docs/guides/reasoning)
 
 **少传历史不等于少算历史**：`previous_response_id` 简化请求体，链中历史输入仍参与计费；缓存命中和压缩才分别影响重复计算与上下文规模。切换端点不能直接推出固定性能提升。[会话状态](https://developers.openai.com/api/docs/guides/conversation-state)、[Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
 
-## 4. 什么时候值得迁移？
+## 哪些场景值得迁移
 
 | 情况 | 建议 | 原因与代价 |
 |---|---|---|
@@ -52,7 +49,7 @@
 
 迁移时依次改 **输入输出映射 → 工具结果配对 → SSE 分发 → 历史策略**；用同一批任务回归质量、工具正确率、首字延迟与 token 用量。Chat Completions 仍受支持，采用 Responses 的理由应是具体工作流收益。[官方迁移指南](https://developers.openai.com/api/docs/guides/migrate-to-responses)
 
-需要代码实现或上下文机制时，再按需阅读下方两个子页。
+要核对一轮工具调用，可以看[两套 API 的天气查询代码](#/llm-protocols/openai-responses/weather)。要选择历史存储方式，可以看[状态续接与压缩](#/llm-protocols/openai-responses/state-and-compaction)。
 
 [返回三大协议全景](#/llm-protocols/overview) · [Codex 中的实际应用](#/codex/core-and-loop)
 

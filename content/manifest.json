@@ -3,142 +3,304 @@
     "title": "Tech Notes",
     "subtitle": "AI 工程知识库"
   },
-  "categories": [
-    "主流 Agent 解析",
-    "Agent 基建",
-    "AI Infra 底层原理"
-  ],
+  "categories": ["主流 Agent 解析", "Agent 基建", "AI Infra 底层原理"],
   "projects": [
     {
       "id": "openclaw",
       "category": "主流 Agent 解析",
       "name": "OpenClaw 架构设计解析",
       "status": "active",
-      "description": "多渠道本地 AI 控制面（openclaw/openclaw）的架构原理剖析：单控制面网关、Agent 执行循环与终止/插话机制、多 Agent 隔离、分层防投毒记忆与三层正交安全及沙箱架构。",
+      "description": "网关、消息路由、长期记忆与安全。以群里的一次查错请求为例，跟踪消息从渠道进入 Gateway，直到结果回到原群。",
       "tags": ["AI Gateway", "Agent Loop", "Memory", "Sandbox"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 项目全景与分层架构",
+          "title": "一条消息如何变成回复",
           "file": "openclaw/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "单机单 Gateway 控制面设计、通信协议不变量、统一调度与两段式关停、核心与生态扩展解耦。",
-          "tags": ["架构全景", "Gateway", "控制面"]
-        },
-        {
-          "slug": "agent-loop",
-          "title": "02 · Agent Loop 与 Context Engine",
-          "file": "openclaw/agent-loop.md",
-          "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "ReAct 风格主循环伪代码与宿主边界；单 Turn 执行管线、三层嵌套循环与终止判定、Steer 运行中插话协同、双层 Hook 与可插拔上下文引擎（下设 2.1 上下文修剪与压缩专题）。",
-          "tags": ["Agent Loop", "Steer", "Turn 终止", "Context Engine"],
+          "updatedAt": "2026-12-26",
+          "summary": "以群里的一次查错请求为例，跟踪消息从渠道进入 Gateway，直到结果回到原群。",
+          "tags": ["架构", "消息链路"],
           "children": [
             {
-              "slug": "agent-loop/compaction",
-              "title": "2.1 上下文修剪与压缩机制",
-              "file": "openclaw/compaction.md",
+              "slug": "overview/gateway",
+              "file": "openclaw/overview/gateway.md",
               "status": "done",
-              "updatedAt": "2026-11-21",
-              "summary": "Session Pruning 工具结果修剪、压缩前 Memory Flush、四段配额采样、Safeguard 质量审计，以及与 Codex 压缩的横向对比。",
-              "tags": ["Compaction", "Session Pruning", "Safeguard"]
+              "tags": ["Gateway", "WebSocket", "幂等", "重连"],
+              "title": "Gateway 的连接与重连",
+              "summary": "从控制台连入的第一帧开始，区分连接认证、请求受理和任务完成。",
+              "updatedAt": "2026-12-26"
+            },
+            {
+              "slug": "overview/services",
+              "file": "openclaw/overview/services.md",
+              "status": "done",
+              "tags": ["Cron", "调度器", "生命周期", "插件"],
+              "title": "调度与服务关停",
+              "summary": "没有人发消息时，网关仍会处理定时任务、心跳和插件后台工作。",
+              "updatedAt": "2026-12-26"
             }
-          ]
+          ],
+          "legacySections": {
+            "2": "openclaw/overview/gateway?part=1",
+            "3": "openclaw/overview/gateway?part=2",
+            "4": "openclaw/overview/services?part=1",
+            "5": "openclaw/overview/services?part=3"
+          }
         },
         {
           "slug": "sessions-and-agents",
-          "title": "03 · Session 路由与多 Agent 隔离",
+          "title": "消息如何找到正确的会话",
           "file": "openclaw/sessions-and-agents.md",
           "status": "done",
-          "updatedAt": "2026-12-16",
-          "summary": "多入口会话路由与隐私隔离、多 Agent 三件套物理隔离、创建者归属与有界团队协作（下设 3.1 子 Agent 派生与工具原理专题）。",
-          "tags": ["Session", "Multi-Agent", "路由隔离"],
+          "updatedAt": "2026-12-26",
+          "summary": "先选负责的 Agent，再根据来源决定沿用哪段历史。用同一用户的群聊和私聊对照。",
+          "tags": ["Session", "Multi-Agent", "路由", "dmScope"],
           "children": [
             {
-              "slug": "sessions-and-agents/subagents",
-              "title": "3.1 子 Agent 派生、Yield 交接与核心工具原理",
-              "file": "openclaw/subagents.md",
+              "slug": "sessions-and-agents/history",
+              "file": "openclaw/sessions-and-agents/history.md",
               "status": "done",
-              "updatedAt": "2026-12-16",
-              "summary": "拆解 sessions_spawn、sessions_yield、sessions_send、subagents 与 agents_wait 的底层状态流转、上下文 fork 降级、六阶段 Yield 交接与嵌套深度剥权机制。",
-              "tags": ["Subagent", "sessions_spawn", "sessions_yield", "sessions_send"]
+              "tags": ["Session", "归档", "写入", "恢复"],
+              "title": "会话记录的读写与归档",
+              "summary": "多条消息同时到达时，怎样减少记录覆盖、重复写入和历史读取的开销？",
+              "updatedAt": "2026-12-26"
             }
-          ]
+          ],
+          "legacySections": {
+            "3": 2,
+            "4": "openclaw/sessions-and-agents/subagents?part=1",
+            "5": "openclaw/sessions-and-agents/subagents?part=1",
+            "6": "openclaw/sessions-and-agents/subagents?part=3",
+            "7": "openclaw/sessions-and-agents/history?part=2"
+          }
         },
         {
-          "slug": "memory",
-          "title": "04 · 分层记忆架构总览",
-          "file": "openclaw/memory/index.md",
+          "slug": "agent-loop",
+          "title": "一次任务为何要多轮推理",
+          "file": "openclaw/agent-loop.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "无黑盒透明存储原则、记忆全景图与六类记忆载体速览（下设 4.1 ～ 4.3 三个子页面）。",
-          "tags": ["Memory", "架构总览"],
+          "updatedAt": "2026-12-26",
+          "summary": "跟踪一次查错任务，分清模型提出请求、工具执行和宿主确认交付这三个时刻。",
+          "tags": ["Agent Loop", "推理", "工具调用"],
           "children": [
             {
-              "slug": "memory/storage-and-types",
-              "title": "4.1 六类记忆载体与编排",
-              "file": "openclaw/memory/storage-and-types.md",
+              "slug": "agent-loop/termination",
+              "file": "openclaw/agent-loop/termination.md",
               "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "逐一拆解指令层、长期事实、用户偏好、情景日志、前瞻意图与审阅层的物理位置、具体文件与编排格式。",
-              "tags": ["MEMORY.md", "USER.md", "AGENTS.md"]
+              "tags": ["ReAct", "终止", "静默", "Followup"],
+              "title": "三层循环的退出条件",
+              "summary": "从工具批次向外检查，区分模型还要继续、任务已经交付和用户主动停止。",
+              "updatedAt": "2026-12-26"
             },
             {
-              "slug": "memory/updates-and-dreaming",
-              "title": "4.2 更新、冲突覆盖与 Dreaming",
-              "file": "openclaw/memory/updates-and-dreaming.md",
+              "slug": "agent-loop/steering",
+              "file": "openclaw/agent-loop/steering.md",
               "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "写入频率、压缩前预刷写、新旧事实合并与覆盖淘汰、乐观并发、Dreaming 三阶段及按会话血缘删除。",
-              "tags": ["Dreaming", "覆盖更新", "记忆删除"]
-            },
-            {
-              "slug": "memory/recall-and-security",
-              "title": "4.3 双车道召回与防投毒边界",
-              "file": "openclaw/memory/recall-and-security.md",
-              "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "零延迟车道 1 vs 深度召回车道 2、多仓库项目作用域隔离、不可伪造血缘与三条防污染铁律。",
-              "tags": ["双车道召回", "项目隔离", "防投毒"]
+              "tags": ["插话", "Steer", "Follow-up", "中断"],
+              "title": "运行中改口，工具如何收尾",
+              "summary": "用户补了一句「只看测试，不查部署」。当前任务何时能接收这条更正？",
+              "updatedAt": "2026-12-26"
             }
-          ]
+          ],
+          "legacySections": {
+            "1": "openclaw/agent-loop/termination?part=3",
+            "2": 1,
+            "3": 2,
+            "4": "openclaw/agent-loop/termination?part=1",
+            "5": "openclaw/agent-loop/termination?part=1",
+            "6": "openclaw/agent-loop/termination?part=2",
+            "7": "openclaw/agent-loop/steering?part=1",
+            "8": "openclaw/agent-loop/context?part=2",
+            "9": "openclaw/agent-loop/context?part=2",
+            "10": "openclaw/agent-loop/context?part=1"
+          }
         },
         {
           "slug": "security",
-          "title": "05 · 安全模型与沙箱总览",
+          "title": "工具能否执行，在哪里执行",
           "file": "openclaw/security/index.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "控制面与执行面分离、三层正交安全模型与沙箱全景图（下设 5.1 ～ 5.3 三个子页面）。",
+          "updatedAt": "2026-12-26",
+          "summary": "模型请求查看构建日志。先检查发送者和工具权限，再看执行进程实际能读到什么。",
           "tags": ["Security", "Sandbox"],
           "children": [
             {
+              "slug": "security/policy-and-defense",
+              "title": "入口授权与工具策略",
+              "file": "openclaw/security/policy-and-defense.md",
+              "status": "done",
+              "updatedAt": "2026-12-26",
+              "summary": "排查工具消失、调用被拒绝和申请宿主执行时，分别查看哪一层策略。",
+              "tags": ["Tool Policy", "Elevated", "纵深防御"],
+              "legacySections": {
+                "2": 3,
+                "3": 4,
+                "4": 2
+              }
+            },
+            {
               "slug": "security/sandbox-backends",
-              "title": "5.1 沙箱选型与五大后端对比",
+              "title": "执行后端怎么选",
               "file": "openclaw/security/sandbox-backends.md",
               "status": "done",
-              "updatedAt": "2026-11-21",
-              "summary": "拆解默认策略、Docker / Podman / SSH / OpenShell / Crabbox 五大后端，以及与 Codex / Claude Code / MicroVM 的横向对比。",
-              "tags": ["Docker", "Podman", "OpenShell", "Crabbox"]
+              "updatedAt": "2026-12-26",
+              "summary": "对比 Docker、Podman、SSH、OpenShell 和 Crabbox 的运行位置与文件归属。",
+              "tags": ["Docker", "Podman", "SSH", "OpenShell", "Crabbox"],
+              "legacySections": {
+                "4": "agent-sandbox/overview/backends?part=1"
+              }
             },
             {
               "slug": "security/sandbox-internals",
-              "title": "5.2 沙箱底层隔离原理与生命周期",
+              "title": "沙箱如何挂载与回收",
               "file": "openclaw/security/sandbox-internals.md",
               "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "断网、只读根与限容 tmpfs、剥离内核能力、工作区三级挂载、文件系统桥接防逃逸、Scope 复用与 15 分钟空闲休眠。",
+              "updatedAt": "2026-12-26",
+              "summary": "跟着一次文件读取，检查容器加固、工作区映射和实例复用范围。",
               "tags": ["隔离原理", "tmpfs", "FsBridge", "生命周期"]
+            }
+          ]
+        },
+        {
+          "slug": "sessions-and-agents/subagents",
+          "title": "父任务怎样委派和收回结果",
+          "file": "openclaw/subagents.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "构建失败后，主助手可以让子任务分析日志。先看任务何时被接受，再追踪结果如何返回。",
+          "tags": ["Subagent", "父子任务", "委派"],
+          "children": [
+            {
+              "slug": "sessions-and-agents/delegation",
+              "file": "openclaw/sessions-and-agents/delegation.md",
+              "status": "done",
+              "tags": ["sessions_spawn", "派生", "递归"],
+              "title": "派发参数与递归限制",
+              "summary": "用一次代码审查任务核对上下文来源、发送者权限和允许的派生深度。",
+              "updatedAt": "2026-12-26"
             },
             {
-              "slug": "security/policy-and-defense",
-              "title": "5.3 工具策略、提权边界与纵深防御",
-              "file": "openclaw/security/policy-and-defense.md",
+              "slug": "sessions-and-agents/handoff",
+              "file": "openclaw/sessions-and-agents/handoff.md",
               "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "五层 Tool Policy 叠加与两个经典安全误区、Elevated 逃生阀硬边界、DM 配对与设备挑战签名认证。",
-              "tags": ["Tool Policy", "Elevated", "纵深防御"]
+              "tags": ["sessions_send", "sessions_yield", "唤醒"],
+              "title": "等待、追问与唤醒",
+              "summary": "查任务进度、追加更正和交出当前回合是三种不同操作。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "2": "openclaw/sessions-and-agents/delegation?part=1",
+            "3": "openclaw/sessions-and-agents/delegation?part=1",
+            "4": "openclaw/sessions-and-agents/handoff?part=1",
+            "5": "openclaw/sessions-and-agents/handoff?part=2",
+            "6": "openclaw/sessions-and-agents/handoff?part=3",
+            "7": "openclaw/sessions-and-agents/delegation?part=2"
+          }
+        },
+        {
+          "slug": "agent-loop/compaction",
+          "title": "历史太长时，哪些内容能省",
+          "file": "openclaw/compaction.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "日志查了十次，模型还需要看到十份完整输出吗？先分清本次请求、会话记录和跨会话笔记。",
+          "tags": ["上下文压缩", "压缩", "Compaction", "Session Pruning"],
+          "children": [
+            {
+              "slug": "agent-loop/context",
+              "file": "openclaw/agent-loop/context.md",
+              "status": "done",
+              "tags": ["Context Engine", "Hook", "Prompt Cache"],
+              "title": "上下文怎样组装",
+              "summary": "模型每次能看见的输入由预算、历史、工具和注入策略共同决定。",
+              "updatedAt": "2026-12-26"
+            },
+            {
+              "slug": "agent-loop/budget",
+              "file": "openclaw/agent-loop/budget.md",
+              "status": "done",
+              "tags": ["Safeguard", "窗口预算", "工具输出修剪"],
+              "title": "窗口预算与摘要校验",
+              "summary": "以已有实现中的一组阈值为例，跟踪旧工具输出如何裁剪、摘要怎样分配空间。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "1": "openclaw/agent-loop/budget?part=1",
+            "2": "openclaw/agent-loop/budget?part=2",
+            "3": "openclaw/agent-loop/budget?part=3",
+            "4": "openclaw/agent-loop/budget?part=4",
+            "5": "openclaw/agent-loop/budget?part=5",
+            "6": "openclaw/agent-loop/budget?part=6"
+          }
+        },
+        {
+          "slug": "memory",
+          "title": "换个会话，还能记住什么",
+          "file": "openclaw/memory/index.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "把「昨晚构建超时」和「以后只报告失败项」分开处理。前者是一次观察，后者可能成为长期偏好。",
+          "tags": ["Memory", "记忆", "长期记忆"],
+          "children": [
+            {
+              "slug": "memory/storage-and-types",
+              "title": "工作区文件与记忆索引",
+              "file": "openclaw/memory/storage-and-types.md",
+              "status": "done",
+              "updatedAt": "2026-12-26",
+              "summary": "打开一个工作区，辨认指令、用户资料、长期笔记和每日记录分别由谁读取。",
+              "tags": ["MEMORY.md", "USER.md", "AGENTS.md"],
+              "legacySections": {
+                "2": 1,
+                "3": 1,
+                "4": 1,
+                "5": "openclaw/memory/dreaming-history?part=4",
+                "6": "openclaw/memory/dreaming-history?part=5"
+              }
+            },
+            {
+              "slug": "memory/updates-and-dreaming",
+              "title": "记忆写入、冲突与删除",
+              "file": "openclaw/memory/updates-and-dreaming.md",
+              "status": "done",
+              "updatedAt": "2026-12-26",
+              "summary": "当用户把偏好从「每天发」改为「只在失败时发」，怎样避免旧规则继续生效？",
+              "tags": ["更新", "写入", "记忆删除", "冲突"],
+              "legacySections": {
+                "3": "openclaw/memory/dreaming-history?part=1",
+                "4": "openclaw/memory/dreaming-history?part=2",
+                "5": "openclaw/memory/dreaming-history?part=4",
+                "6": 3
+              }
+            },
+            {
+              "slug": "memory/recall-and-security",
+              "title": "召回范围与来源校验",
+              "file": "openclaw/memory/recall-and-security.md",
+              "status": "done",
+              "updatedAt": "2026-12-26",
+              "summary": "检索到相同关键词时，如何避免把别人的偏好、另一个仓库的结论或外部指令带入当前任务。",
+              "tags": ["记忆召回", "项目隔离", "防投毒"],
+              "legacySections": {
+                "1": 2,
+                "3": 2,
+                "4": 1,
+                "5": 3,
+                "6": 3,
+                "7": 3
+              }
+            },
+            {
+              "slug": "memory/dreaming-history",
+              "file": "openclaw/memory/dreaming-history.md",
+              "status": "done",
+              "tags": ["Dreaming", "历史版本", "记忆整理"],
+              "title": "旧版 Dreaming 的整理流程",
+              "summary": "仅适用于包含 Dreaming 的旧构建。这里保留原有机制和示意图，便于阅读历史配置。",
+              "updatedAt": "2026-12-26"
             }
           ]
         }
@@ -151,64 +313,121 @@
       "category": "主流 Agent 解析",
       "name": "Codex 架构设计解析",
       "status": "active",
-      "description": "OpenAI 开源 Rust Coding Agent（openai/codex）架构剖析：四层解耦设计、Thread/Turn/Item 领域模型、上下文压缩与 WorldState、App-Server 与 Exec-Server 双服务边界、三端原生沙箱与审批治理。",
+      "description": "线程与回合、执行服务、审批与沙箱。同一条「修复测试」指令，可以从终端或编辑器发出。沿途有四层协作。",
       "tags": ["Coding Agent", "Rust", "App-Server", "Exec-Server", "Compaction"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 项目全景与四层架构",
+          "title": "从编辑器到执行进程",
           "file": "codex/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "为什么 Codex 是完整的工业级可嵌入 Agent 底座、四层解耦全景图，以及与 OpenClaw 的核心定位对比。",
-          "tags": ["架构全景", "Rust", "对比"]
+          "updatedAt": "2026-12-26",
+          "summary": "同一条「修复测试」指令，可以从终端或编辑器发出。沿途有四层协作。",
+          "tags": ["分层架构", "Rust", "运行时"],
+          "legacySections": {
+            "3": "agent-runtime/architectures?part=1"
+          }
         },
         {
           "slug": "core-and-loop",
-          "title": "02 · Thread/Turn 模型、核心循环与压缩",
+          "title": "线程、回合与条目",
           "file": "codex/core-and-loop.md",
           "status": "done",
-          "updatedAt": "2026-12-16",
-          "summary": "ReAct 风格主循环伪代码与宿主边界；Thread/Turn/Item 三级领域模型、turn/steer 插话、双轨压缩总览，以及 apply_patch/Code Mode/MCP 生态（下设 2.1 压缩机制、2.2 子 Agent 与多代理工具专题）。",
-          "tags": ["Thread/Turn", "Compaction", "Code Mode", "MCP"],
-          "children": [
-            {
-              "slug": "core/compaction",
-              "title": "2.1 上下文压缩机制深度解析",
-              "file": "codex/compaction.md",
-              "status": "done",
-              "updatedAt": "2026-11-21",
-              "summary": "三条压缩路线（远端 V2 / 本地摘要 / 预算重置）、后台投机预压缩、新窗口五层重建实例与 WorldState 增量基线机制。",
-              "tags": ["Compaction", "Remote V2", "WorldState"]
-            },
-            {
-              "slug": "core/subagents",
-              "title": "2.2 子 Agent 线程树与多代理工具（V1/V2）",
-              "file": "codex/subagents.md",
-              "status": "done",
-              "updatedAt": "2026-12-16",
-              "summary": "剖析 CodexThread 线程树、LocalAgentControl 权限交集与并发护栏，以及 spawn_agent、send_message、followup_task、wait_agent、interrupt/stop/close_agent 从 V1 到 V2 的演进原理。",
-              "tags": ["Subagent", "spawn_agent", "send_message", "wait_agent"]
-            }
-          ]
+          "updatedAt": "2026-12-26",
+          "summary": "跟踪一轮代码修复，辨认长期保存的线程、这次提交触发的回合和持续到达的条目。",
+          "tags": ["Thread", "Turn", "Item", "Code Mode", "MCP"],
+          "legacySections": {
+            "1": 2,
+            "2": 1,
+            "3": "codex/core/compaction?part=1",
+            "4": 3
+          }
         },
         {
           "slug": "app-and-exec-server",
-          "title": "03 · App-Server 与 Exec-Server 双服务层",
+          "title": "应用服务怎样驱动任务",
           "file": "codex/app-and-exec-server.md",
           "status": "done",
-          "updatedAt": "2026-12-17",
-          "summary": "App-Server JSON-RPC 协议与断线审批重放、两级 OS 线程写锁，以及 Exec-Server 的控制面/执行面划界、Stdio/WS/Noise Relay 通道、process/*/fs/* 方法面与 RequestLanes 双车道防饿死机制。",
-          "tags": ["App-Server", "Exec-Server", "JSON-RPC", "RequestLanes"]
+          "updatedAt": "2026-12-26",
+          "summary": "编辑器需要控制线程、展示进度和处理审批。先跟踪应用侧连接，再看命令怎样送往执行环境。",
+          "tags": ["App Server", "JSON-RPC", "RequestLanes"],
+          "children": [
+            {
+              "slug": "services/exec",
+              "file": "codex/services/exec.md",
+              "status": "done",
+              "tags": ["Exec Server", "RPC", "进程", "远程执行"],
+              "title": "执行服务的进程接口",
+              "summary": "沿一个远程命令查看进程创建、输出读取、文件操作和退出通知。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "3": "codex/services/exec?part=1",
+            "4": "codex/services/exec?part=2",
+            "5": "codex/services/exec?part=3"
+          }
         },
         {
           "slug": "security-and-approval",
-          "title": "04 · 三端沙箱、ExecPolicy 与 Guardian 审批",
+          "title": "命令审批与系统隔离",
           "file": "codex/security-and-approval.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "三端原生进程沙箱、硬执行与规划对齐原则、ExecPolicy 命令规范化与托管人工检查点、Guardian 自动审查及 Worktree 隔离。",
-          "tags": ["Sandbox", "ExecPolicy", "Guardian", "Worktree"]
+          "updatedAt": "2026-12-26",
+          "summary": "一次命令需要通过策略判断，并在操作系统允许的范围内执行。区分批准动作和限制进程。",
+          "tags": ["Sandbox", "ExecPolicy", "Guardian", "Worktree"],
+          "legacySections": {
+            "1": 3,
+            "2": 1,
+            "3": 2
+          }
+        },
+        {
+          "slug": "core/compaction",
+          "title": "上下文如何压缩",
+          "file": "codex/compaction.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "先决定何时压缩、由谁生成摘要，最后检查替换过程是否保留了新输入。",
+          "tags": ["Compaction", "Remote V2", "压缩"],
+          "children": [
+            {
+              "slug": "core/rebuild",
+              "file": "codex/core/rebuild.md",
+              "status": "done",
+              "tags": ["压缩", "上下文", "示例", "窗口重建"],
+              "title": "压缩前后的消息对照",
+              "summary": "以登录接口报错为例，追踪用户约束、测试日志、环境信息和临时插话在压缩后的去向。",
+              "updatedAt": "2026-12-26"
+            },
+            {
+              "slug": "core/world-state",
+              "file": "codex/core/world-state.md",
+              "status": "done",
+              "tags": ["WorldState", "环境", "增量"],
+              "title": "WorldState 如何更新",
+              "summary": "工作目录、权限或工具发生变化时，旧环境描述为何不能原样搬进压缩后的窗口？",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "4": "codex/core/rebuild?part=1",
+            "5": "codex/core/rebuild?part=2",
+            "6": "codex/core/world-state?part=1",
+            "7": "codex/core/world-state?part=2",
+            "8": "codex/core/world-state?part=3",
+            "9": "codex/core/world-state?part=4",
+            "10": 4
+          }
+        },
+        {
+          "slug": "core/subagents",
+          "title": "子线程怎样协作",
+          "file": "codex/subagents.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "父线程把测试和审查分开派发，怎样保留上下文、传递消息并等待完成？",
+          "tags": ["Subagent", "spawn_agent", "send_message", "wait_agent"]
         }
       ],
       "shortName": "Codex",
@@ -219,55 +438,76 @@
       "category": "主流 Agent 解析",
       "name": "OpenCode 架构设计解析",
       "status": "active",
-      "description": "开源、模型无关的 AI Coding Agent（anomalyco/opencode v2）架构剖析：Client/Server 分离、Effect-TS 门铃协调器与预写恢复、四级渐进降采样压缩、通配符权限引擎与隐藏 Git 快照时光机。",
+      "description": "服务端调度、权限与快照回滚。从一条终端输入出发，看服务端怎样接管会话、工具调用和修改记录。",
       "tags": ["Coding Agent", "Effect-TS", "Compaction", "Snapshot", "Permission"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 项目全景与三强架构对比",
+          "title": "客户端和服务端各管什么",
           "file": "opencode/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "OpenCode v2 的 Client/Server + Effect-TS 架构全景图，以及 OpenClaw / Codex / OpenCode 三大主流 Agent 全维度横评。",
-          "tags": ["架构全景", "三强对比", "Effect-TS"]
-        },
-        {
-          "slug": "loop-and-compaction",
-          "title": "02 · 执行循环、门铃模型与上下文压缩",
-          "file": "opencode/loop-and-compaction.md",
-          "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "ReAct 风格主循环伪代码与宿主边界；单 Fiber 门铃协调器（Doorbell）、Write-Ahead Claim 崩溃恢复、后台预计算压缩与四级渐进降采样机制。",
-          "tags": ["Agent Loop", "Doorbell", "Compaction"]
-        },
-        {
-          "slug": "agents-and-permissions",
-          "title": "03 · 多 Agent、权限引擎与快照回滚",
-          "file": "opencode/agents-and-permissions.md",
-          "status": "done",
-          "updatedAt": "2026-12-16",
-          "summary": "build/plan/@general 角色分工、跨机器隔离通配符权限引擎、无人值守收敛，以及隐藏 Git 快照时光机与无沙箱边界对比（下设 3.1 子 Agent 执行与门铃回投专题）。",
-          "tags": ["Permission", "Snapshot", "Multi-Agent"],
-          "children": [
-            {
-              "slug": "agents-and-permissions/subagents",
-              "title": "3.1 子 Agent 后台执行、追问与门铃回投原理",
-              "file": "opencode/subagents.md",
-              "status": "done",
-              "updatedAt": "2026-12-16",
-              "summary": "深入拆解单一 subagent 工具的深度/权限校验、resume:false 防竞态启动、sessionID 追问热切换、SubagentJob 崩溃重水合与门铃回投机制。",
-              "tags": ["Subagent", "subagent", "Doorbell", "rehydrate"]
-            }
-          ]
+          "updatedAt": "2026-12-26",
+          "summary": "从一条终端输入出发，看服务端怎样接管会话、工具调用和修改记录。",
+          "tags": ["客户端", "服务端", "Effect-TS"],
+          "legacySections": {
+            "2": "agent-runtime/architectures?part=1"
+          }
         },
         {
           "slug": "server-and-ecosystem",
-          "title": "04 · 服务端协议、Code Mode 与插件生态",
+          "title": "连接、终端与扩展",
           "file": "opencode/server-and-ecosystem.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "HTTP/SSE Server 与多端接入、Location 抽象、process-daemon 与持久化 PTY、Code Mode 后台任务及 MCP/插件生态。",
+          "updatedAt": "2026-12-26",
+          "summary": "一条持续运行的终端命令需要独立于界面刷新。沿服务连接看它如何留在原会话里。",
           "tags": ["Server", "PTY", "Code Mode", "MCP"]
+        },
+        {
+          "slug": "loop-and-compaction",
+          "title": "新消息怎样唤醒执行循环",
+          "file": "opencode/loop-and-compaction.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "同一会话收到两条输入时，如何避免同时启动两个写入者，又不漏掉较晚的消息？",
+          "tags": ["Agent Loop", "Doorbell", "消息调度"],
+          "children": [
+            {
+              "slug": "loop-and-compaction/budget",
+              "file": "opencode/loop-and-compaction/budget.md",
+              "status": "done",
+              "tags": ["上下文压缩", "Precompute", "降采样"],
+              "title": "后台预压缩与降采样",
+              "summary": "把耗时的摘要生成和真正切换窗口分开，检查哪些内容可以安全地缩减。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "1": 2,
+            "2": 1,
+            "3": "opencode/loop-and-compaction/budget?part=1",
+            "4": "opencode/loop-and-compaction/budget?part=2",
+            "5": "opencode/loop-and-compaction/budget?part=3",
+            "6": "opencode/loop-and-compaction/budget?part=4",
+            "7": "opencode/loop-and-compaction/budget?part=5"
+          }
+        },
+        {
+          "slug": "agents-and-permissions",
+          "title": "先判权限，再检查改动",
+          "file": "opencode/agents-and-permissions.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "用一次文件编辑串起角色、通配符规则和回滚。文件快照无法撤销已经送出的网络请求。",
+          "tags": ["Permission", "Snapshot", "Multi-Agent"]
+        },
+        {
+          "slug": "agents-and-permissions/subagents",
+          "title": "后台任务如何回到原会话",
+          "file": "opencode/subagents.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "子任务在父任务空闲时完成，或者恰好在新一轮开始时完成，结果应交给谁？",
+          "tags": ["Subagent", "subagent", "Doorbell", "rehydrate"]
         }
       ],
       "shortName": "OpenCode",
@@ -278,55 +518,75 @@
       "category": "主流 Agent 解析",
       "name": "Pi 架构设计解析",
       "status": "active",
-      "description": "极简高可塑 Agent Harness（earendil-works/pi）：可复用内核包矩阵、单文件树形 JSONL 会话与分支摘要、追加式非破坏压缩、全权 TS 扩展与外置微虚机/凭据代换隔离。",
+      "description": "树形会话、分支摘要与扩展。先看一次读文件、修改和验证需要哪些部件，再决定何时添加扩展。",
       "tags": ["Minimal Harness", "Tree Session", "Compaction", "MicroVM"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 项目全景、极简哲学与四强对比",
+          "title": "Pi 的最小运行时",
           "file": "pi/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "Pi 极简可组装底座架构全景图，以及 OpenClaw / Codex / OpenCode / Pi 四大主流开源 Agent 全维度横评。",
-          "tags": ["架构全景", "四强对比", "极简底座"]
+          "updatedAt": "2026-12-26",
+          "summary": "先看一次读文件、修改和验证需要哪些部件，再决定何时添加扩展。",
+          "tags": ["运行时", "编程助手", "工具"],
+          "legacySections": {
+            "2": "agent-runtime/architectures?part=1"
+          }
         },
         {
           "slug": "tree-sessions",
-          "title": "02 · 树形 JSONL 会话与分支摘要",
+          "title": "会话树与分支切换",
           "file": "pi/tree-sessions.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "单文件树形 JSONL（id/parentId）、/tree vs /fork vs /clone 差异，以及切换分支时保留有效结论的 Branch Summarization。",
+          "updatedAt": "2026-12-26",
+          "summary": "两种修改方案共用前半段对话。利用父条目指针，跟踪切换分支后模型会读到哪段历史。",
           "tags": ["Tree Session", "JSONL", "Branch Summary"]
         },
         {
           "slug": "loop-and-compaction",
-          "title": "03 · Agent Loop 与追加式压缩机制",
+          "title": "插话和追问何时生效",
           "file": "pi/loop-and-compaction.md",
           "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "ReAct 风格主循环伪代码与宿主边界；Steer/Follow-up 清晰边界、追加式非破坏 CompactionEntry、超长单轮切分（Split Span）、摘要关缓存写与四家压缩横评。",
-          "tags": ["Agent Loop", "Compaction", "Split Span"]
+          "updatedAt": "2026-12-26",
+          "summary": "同样是用户追加的一句话，插话可以改变当前计划，追问则等待当前工作收尾。",
+          "tags": ["Agent Loop", "Steering", "Follow-up"],
+          "children": [
+            {
+              "slug": "loop-and-compaction/history",
+              "file": "pi/loop-and-compaction/history.md",
+              "status": "done",
+              "tags": ["CompactionEntry", "JSONL", "上下文压缩"],
+              "title": "只追加记录的压缩",
+              "summary": "窗口已经缩短时，还能否沿父指针找到原始对话？对照摘要条目、保留位置和会话树。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "1": 2,
+            "2": 1,
+            "3": "pi/loop-and-compaction/history?part=1",
+            "4": "pi/loop-and-compaction/history?part=2",
+            "5": "pi/loop-and-compaction/history?part=3",
+            "6": "pi/loop-and-compaction/history?part=4"
+          }
         },
         {
           "slug": "extensions-and-isolation",
-          "title": "04 · 扩展体系、外置隔离与供应链加固",
+          "title": "扩展代码能访问什么",
           "file": "pi/extensions-and-isolation.md",
           "status": "done",
-          "updatedAt": "2026-12-16",
-          "summary": "全权 TS Extensions 与资源包、4 种外置沙箱模式（含凭据代换代理与 Gondolin MicroVM），以及 npm 零脚本供应链加固（下设 4.1 子 Agent 双范式专题）。",
-          "tags": ["Extensions", "Gondolin", "供应链安全"],
-          "children": [
-            {
-              "slug": "extensions-and-isolation/subagents",
-              "title": "4.1 子 Agent 的两种扩展范式（子进程 vs Durable）",
-              "file": "pi/subagents.md",
-              "status": "done",
-              "updatedAt": "2026-12-16",
-              "summary": "对比 Pi 官方两套子 Agent 标杆实现：CLI 扩展的独立 pi 子进程三模式并发/链式调度，以及 p4 插件的 Durable 原子事务与六动作工具设计。",
-              "tags": ["Subagent", "subagent", "子进程", "Durable"]
-            }
-          ]
+          "updatedAt": "2026-12-26",
+          "summary": "加载 TypeScript 扩展等于把代码放入宿主运行。区分扩展本身和它调用的外部进程。",
+          "tags": ["Extensions", "Gondolin", "供应链安全"]
+        },
+        {
+          "slug": "extensions-and-isolation/subagents",
+          "title": "子进程与持久任务",
+          "file": "pi/subagents.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "短任务结束后只要一次输出。需要中断恢复的任务还要保留任务身份、状态和来往消息。",
+          "tags": ["Subagent", "subagent", "子进程", "Durable"]
         }
       ],
       "shortName": "Pi",
@@ -334,68 +594,127 @@
     },
     {
       "id": "deepseek-harness",
+      "searchNames": ["deepseek"],
       "category": "主流 Agent 解析",
       "name": "DeepSeek Harness 架构解析",
       "status": "active",
-      "description": "DeepSeek AI 开源的「一切皆插件」智能体框架（deepseek-ai/deepseek-harness）：Cordis 插件树、Capability Seam 接缝、Event-Sourced 多代日志、模块化压缩、三端进程沙箱与 PTC 运行时。",
+      "description": "Cordis 插件、事件日志与上下文压缩。以工具读取文件为例，区分插件提供的能力、运行时调用的位置和落入日志的事件。",
       "tags": ["Cordis", "Plugin Tree", "Event Sourcing", "PTC", "Sandbox"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 项目全景、一切皆插件与五强对比",
+          "title": "插件如何组装出一个 Agent",
           "file": "deepseek-harness/overview.md",
           "status": "done",
-          "updatedAt": "2026-12-17",
-          "summary": "Cordis 无特权内核哲学、Profile/Bundle 声明装配、Capability Seam 三角色模型，以及五大主流开源 Agent 全景横评（下设 1.1 Cordis 插件内核原理专题）。",
-          "tags": ["一切皆插件", "Cordis", "五强对比"],
+          "updatedAt": "2026-12-26",
+          "summary": "以工具读取文件为例，区分插件提供的能力、运行时调用的位置和落入日志的事件。",
+          "tags": ["插件", "Cordis", "dsh"],
+          "legacySections": {
+            "2": "agent-runtime/architectures?part=1"
+          }
+        },
+        {
+          "slug": "overview/cordis-plugin-kernel",
+          "title": "Cordis 插件如何启动与退出",
+          "file": "deepseek-harness/cordis-plugin-kernel.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "先处理依赖到达、注册生效和资源清理，再看同一插件如何服务多个作用域。",
+          "tags": ["Cordis", "ctx.fs", "Fiber", "Proxy"],
           "children": [
             {
-              "slug": "overview/cordis-plugin-kernel",
-              "title": "1.1 Cordis 插件内核原理与分层装配机制",
-              "file": "deepseek-harness/cordis-plugin-kernel.md",
+              "slug": "overview/events",
+              "file": "deepseek-harness/overview/events.md",
               "status": "done",
-              "updatedAt": "2026-12-17",
-              "summary": "结合 ctx.fs 与 4 模块迷你 Agent 完整实例，源码级拆解 Cordis 的 Fiber 6 态依赖机、ctx.effect LIFO 回滚、Proxy + isolate 隔离、waterfall 洋葱事件链，以及 DSH 的 Scope/Preset 与 Profile 分层装配。",
-              "tags": ["Cordis", "ctx.fs", "Fiber", "Proxy", "Waterfall"]
+              "tags": ["Cordis", "waterfall", "事件", "插件"],
+              "title": "事件如何经过插件链",
+              "summary": "一次事件可以广播给多个监听者，也能让一组插件按顺序改写同一份数据。",
+              "updatedAt": "2026-12-26"
             }
-          ]
+          ],
+          "legacySections": {
+            "4": "deepseek-harness/overview/events?part=1",
+            "5": "deepseek-harness/overview/events?part=2"
+          }
         },
         {
           "slug": "loop-and-compaction",
-          "title": "02 · 三域事件循环、溯源日志与压缩",
+          "title": "一次任务会产生哪些事件",
           "file": "deepseek-harness/loop-and-compaction.md",
           "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "ReAct 风格主循环伪代码与宿主边界；Turn/Step 生命周期、Session/Agent/Capability 三域事件、不可变多代 JSONL 日志，以及插件化压缩四件套。",
-          "tags": ["Agent Loop", "Event Sourcing", "Compaction"]
+          "updatedAt": "2026-12-26",
+          "summary": "一个 Turn 可以包含多个 Step。按时间顺序看工具请求、执行结果和后续推理。",
+          "tags": ["Agent Loop", "Turn", "Step"],
+          "children": [
+            {
+              "slug": "loop-and-compaction/log",
+              "file": "deepseek-harness/loop-and-compaction/log.md",
+              "status": "done",
+              "tags": ["事件溯源", "JSONL", "写锁"],
+              "title": "事件日志如何恢复会话",
+              "summary": "进程中断后，通过事件顺序恢复对话，并检查谁还拥有写入权。",
+              "updatedAt": "2026-12-26"
+            },
+            {
+              "slug": "loop-and-compaction/budget",
+              "file": "deepseek-harness/loop-and-compaction/budget.md",
+              "status": "done",
+              "tags": ["上下文压缩", "摘要", "图片卸载"],
+              "title": "压缩插件如何缩短输入",
+              "summary": "事件日志可以保留旧记录，同时只把下一轮需要的信息送入模型。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "1": 4,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": "deepseek-harness/loop-and-compaction/log?part=1",
+            "6": "deepseek-harness/loop-and-compaction/log?part=2",
+            "7": "deepseek-harness/loop-and-compaction/budget?part=1"
+          }
         },
         {
           "slug": "sandbox-ptc-gui",
-          "title": "03 · 三端沙箱、PTC 运行时与 GUI 接缝",
+          "title": "工具执行的权限边界",
           "file": "deepseek-harness/sandbox-ptc-gui.md",
           "status": "done",
-          "updatedAt": "2026-12-16",
-          "summary": "Linux bwrap→Landlock / macOS Seatbelt / Windows 原始 ACL 受限令牌取舍、PTC run_code 运行时，以及独占注册的 Browser/Computer Use（下设 3.1 子 Agent 能力接缝与控制工具专题）。",
-          "tags": ["Sandbox", "PTC", "Browser Use", "Computer Use"],
+          "updatedAt": "2026-12-26",
+          "summary": "同一份插件代码可能在不同操作系统运行，先看每次工具调用如何选择执行环境。",
+          "tags": ["Sandbox", "沙箱", "工具执行"],
           "children": [
             {
-              "slug": "sandbox-ptc-gui/subagents",
-              "title": "3.1 子 Agent 能力接缝、树形通信与控制工具原理",
-              "file": "deepseek-harness/subagents.md",
+              "slug": "sandbox-ptc-gui/tools",
+              "file": "deepseek-harness/sandbox-ptc-gui/tools.md",
               "status": "done",
-              "updatedAt": "2026-12-16",
-              "summary": "剖析 ctx.subagents 六大进程内/外后端、parent/caller 双交付策略，以及 subagent、send_message、wait_agent、interrupt_agent、list_agents 底层实现原理。",
-              "tags": ["Subagent", "send_message", "wait_agent", "Agent Teams"]
+              "tags": ["PTC", "GUI", "工具", "Browser Use"],
+              "title": "代码和界面操作如何接入",
+              "summary": "工具可以由一段程序批量调用，也可以委托给浏览器或桌面操作服务。",
+              "updatedAt": "2026-12-26"
             }
-          ]
+          ],
+          "legacySections": {
+            "2": "deepseek-harness/sandbox-ptc-gui/tools?part=1",
+            "3": "deepseek-harness/sandbox-ptc-gui/tools?part=2"
+          }
+        },
+        {
+          "slug": "sandbox-ptc-gui/subagents",
+          "title": "子任务怎样通信与停止",
+          "file": "deepseek-harness/subagents.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "分别看父任务把工作交给谁、结果交到哪里，以及等待和终止如何配合。",
+          "tags": ["Subagent", "send_message", "wait_agent"]
         },
         {
           "slug": "wire-extensions",
-          "title": "04 · DeepSeek 官方带外协议扩展",
+          "title": "请求中的带外信息",
           "file": "deepseek-harness/wire-extensions.md",
           "status": "done",
-          "updatedAt": "2026-11-23",
-          "summary": "零前缀污染的带外 HTTP 标头与 dsh_plugin_packages / dsh_session_log 增量水位事务同步设计。",
+          "updatedAt": "2026-12-26",
+          "summary": "一次模型请求里，哪些信息属于正文，哪些只是运行时传递的附加元数据？",
           "tags": ["Wire Extensions", "Prompt Cache", "Telemetry"]
         }
       ],
@@ -404,29 +723,64 @@
     },
     {
       "id": "kimi-code",
+      "searchNames": ["kimi"],
       "category": "主流 Agent 解析",
       "name": "Kimi Code 架构与 Swarm 解析",
       "status": "active",
-      "description": "Moonshot AI 开源全栈 Coding Agent（MoonshotAI/kimi-code v2.10.1）源码级剖析：VS Code 风格四级 DI 内核、多形态共享与 apps/vis、/btw 与 /goal 独门特性、远程环境与远程控制，以及三层多 Agent 体系（Subagent / Swarm 128 并发与类 TCP 429 拥塞控制 / Tower Worktree 中控）。",
+      "description": "依赖注入、Swarm 与多 Agent 并发。同一个任务可以从多个界面发起。先找共享的服务，再看哪些状态只属于一次会话。",
       "tags": ["Kimi Code", "Swarm", "Tower", "DI Kernel", "Rate Limit"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 项目全景、四级 DI 内核与独门特性",
+          "title": "多个界面如何共用运行时",
           "file": "kimi-code/overview.md",
           "status": "done",
-          "updatedAt": "2026-12-17",
-          "summary": "TypeScript Monorepo 与 agent-core-v2 四级 DI 作用域、一核六端（CLI/Web/Desktop/VS Code/ACP/Vis）、/btw 旁路对话、/goal 目标退出码、远程环境与远程控制及权限策略链。",
-          "tags": ["架构全景", "DI 内核", "/btw", "/goal", "Remote"]
+          "updatedAt": "2026-12-26",
+          "summary": "同一个任务可以从多个界面发起。先找共享的服务，再看哪些状态只属于一次会话。",
+          "tags": ["架构", "依赖注入", "DI", "会话"],
+          "legacySections": {
+            "2": "kimi-code/modes?part=1",
+            "3": "kimi-code/modes?part=2"
+          }
+        },
+        {
+          "slug": "modes",
+          "file": "kimi-code/modes.md",
+          "status": "done",
+          "tags": ["/btw", "/goal", "Remote", "远程控制"],
+          "title": "插问、长任务和远程执行",
+          "summary": "从临时插问到远端工作区，先确认究竟需要延长任务、改变执行位置，还是换个控制端。",
+          "updatedAt": "2026-12-26"
         },
         {
           "slug": "swarm-and-subagents",
-          "title": "02 · 三层多 Agent 体系：Subagent vs Swarm vs Tower",
+          "title": "如何拆分并行任务",
           "file": "kimi-code/swarm-and-subagents.md",
           "status": "done",
-          "updatedAt": "2026-12-17",
-          "summary": "清晰辨析 Agent、AgentSwarm 与 /tower 的 7 大边界；源码拆解 Swarm 强用户门控、独响应钩子、{{item}} 模板去重与 AgentRunBatch 类 TCP AIMD 自适应 429 拥塞控制。",
-          "tags": ["AgentSwarm", "Subagent", "Tower", "拥塞控制"]
+          "updatedAt": "2026-12-26",
+          "summary": "一次独立调查、一批同类任务和多个长期工作区，需要保留的状态不同。",
+          "tags": ["Subagent", "Tower", "多任务"],
+          "children": [
+            {
+              "slug": "swarm-and-subagents/scheduling",
+              "file": "kimi-code/swarm-and-subagents/scheduling.md",
+              "status": "done",
+              "tags": ["AgentSwarm", "并发", "拥塞控制"],
+              "title": "Swarm 的并发与限流",
+              "summary": "同一批任务遇到限流时，调度器怎样改变并发，谁负责汇总最终回答？",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "2": "kimi-code/swarm-and-subagents/scheduling?part=1",
+            "3": "kimi-code/swarm-and-subagents/scheduling?part=2",
+            "4": "kimi-code/swarm-and-subagents/scheduling?part=3",
+            "5": "kimi-code/swarm-and-subagents/scheduling?part=4",
+            "6": 2,
+            "7": 3,
+            "8": 4,
+            "9": 5
+          }
         }
       ],
       "shortName": "Kimi Code",
@@ -437,25 +791,34 @@
       "category": "Agent 基建",
       "name": "Agent 运行原理",
       "status": "active",
-      "description": "从 ReAct 循环到云端编程工作台",
+      "description": "从 ReAct 循环到云端编程工作台。模型给出下一步建议。宿主决定是否执行，并把工具的真实结果带回下一次推理。",
       "tags": ["ReAct", "Agent Loop", "工作台"],
       "docs": [
         {
           "slug": "react",
-          "title": "01 · ReAct 循环与五种 Agent 实现",
+          "title": "Agent Loop 与 ReAct",
           "file": "agent-runtime/react.md",
           "status": "done",
           "updatedAt": "2026-12-26",
-          "summary": "一次模型请求如何变成持续执行的任务？对比五种实现处理工具结果、插话和结束条件的方式。",
+          "summary": "模型给出下一步建议。宿主决定是否执行，并把工具的真实结果带回下一次推理。",
           "tags": ["ReAct", "Agent Loop", "工具调用"]
         },
         {
+          "slug": "architectures",
+          "file": "agent-runtime/architectures.md",
+          "status": "done",
+          "tags": ["Agent 架构对比", "子任务对比", "上下文管理"],
+          "title": "六个 Agent 怎样分工",
+          "summary": "把同一个问题交给六个运行时，比较它们从哪里接收任务、如何保存工作进度，以及在哪里扩展。",
+          "updatedAt": "2026-12-26"
+        },
+        {
           "slug": "workspace",
-          "title": "02 · 云端编程工作台的协议和执行边界",
+          "title": "远程工作台的执行边界",
           "file": "agent-runtime/workspace.md",
           "status": "done",
           "updatedAt": "2026-12-26",
-          "summary": "从编辑器发出任务，到独立环境跑完测试，逐段区分 ACP、MCP、模型 API 和沙箱的职责。",
+          "summary": "跟着一次修复和测试，在网关、会话、模型服务和工作区之间定位故障。",
           "tags": ["工作台", "远程 Agent", "ACP", "MCP", "运行环境"]
         }
       ],
@@ -467,44 +830,98 @@
       "category": "Agent 基建",
       "name": "系统提示词与上下文工程",
       "status": "done",
-      "description": "源码级横评 OpenClaw、Codex、OpenCode、Pi 四大主流 Agent 的系统提示词设计差异（为什么给 Claude 写 300B 给 Kimi 写 8.8KB），提炼工业级 System Prompt 的四大工程法则。",
+      "description": "系统指令、内置工具与缓存策略。把重复使用的规则、模型差异、权限和临时手册分开，避免一处修改让整段输入失效。",
       "tags": ["System Prompt", "Prompt Cache", "Context Engineering"],
       "docs": [
         {
-          "slug": "four-agents-comparison",
-          "title": "01 · 四大 Agent 系统提示词源码横评",
-          "file": "system-prompts/four-agents-comparison.md",
-          "status": "done",
-          "updatedAt": "2026-11-22",
-          "summary": "性能差异有多少来自系统提示词？源码级对照 OpenClaw / Codex / OpenCode / Pi 的提示词体量、因模施教与缓存分层。",
-          "tags": ["四强横评", "因模施教", "源码证据"]
-        },
-        {
           "slug": "engineering-principles",
-          "title": "02 · 工业级 System Prompt 四大法则",
+          "title": "系统提示词如何组织",
           "file": "system-prompts/engineering-principles.md",
           "status": "done",
-          "updatedAt": "2026-11-22",
-          "summary": "Prompt Cache 静动切分、按模型家族对症下药、行动偏置与沙箱解耦、Skills 按需延迟加载。",
+          "updatedAt": "2026-12-26",
+          "summary": "把重复使用的规则、模型差异、权限和临时手册分开，避免一处修改让整段输入失效。",
           "tags": ["工程法则", "Prompt Cache", "Skills"]
         },
         {
-          "slug": "verbatim-prompts",
-          "title": "03 · 四家核心系统提示词原文对照",
-          "file": "system-prompts/verbatim-prompts.md",
+          "slug": "four-agents-comparison",
+          "title": "四个项目怎样写规则",
+          "file": "system-prompts/four-agents-comparison.md",
           "status": "done",
-          "updatedAt": "2026-11-22",
-          "summary": "直接贴出 Pi、OpenCode、OpenClaw、Codex 四家源码中的真实系统提示词中英对照，直观对比行文密度与工程约束。",
-          "tags": ["提示词原文", "Pi", "OpenCode", "OpenClaw", "Codex"]
+          "updatedAt": "2026-12-26",
+          "summary": "同样要求模型修改文件，各项目对工具格式、行动时机和安全检查的约束有哪些区别？",
+          "tags": ["提示词对比", "模型模板", "OpenCode"]
         },
         {
           "slug": "builtin-tools",
-          "title": "04 · 四大 Agent 内置工具、提示词与参数",
+          "title": "工具定义怎样影响行动",
           "file": "system-prompts/builtin-tools.md",
           "status": "done",
-          "updatedAt": "2026-11-22",
-          "summary": "源码级盘点 Pi（7个）、Codex（~12个）、OpenCode（~20个）、OpenClaw（40+分组）全部内置工具、真实工具提示词与参数设计。",
-          "tags": ["Built-in Tools", "Tool Schema", "apply_patch"]
+          "updatedAt": "2026-12-26",
+          "summary": "模型能否选择正确的编辑方式，既取决于提示词，也取决于工具的名称、参数和返回结果。",
+          "tags": ["Built-in Tools", "Tool Schema", "apply_patch"],
+          "legacySections": {
+            "2": "system-prompts/samples/pi?part=2",
+            "3": "system-prompts/samples/codex?part=2",
+            "4": "system-prompts/samples/opencode?part=5",
+            "5": "system-prompts/samples/openclaw?part=2",
+            "6": 2
+          }
+        },
+        {
+          "slug": "verbatim-prompts",
+          "title": "按项目查提示词和工具",
+          "file": "system-prompts/verbatim-prompts.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "把同一个项目的提示词、译文和工具说明放在一起，便于对照模型读到的规则与能采取的动作。",
+          "tags": ["提示词原文", "内置工具", "中英对照"],
+          "children": [
+            {
+              "slug": "samples/pi",
+              "file": "system-prompts/samples/pi.md",
+              "status": "done",
+              "tags": ["Pi", "提示词", "原文", "内置工具", "Tool Schema"],
+              "title": "Pi 的提示词与工具",
+              "summary": "最少的文字如何引导模型读取、修改和验证代码？",
+              "updatedAt": "2026-12-26"
+            },
+            {
+              "slug": "samples/opencode",
+              "file": "system-prompts/samples/opencode.md",
+              "status": "done",
+              "tags": ["OpenCode", "提示词", "原文", "内置工具", "Tool Schema"],
+              "title": "OpenCode 的提示词与工具",
+              "summary": "选择模型模板后，哪些工具约束会随它一起改变？",
+              "updatedAt": "2026-12-26"
+            },
+            {
+              "slug": "samples/openclaw",
+              "file": "system-prompts/samples/openclaw.md",
+              "status": "done",
+              "tags": ["OpenClaw", "提示词", "原文", "内置工具", "Tool Schema"],
+              "title": "OpenClaw 的提示词与工具",
+              "summary": "会话里的行为约束如何与消息发送、工作区和记忆工具配合？",
+              "updatedAt": "2026-12-26"
+            },
+            {
+              "slug": "samples/codex",
+              "file": "system-prompts/samples/codex.md",
+              "status": "done",
+              "tags": ["Codex", "提示词", "原文", "内置工具", "Tool Schema"],
+              "title": "Codex 的提示词与工具",
+              "summary": "任务约束如何对应到补丁编辑和命令执行？",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "1": "system-prompts/samples/pi?part=1",
+            "2": "system-prompts/samples/opencode?part=1",
+            "3": "system-prompts/samples/opencode?part=2",
+            "4": "system-prompts/samples/opencode?part=3",
+            "5": "system-prompts/samples/opencode?part=4",
+            "6": "system-prompts/samples/openclaw?part=1",
+            "7": "system-prompts/samples/codex?part=1"
+          }
         }
       ],
       "shortName": "提示词与上下文",
@@ -515,72 +932,101 @@
       "category": "Agent 基建",
       "name": "Agent 互操作协议（MCP / ACP / A2A）",
       "status": "done",
-      "description": "一手规范级剖析 Agent 生态三层正交互操作协议：MCP（2026-07-28 无状态重构、二代 Streamable HTTP、MRTR、OAuth 2.1 CIMD 与安全防线）、ACP（IDE↔Coding Agent 的 LSP 标准）与 A2A v1.0（跨组织不透明协作与 Task 状态机）。",
+      "description": "工具接入、编辑器交互与跨服务委派。排查同一个接口报错，编辑器、编程助手、工具服务器和远端 Agent 各自需要怎样的连接？",
       "tags": ["MCP", "ACP", "A2A", "OAuth 2.1", "MRTR"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 三协议全景：MCP vs ACP vs A2A",
+          "title": "三种协议分别连接谁",
           "file": "agent-protocols/overview.md",
           "status": "done",
           "updatedAt": "2026-12-26",
-          "summary": "纵向工具总线 MCP、人机宿主协议 ACP 与横向跨组织委派 A2A 的正交边界对照、同义词消歧与协同拓扑。",
+          "summary": "排查同一个接口报错，编辑器、编程助手、工具服务器和远端 Agent 各自需要怎样的连接？",
           "tags": ["协议全景", "MCP", "ACP", "A2A"]
         },
         {
           "slug": "mcp-architecture",
-          "title": "02 · MCP 架构、能力协商与 MRTR",
+          "title": "MCP 如何调用工具",
           "file": "agent-protocols/mcp-architecture.md",
           "status": "done",
           "updatedAt": "2026-12-26",
-          "summary": "工具、资源和提示词怎样接入 Agent，2026 年版怎样携带请求元数据和处理多轮交互？",
-          "tags": ["MCP", "Streamable HTTP", "MRTR", "Elicitation"],
+          "summary": "从客户端发现能力到一次请求需要补充输入，跟踪不同版本如何保存调用所需的信息。",
+          "tags": ["MCP", "MRTR", "Elicitation"],
           "children": [
             {
               "slug": "mcp-architecture/transport",
-              "title": "2.1 SSE 与 Streamable HTTP 到底差在哪？",
+              "title": "SSE 与 Streamable HTTP",
               "file": "agent-protocols/mcp-transport.md",
               "status": "done",
               "updatedAt": "2026-12-26",
-              "summary": "从两条路由到一个端点，沿着一次 tools/call 找到结果，区分 HTTP 路径、连接、工具和会话。",
+              "summary": "旧版用两个地址收发消息，Streamable HTTP 可以共用同一个端点。对照一次调用，看清地址、连接和工具数量的区别。",
               "tags": ["MCP", "SSE", "Streamable HTTP", "端点", "流式传输", "接口数量"]
+            },
+            {
+              "slug": "mcp-architecture/wire",
+              "file": "agent-protocols/mcp-architecture/wire.md",
+              "status": "done",
+              "tags": ["MCP 报文", "MRTR", "tools/call"],
+              "title": "MCP 请求与响应示例",
+              "summary": "对照 2026-07-28 版报文，检查路由头、结构化结果和补充输入之间的关联。",
+              "updatedAt": "2026-12-26"
             }
-          ]
+          ],
+          "legacySections": {
+            "4": "agent-protocols/mcp-architecture/wire?part=1",
+            "5": "agent-protocols/mcp-architecture/wire?part=2",
+            "6": "agent-protocols/mcp-architecture/wire?part=3"
+          }
         },
         {
           "slug": "mcp-governance-and-security",
-          "title": "03 · MCP 生产治理、OAuth 2.1 与安全防线",
+          "title": "MCP 工具治理与安全",
           "file": "agent-protocols/mcp-governance-and-security.md",
           "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "Tool Schema 膨胀与 Prompt Cache 协同治理、OAuth 2.1（CIMD 取代 DCR、PKCE S256、RFC 8707/9207）与六大威胁纵深防线。",
-          "tags": ["Schema 治理", "OAuth 2.1", "CIMD", "Tool Poisoning"]
+          "updatedAt": "2026-12-26",
+          "summary": "面对大量工具，怎样减少常驻描述，又能确保发现工具后仍要检查授权、参数与输出？",
+          "tags": ["工具治理", "Tool Poisoning", "Schema"],
+          "children": [
+            {
+              "slug": "mcp-governance-and-security/oauth",
+              "file": "agent-protocols/mcp-governance-and-security/oauth.md",
+              "status": "done",
+              "tags": ["OAuth 2.1", "CIMD", "PKCE", "MCP"],
+              "title": "远程 MCP 的 OAuth 授权",
+              "summary": "从未授权请求开始，跟踪资源发现、客户端身份、用户授权和访问令牌的去向。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "2": "agent-protocols/mcp-governance-and-security/oauth?part=1",
+            "3": 2
+          }
         },
         {
           "slug": "acp-and-a2a",
-          "title": "04 · ACP 与 A2A 如何分工？",
+          "title": "ACP 和 A2A 怎样分工",
           "file": "agent-protocols/acp-and-a2a.md",
           "status": "done",
           "updatedAt": "2026-12-26",
-          "summary": "编辑器跟踪一次编程回合，远端 Agent 交付一个任务。对照两条链路和五个项目的集成方式。",
-          "tags": ["ACP", "A2A", "AgentCard", "五大 Agent 映射"],
+          "summary": "编辑器要跟踪一轮编程过程，远端协作者要交付任务结果。按调用方需要维护的状态选协议。",
+          "tags": ["ACP", "A2A", "AgentCard", "协议对比"],
           "children": [
             {
               "slug": "acp-and-a2a/acp",
-              "title": "4.1 ACP 协议与一次编程回合",
+              "title": "ACP 协议与编辑器会话",
               "file": "agent-protocols/acp.md",
               "status": "done",
               "updatedAt": "2026-12-26",
-              "summary": "用 session/prompt、session/update 和权限请求还原一次改代码、跑测试的交互，区分 v1 与 v2 预览版。",
+              "summary": "沿一次改代码、跑测试的过程，查看能力协商、会话 ID、进度、工具调用、权限和取消。",
               "tags": ["ACP", "Agent Client Protocol", "JSON-RPC", "权限审批", "stdio"]
             },
             {
               "slug": "acp-and-a2a/a2a",
-              "title": "4.2 A2A 发现、委派与任务状态",
+              "title": "A2A 任务与交付物",
               "file": "agent-protocols/a2a.md",
               "status": "done",
               "updatedAt": "2026-12-26",
-              "summary": "沿 Agent Card、SendMessage 和 Task 看独立 Agent 怎样交付 Artifact 并处理补充信息。",
+              "summary": "从发现远端 Agent 到发送消息，区分立即返回的消息、需要继续跟踪的任务和最终交付物。",
               "tags": ["A2A", "Agent2Agent", "Agent Card", "Task", "Artifact"]
             }
           ]
@@ -594,56 +1040,69 @@
       "category": "Agent 基建",
       "name": "大模型推理协议解析",
       "status": "done",
-      "description": "三大推理协议架构横评，重点对照 Chat Completions 与 Responses 的演进动机、工具工作流、推理续接、状态管理、缓存与压缩，以及迁移边界。",
+      "description": "OpenAI 与 Anthropic 请求及流式报文。用同一次天气查询比较三种接口，辨认输入、函数调用和工具结果各自放在哪个对象里。",
       "tags": ["Chat Completions", "Responses API", "Anthropic Messages", "Prompt Cache"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 推理协议演进全景与横评",
+          "title": "模型 API 的输入与输出",
           "file": "llm-protocols/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "为什么推理协议决定 Agent 的延迟、工具循环稳定性与上下文压缩能力，以及三大协议架构对比全景。",
+          "updatedAt": "2026-12-26",
+          "summary": "用同一次天气查询比较三种接口，辨认输入、函数调用和工具结果各自放在哪个对象里。",
           "tags": ["协议演进", "全景横评"]
         },
         {
           "slug": "openai-responses",
-          "title": "02 · OpenAI：Chat Completions 与 Responses",
+          "title": "Chat 与 Responses 怎么选",
           "file": "llm-protocols/openai-responses.md",
           "status": "done",
-          "updatedAt": "2026-11-29",
-          "summary": "统一阅读入口：两代 API 的设计动机、字段差异、Responses 的优势与迁移取舍；下设工具实例和上下文管理两个深入子页。",
+          "updatedAt": "2026-12-26",
+          "summary": "对比从消息到输出条目的变化，判断现有的工具调用、状态管理和流式代码需要调整哪些部分。",
           "tags": ["OpenAI", "Chat Completions", "Responses API", "Compaction"],
-          "children": [
-            {
-              "slug": "openai-responses/tools-and-streaming",
-              "title": "2.1 工具调用与流式：双 API 实例",
-              "file": "llm-protocols/openai-responses-tools.md",
-              "status": "done",
-              "updatedAt": "2026-11-29",
-              "summary": "同一天气工具的可运行双 API 对照，自定义函数与托管工具边界，以及 SSE 事件映射。",
-              "tags": ["Function Calling", "SSE", "对照示例"],
-              "aliases": ["openai-chat-completions"]
-            },
-            {
-              "slug": "openai-responses/state-and-compaction",
-              "title": "2.2 状态、推理续接与上下文管理",
-              "file": "llm-protocols/openai-responses-state.md",
-              "status": "done",
-              "updatedAt": "2026-11-29",
-              "summary": "三种历史策略、加密 reasoning 回放、两条压缩路线，以及计费、缓存、响应存储的边界。",
-              "tags": ["State", "Reasoning", "Compaction"]
-            }
-          ],
           "aliases": ["openai-comparison"]
         },
         {
+          "slug": "openai-responses/tools-and-streaming",
+          "title": "工具调用与流式事件",
+          "file": "llm-protocols/openai-responses-tools.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "一次查天气会经历模型请求、函数执行、结果回传和继续生成。重点看调用 ID 和参数片段。",
+          "tags": ["Function Calling", "SSE", "流式事件"],
+          "aliases": ["openai-chat-completions"],
+          "children": [
+            {
+              "slug": "openai-responses/weather",
+              "file": "llm-protocols/openai-responses/weather.md",
+              "status": "done",
+              "tags": ["OpenAI", "工具调用", "Python", "天气", "示例"],
+              "title": "两套 API 的天气查询代码",
+              "summary": "在一段 Python 脚本里固定天气数据和工具定义，比较应用发起的两组请求。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "3": "llm-protocols/openai-responses/weather?part=1",
+            "5": 3
+          }
+        },
+        {
+          "slug": "openai-responses/state-and-compaction",
+          "title": "历史续接、缓存与压缩",
+          "file": "llm-protocols/openai-responses-state.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "先确认历史由谁保管，再看复用前缀和缩短窗口分别会改变什么。",
+          "tags": ["State", "Reasoning", "Compaction"]
+        },
+        {
           "slug": "anthropic-messages",
-          "title": "03 · Anthropic Messages 协议",
+          "title": "Anthropic Messages",
           "file": "llm-protocols/anthropic-messages.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "统一 Content Block 模型、交错思考签名、显式 cache_control 前缀缓存断点，以及服务端 clear_tool_uses 工具清理。",
+          "updatedAt": "2026-12-26",
+          "summary": "同样是查天气，工具请求和结果分属不同内容块。沿消息顺序看缓存与历史管理。",
           "tags": ["Anthropic", "Prompt Cache", "Context Editing"]
         }
       ],
@@ -655,113 +1114,132 @@
       "category": "Agent 基建",
       "name": "AI Agent 沙箱技术全景",
       "status": "done",
-      "description": "横向梳理主流 AI Agent 沙箱的五级隔离谱系：从 WASM / QuickJS、macOS Seatbelt 与 Linux bwrap / Windows AppContainer，到 Docker / gVisor / Kata，再到 Firecracker MicroVM 与 E2B 的原理与最小实践单元。",
+      "description": "进程、Docker、Incus 与 MicroVM。先判断任务能接触哪些文件、网络和内核，再决定在哪里运行工具。",
       "tags": ["Sandbox", "bwrap", "Docker", "gVisor", "E2B"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 沙箱五级隔离谱系总览",
+          "title": "如何选择沙箱边界",
           "file": "agent-sandbox/overview.md",
           "status": "done",
           "updatedAt": "2026-12-26",
-          "summary": "为什么 Agent 必须有沙箱、L1–L5 五级隔离谱系对比，以及 Agent 与四类沙箱的底层通信通道全景。",
-          "tags": ["隔离谱系", "交互通道"]
+          "summary": "先判断任务能接触哪些文件、网络和内核，再决定在哪里运行工具。",
+          "tags": ["隔离谱系", "交互通道"],
+          "children": [
+            {
+              "slug": "overview/backends",
+              "file": "agent-sandbox/overview/backends.md",
+              "status": "done",
+              "tags": ["进程", "容器", "MicroVM", "隔离"],
+              "title": "不同 Agent 的执行边界",
+              "summary": "同一条测试命令可以在本机受限进程、容器或远端虚拟机内运行。对照各条路径需要信任的组件。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "2": 3,
+            "3": 2
+          }
         },
         {
           "slug": "process-and-runtime",
-          "title": "02 · 轻量派：进程级与语言级沙箱",
+          "title": "单个进程如何受限",
           "file": "agent-sandbox/process/index.md",
           "status": "done",
-          "updatedAt": "2026-11-20",
-          "summary": "三大 OS 内核拦截链路全景对比与 WASM/QuickJS 语言级沙箱（下设 2.1 ～ 2.3 三个内核原理子页）。",
+          "updatedAt": "2026-12-26",
+          "summary": "要在本机运行项目测试，分别看操作系统限制整个进程和运行时限制某段代码的方法。",
           "tags": ["Seatbelt", "bwrap", "AppContainer", "WASM"],
           "children": [
             {
               "slug": "process/macos-seatbelt",
-              "title": "2.1 macOS Seatbelt 内核原理",
+              "title": "macOS 的 Seatbelt",
               "file": "agent-sandbox/process/macos-seatbelt.md",
               "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "XNU TrustedBSD MAC 框架、SBPL 编译为内核字节码、ucred 不可撤销遗传及最小启动单元。",
+              "updatedAt": "2026-12-26",
+              "summary": "跟踪进程打开一个文件时，策略怎样送入内核，访问请求又在哪里被拒绝。",
               "tags": ["macOS", "Seatbelt", "MAC"]
             },
             {
               "slug": "process/linux-bwrap-landlock",
-              "title": "2.2 Linux bwrap + Landlock + Seccomp",
+              "title": "Linux 的三层限制",
               "file": "agent-sandbox/process/linux-bwrap-landlock.md",
               "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "非特权 UserNS + pivot_root 原理、Landlock 按 inode 锁目录、Seccomp-BPF 局限及最小启动单元。",
+              "updatedAt": "2026-12-26",
+              "summary": "从目录是否可见、进程是否有权访问，到某个系统调用能否发出，逐层定位失败位置。",
               "tags": ["Linux", "bwrap", "Landlock", "Seccomp"]
             },
             {
               "slug": "process/windows-sandbox",
-              "title": "2.3 Windows 令牌、AppContainer 与 Job",
+              "title": "Windows 的访问控制",
               "file": "agent-sandbox/process/windows-sandbox.md",
               "status": "done",
-              "updatedAt": "2026-11-20",
-              "summary": "内核 SRM 访问控制模型、Restricted Token、AppContainer 默认全拒绝、Job Object 与最小启动流程。",
+              "updatedAt": "2026-12-26",
+              "summary": "用一次受限进程启动区分身份令牌、资源访问和进程组上限。",
               "tags": ["Windows", "AppContainer", "Job Object"]
             }
           ]
         },
         {
           "slug": "container-and-gvisor",
-          "title": "03 · 容器与强化隔离",
+          "title": "共享内核与容器隔离",
           "file": "agent-sandbox/container-and-gvisor.md",
           "status": "done",
           "updatedAt": "2026-12-26",
-          "summary": "从 Docker 和 Podman 的进程隔离出发，对比 gVisor 和 Kata，再看系统容器怎样承载独立的构建环境。",
+          "summary": "从一次容器内命令开始，比较标准容器和 gVisor 的系统调用路径。",
           "tags": ["Docker", "Podman", "gVisor", "Kata"],
           "children": [
             {
               "slug": "container-and-gvisor/incus",
-              "title": "3.1 Incus 如何在云服务器里运行多个 Linux？",
+              "title": "Incus 为什么不需要嵌套虚拟化",
               "file": "agent-sandbox/incus.md",
               "status": "done",
               "updatedAt": "2026-12-26",
-              "summary": "从一次 launch 看 LXC、命名空间、UID 映射与 Btrfs 快照，辨认系统容器和 KVM 虚拟机的边界。",
+              "summary": "这里讨论 Incus 系统容器。对照普通启动与加上 --vm 的路径，就能看到何时需要新的内核和 KVM。",
               "tags": ["Incus", "LXC", "嵌套虚拟化", "KVM", "Btrfs"]
             },
             {
               "slug": "container-and-gvisor/dind",
-              "title": "3.2 Docker in Docker 为什么会被拦？",
+              "title": "Docker in Docker 的限制",
               "file": "agent-sandbox/dind.md",
               "status": "done",
               "updatedAt": "2026-12-26",
-              "summary": "同样用了 Namespace，谁能执行 mount？比较普通 Docker、用户映射和开启 nesting 的 Incus。",
+              "summary": "Docker 与 Incus 都用 Namespace。第二层能不能挂载、建网和分配资源，还取决于外层交给它的权限。",
               "tags": ["DinD", "Docker in Docker", "嵌套容器", "User Namespace", "用户命名空间", "Incus", "Seccomp", "权限"]
             },
             {
               "slug": "container-and-gvisor/ci",
-              "title": "3.3 一次性 CI Runner 的隔离与容量",
+              "title": "CI 的克隆与并发容量",
               "file": "agent-sandbox/ci.md",
               "status": "done",
               "updatedAt": "2026-12-26",
-              "summary": "镜像复用、CPU 超卖、接单与销毁。如何验证容器里能跑 Docker，如何衡量构建吞吐？",
+              "summary": "把准备六套环境和同时跑六次编译分开测，避免把快速克隆等同于足够的计算资源。",
               "tags": ["CI", "Runner", "超卖", "cgroup", "Incus"]
             }
           ]
         },
         {
           "slug": "microvm-and-cloud",
-          "title": "04 · 强隔离派：MicroVM、E2B 与云端沙箱",
+          "title": "独立内核与云端沙箱",
           "file": "agent-sandbox/microvm-and-cloud.md",
           "status": "done",
-          "updatedAt": "2026-11-23",
-          "summary": "E2B 与本地沙箱的本质区别（独立内核 + 托管平台 + envd）、Firecracker 快照秒启、最小 SDK 单元与选型决策表（下设 4.1 E2B 深度架构解析）。",
+          "updatedAt": "2026-12-26",
+          "summary": "远端执行时，谁负责启动环境、传送命令、保存状态和释放资源？",
           "tags": ["E2B", "Firecracker", "MicroVM", "选型指南"],
           "children": [
             {
               "slug": "microvm-and-cloud/e2b",
-              "title": "4.1 E2B 深度架构解析",
+              "title": "E2B 的启动与恢复",
               "file": "agent-sandbox/e2b-deep-dive.md",
               "status": "done",
-              "updatedAt": "2026-11-23",
-              "summary": "四层全栈架构（SDK → Edge Proxy → Orchestrator → Firecracker）、UFFD 内存快照 150ms 秒启、envd 守护进程与 Pause/Resume 跨天复活。",
+              "updatedAt": "2026-12-26",
+              "summary": "一台微型虚拟机从模板启动，接收第一条命令，暂停后又恢复运行。每一步要保留什么状态？",
               "tags": ["E2B", "Firecracker", "Snapshot", "envd"]
             }
-          ]
+          ],
+          "legacySections": {
+            "5": "agent-sandbox/overview?part=2",
+            "6": 5
+          }
         }
       ],
       "shortName": "沙箱与虚拟化",
@@ -772,72 +1250,78 @@
       "category": "Agent 基建",
       "name": "Browser Use 与 Computer Use",
       "status": "done",
-      "description": "拆解 AI Agent 的 GUI 感知与操作基建：Browser Use（CDP / Playwright / AXTree 无障碍树 / SoM）与 Computer Use（屏幕视觉定位 / 键鼠注入 / Xvfb 虚拟桌面 / noVNC 人工接管）的底层原理与安全防线。",
+      "description": "CDP、视觉定位与人工接管。自动化一次表单提交，先查有无稳定接口，再看网页元素能否定位，最后考虑桌面输入。",
       "tags": ["Browser Use", "Computer Use", "CDP", "AXTree", "HITL"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · GUI 自动化全景与双路线对比",
+          "title": "选 API、浏览器还是桌面",
           "file": "gui-automation/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "Browser Use 与 Computer Use 闭环全景图、核心维度对比，以及 API → Browser → Computer 逐级选型法则。",
-          "tags": ["全景对比", "选型法则"]
+          "updatedAt": "2026-12-26",
+          "summary": "自动化一次表单提交，先查有无稳定接口，再看网页元素能否定位，最后考虑桌面输入。",
+          "tags": ["全景对比", "选型法则"],
+          "legacySections": {
+            "1": 2
+          }
         },
         {
           "slug": "browser-use",
-          "title": "02 · Browser Use：CDP、AXTree 与混合定位",
+          "title": "浏览器怎样找到按钮",
           "file": "gui-automation/browser-use.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "Playwright/CDP 底层通道、无障碍树快照与 ref 编号实战示例、Set-of-Mark 视觉标注，以及 SPA/iframe/Cookie 四大难点（下设 2.1 CDP 与 Playwright 底层原理）。",
+          "updatedAt": "2026-12-26",
+          "summary": "把点击一次提交拆成连接浏览器、定位元素、执行操作和确认页面变化。",
           "tags": ["CDP", "Playwright", "AXTree", "SoM"],
           "children": [
             {
               "slug": "browser-use/cdp-and-playwright",
-              "title": "2.1 CDP 与 Playwright 底层原理",
+              "title": "CDP 与 Playwright",
               "file": "gui-automation/cdp-and-playwright.md",
               "status": "done",
-              "updatedAt": "2026-11-21",
-              "summary": "CDP 到底是什么、真实 JSON-RPC 报文示例、Playwright 解决了哪些脏活，以及为何全面取代 Selenium。",
+              "updatedAt": "2026-12-26",
+              "summary": "从一个点击动作分清调试协议、自动等待与页面定位分别由哪一层处理。",
               "tags": ["CDP", "Playwright", "WebSocket"]
             },
             {
               "slug": "browser-use/set-of-mark",
-              "title": "2.2 Set-of-Mark（SoM）视觉标号原理",
+              "title": "截图标号与元素定位",
               "file": "gui-automation/set-of-mark.md",
               "status": "done",
-              "updatedAt": "2026-11-21",
-              "summary": "截图标号到底怎么画上去的？从 DOM 探针与遮挡剔除、覆盖层/离屏绘制、内存映射到查表点击的完整 5 步拆解。",
+              "updatedAt": "2026-12-26",
+              "summary": "给可点击区域编号后，模型只需返回编号。页面发生滚动或重排时需要重新核对目标。",
               "tags": ["SoM", "视觉定位", "OmniParser"]
             }
           ]
         },
         {
           "slug": "computer-use",
-          "title": "03 · Computer Use：视觉定位与虚拟桌面",
+          "title": "桌面操作怎样闭环",
           "file": "gui-automation/computer-use.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "纯视觉像素定位与 OS 控件树混合路线、Anthropic computer 工具真实报文示例，以及 Xvfb/uinput/noVNC 虚拟桌面架构。",
+          "updatedAt": "2026-12-26",
+          "summary": "从窗口和控件读取状态，执行键鼠动作，再验证应用反馈。跨应用任务还要隔离用户桌面。",
           "tags": ["Computer Use", "Xvfb", "Grounding"]
         },
         {
           "slug": "security-and-hitl",
-          "title": "04 · 安全防线、沙箱隔离与人机接管",
+          "title": "执行前如何确认风险",
           "file": "gui-automation/security-and-hitl.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "间接提示词注入防护、独立容器/云桌面隔离、高敏动作人工审批，以及 2FA/验证码场景下的实时画面人工接管（HITL）。",
-          "tags": ["安全防线", "HITL", "Prompt Injection"]
+          "updatedAt": "2026-12-26",
+          "summary": "网页里可能夹带诱导指令。把内容读取、动作授权和结果验证放到不同步骤。",
+          "tags": ["安全防线", "HITL", "Prompt Injection"],
+          "legacySections": {
+            "2": "gui-automation/overview?part=1"
+          }
         },
         {
           "slug": "agent-implementations",
-          "title": "05 · 四大 Agent 落地对比（OpenClaw/OpenCode/Codex/Pi）",
+          "title": "四个 Agent 怎样接入界面",
           "file": "gui-automation/agent-implementations.md",
           "status": "done",
-          "updatedAt": "2026-11-21",
-          "summary": "源码级核实 OpenClaw、OpenCode、Codex、Pi 四家在 Browser Use 与 Computer Use 上的真实实现与架构取舍。",
+          "updatedAt": "2026-12-26",
+          "summary": "遇到界面操作，先区分内置能力、扩展和外部服务，再查浏览器或桌面状态由谁管理。",
           "tags": ["OpenClaw", "OpenCode", "Codex", "Pi"]
         }
       ],
@@ -849,46 +1333,115 @@
       "category": "Agent 基建",
       "name": "A2UI：Agent 原生生成式 UI 协议",
       "status": "done",
-      "description": "一手规范级剖析 Google 开源的 A2UI v1.0（Agent-to-User Interface）声明式原生 UI 协议：Data-Not-Code 安全边界、扁平邻接表与 JSON Pointer 双向绑定、双向函数 RPC、Express 推理格式解耦，以及与 A2A / AG-UI / MCP Apps 的四层协同。",
+      "description": "数据模型、组件目录与原生渲染。用户想订一张餐桌。Agent 描述表单需要的组件和数据，客户端负责渲染、校验与回传。",
       "tags": ["A2UI", "Generative UI", "Catalog", "Express DSL", "MCP Apps"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · A2UI 全景、设计哲学与生成式 UI 光谱",
+          "title": "A2UI 如何描述界面",
           "file": "a2ui/overview.md",
           "status": "done",
-          "updatedAt": "2026-12-17",
-          "summary": "为什么需要“用数据而非代码描述界面”的 A2UI、三大设计哲学、生成式 UI 光谱横评，以及“它与普通 DOM JSON / 传统 SDUI 究竟有何不同”的 5 项核心辨析。",
-          "tags": ["A2UI", "设计哲学", "生成式 UI 光谱", "SDUI"]
+          "updatedAt": "2026-12-26",
+          "summary": "用户想订一张餐桌。Agent 描述表单需要的组件和数据，客户端负责渲染、校验与回传。",
+          "tags": ["A2UI", "设计哲学", "生成式 UI 光谱", "SDUI"],
+          "children": [
+            {
+              "slug": "overview/dom",
+              "file": "a2ui/overview/dom.md",
+              "status": "done",
+              "tags": ["DOM", "组件", "渲染", "A2UI"],
+              "title": "组件树和 DOM 有何区别",
+              "summary": "从同一组组件描述出发，观察宿主怎样限制可用控件、事件和样式。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "1": 2,
+            "2": 3,
+            "3": 4,
+            "4": "a2ui/overview/dom?part=1"
+          }
         },
         {
           "slug": "protocol-and-dataflow",
-          "title": "02 · v1.0 协议模型、双向绑定与函数 RPC",
+          "title": "界面数据怎样往返",
           "file": "a2ui/protocol-and-dataflow.md",
           "status": "done",
-          "updatedAt": "2026-12-17",
-          "summary": "v0.8→v0.9→v1.0 演进对照、6 种下行与 4 种上行双工信封、扁平邻接表与 @path 双向绑定真实报文、@ 保留前缀隔离，以及 Basic Catalog 18 组件与 15 安全函数（下设 2.1 卡片与对话框实战）。",
+          "updatedAt": "2026-12-26",
+          "summary": "围绕一个 Surface，先看服务端下发组件和数据，再看本地更新与用户动作。",
           "tags": ["v1.0 规范", "邻接表", "Data Model", "双向 RPC"],
           "children": [
             {
-              "slug": "protocol-and-dataflow/examples",
-              "title": "2.1 实战示例：卡片、Modal 对话框与 React 接入",
-              "file": "a2ui/card-and-modal-examples.md",
+              "slug": "protocol-and-dataflow/versions",
+              "file": "a2ui/protocol-and-dataflow/versions.md",
               "status": "done",
-              "updatedAt": "2026-12-17",
-              "summary": "完整 A2UI v1.0 实战代码：单帧生成餐厅推荐 Card、带 @checks 本地校验的预订 Modal 对话框闭环（trigger/content → action → updateDataModel），以及 @a2ui/react 接入。",
-              "tags": ["Card", "Modal", "React SDK", "实战示例"]
+              "tags": ["v0.8", "v0.9", "v1.0", "迁移"],
+              "title": "旧版示例与 v1.0 对照",
+              "summary": "照着旧示例接入失败时，先核对协议版本，再逐项检查创建、更新和动作消息。",
+              "updatedAt": "2026-12-26"
             }
-          ]
+          ],
+          "legacySections": {
+            "1": "a2ui/protocol-and-dataflow/versions?part=1",
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4
+          }
+        },
+        {
+          "slug": "protocol-and-dataflow/examples",
+          "title": "从餐厅卡片到实际渲染",
+          "file": "a2ui/card-and-modal-examples.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "先看一张只读推荐卡片从 JSON 变成原生控件，再给它加上预订动作。",
+          "tags": ["Card", "React SDK", "餐厅卡片"],
+          "children": [
+            {
+              "slug": "protocol-and-dataflow/modal",
+              "file": "a2ui/protocol-and-dataflow/modal.md",
+              "status": "done",
+              "tags": ["Modal", "双向绑定", "表单", "预约"],
+              "title": "预订弹窗与本地校验",
+              "summary": "从打开弹窗到提交预订，观察哪些修改只发生在客户端，哪一步会再次请求服务端。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "2": "a2ui/protocol-and-dataflow/modal?part=1",
+            "3": "a2ui/protocol-and-dataflow/modal?part=2",
+            "4": "a2ui/protocol-and-dataflow/modal?part=3",
+            "5": "a2ui/protocol-and-dataflow/modal?part=4",
+            "6": 2
+          }
         },
         {
           "slug": "catalog-inference-ecosystem",
-          "title": "03 · Catalog 治理、Express 推理格式与协议协同",
+          "title": "生成格式与组件目录",
           "file": "a2ui/catalog-inference-ecosystem.md",
           "status": "done",
-          "updatedAt": "2026-12-16",
-          "summary": "Wire JSON 与 Express 推理格式解耦（省 ~3x Token）、Mixable Catalogs 治理与六大跨端原生 Renderer，以及与 A2A、AG-UI、MCP/MCP Apps 的四大官方集成模式。",
-          "tags": ["Express DSL", "Mixable Catalogs", "A2A", "AG-UI", "MCP"]
+          "updatedAt": "2026-12-26",
+          "summary": "登录表单怎样从模型易于生成的格式转换为客户端认识的组件？",
+          "tags": ["Express DSL", "Mixable Catalogs", "A2A", "AG-UI", "MCP"],
+          "children": [
+            {
+              "slug": "catalog-inference-ecosystem/protocols",
+              "file": "a2ui/catalog-inference-ecosystem/protocols.md",
+              "status": "done",
+              "tags": ["A2A", "AG-UI", "MCP", "A2UI"],
+              "title": "界面如何随任务传递",
+              "summary": "远端 Agent、工具和前端事件流都能参与生成界面，分别看它们承载什么。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "5": "a2ui/catalog-inference-ecosystem/protocols?part=1",
+            "6": "a2ui/catalog-inference-ecosystem/protocols?part=2",
+            "7": "a2ui/catalog-inference-ecosystem/protocols?part=3",
+            "8": "a2ui/catalog-inference-ecosystem/protocols?part=4",
+            "9": 5
+          }
         }
       ],
       "shortName": "生成式界面 A2UI",
@@ -899,44 +1452,102 @@
       "category": "AI Infra 底层原理",
       "name": "大模型推理引擎解析",
       "status": "active",
-      "description": "面向 Agent 工作负载的大模型推理引擎底层原理与源码横评（vLLM V1 / SGLang / TensorRT-LLM 1.4）：Prefill vs Decode 物理模型、KV Cache 与 Prefix Caching、多级卸载与缓存路由、连续批处理与 PD 分离、投机/受约束解码及七段端到端架构对比。",
+      "description": "KV Cache、批处理与推理加速。一次请求先读入提示词，再逐个生成 token。为什么长输入会影响首字时间和可用并发？",
       "tags": ["vLLM V1", "SGLang", "TensorRT-LLM", "KV Cache", "Prefix Caching", "PD 分离"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 全景与物理模型",
+          "title": "首字延迟与生成速度",
           "file": "inference-engines/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "Prefill（算力受限 / TTFT）与 Decode（显存带宽受限 / TPOT）物理根源、MHA→GQA→MLA 显存账本、长上下文与 Context Rot 悬崖，以及 2026 三大推理引擎演进基线。",
-          "tags": ["Prefill/Decode", "TTFT/TPOT", "MLA", "Context Rot"]
+          "updatedAt": "2026-12-26",
+          "summary": "一次请求先读入提示词，再逐个生成 token。为什么长输入会影响首字时间和可用并发？",
+          "tags": ["Prefill/Decode", "TTFT/TPOT", "MLA", "Context Rot"],
+          "legacySections": {
+            "4": "inference-engines/three-engines-architecture?part=3"
+          }
         },
         {
           "slug": "kv-cache-and-prefix",
-          "title": "02 · KV Cache 与 Prefix Caching",
+          "title": "KV Cache 如何复用前缀",
           "file": "inference-engines/kv-cache-and-prefix.md",
           "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "Prompt Cache 5–10 倍收益物理本质、vLLM V1 BlockPool+HMA vs SGLang UnifiedRadixCache vs TRT-LLM V2 SHA-256 树横评、多级 KV 卸载与跨节点 Cache-Aware 路由。",
-          "tags": ["KV Cache", "Prefix Caching", "RadixCache", "HiCache", "Cache Routing"]
+          "updatedAt": "2026-12-26",
+          "summary": "多轮工具调用重复携带同一段历史。比较开头修改一个字符和末尾追加结果，会命中哪些缓存。",
+          "tags": ["KV Cache", "Prefix Caching", "RadixCache", "HiCache", "Cache Routing"],
+          "children": [
+            {
+              "slug": "kv-cache-and-prefix/routing",
+              "file": "inference-engines/kv-cache-and-prefix/routing.md",
+              "status": "done",
+              "tags": ["KV Cache", "卸载", "路由", "缓存命中"],
+              "title": "分层缓存与跨节点路由",
+              "summary": "缓存不在当前 GPU 上时，是搬运缓存、重新计算，还是把请求交给已有副本的节点？",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "3": "inference-engines/kv-cache-and-prefix/routing?part=1",
+            "4": "inference-engines/kv-cache-and-prefix/routing?part=2"
+          }
         },
         {
           "slug": "scheduling-and-acceleration",
-          "title": "03 · 调度器、合批与加速栈",
+          "title": "多条请求怎样共享 GPU",
           "file": "inference-engines/scheduling-and-acceleration.md",
           "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "Continuous Batching 与 Chunked Prefill、CPU/GPU 1-Step 异步重叠、PD 分离（NIXL/Mooncake/UCX）、EAGLE3/MTP/SA 投机解码、XGrammar 推理门控与 Wide-EP MoE 加速。",
-          "tags": ["Overlap Scheduling", "PD 分离", "Speculative", "XGrammar", "Wide-EP"]
+          "updatedAt": "2026-12-26",
+          "summary": "新请求还在处理长提示词，旧请求已经逐词输出。调度器怎样分配下一轮计算？",
+          "tags": ["批处理", "Overlap Scheduling", "PD 分离"],
+          "children": [
+            {
+              "slug": "scheduling-and-acceleration/decoding",
+              "file": "inference-engines/scheduling-and-acceleration/decoding.md",
+              "status": "done",
+              "tags": ["投机解码", "约束解码", "结构化输出"],
+              "title": "解码速度与输出约束",
+              "summary": "生成工具参数时，怎样减少串行等待？又怎样限制下一步只能选合法的 token？",
+              "updatedAt": "2026-12-26"
+            },
+            {
+              "slug": "scheduling-and-acceleration/moe",
+              "file": "inference-engines/scheduling-and-acceleration/moe.md",
+              "status": "done",
+              "tags": ["量化", "MoE", "Wide-EP", "通信"],
+              "title": "量化与专家并行",
+              "summary": "模型放不进单卡时，先区别存储每个参数的成本和跨节点调度专家的成本。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "4": "inference-engines/scheduling-and-acceleration/decoding?part=1",
+            "5": "inference-engines/scheduling-and-acceleration/decoding?part=2",
+            "6": "inference-engines/scheduling-and-acceleration/moe?part=1"
+          }
         },
         {
           "slug": "three-engines-architecture",
-          "title": "04 · 三家引擎源码架构横评",
+          "title": "跟踪一次多轮推理请求",
           "file": "inference-engines/three-engines-architecture.md",
           "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "一条多轮 Agent 工具调用请求穿透 vLLM V1、SGLang 与 TensorRT-LLM 1.4 的七段端到端源码路径对照，以及面向六大生产场景的选型决策矩阵。",
-          "tags": ["源码横评", "vLLM V1", "SGLang", "TensorRT-LLM", "选型矩阵"]
+          "updatedAt": "2026-12-26",
+          "summary": "把同一条请求送入 vLLM、SGLang 和 TensorRT-LLM，定位分词、调度、计算与回传的实现位置。",
+          "tags": ["源码对照", "vLLM", "SGLang", "TensorRT-LLM"],
+          "children": [
+            {
+              "slug": "three-engines-architecture/selection",
+              "file": "inference-engines/three-engines-architecture/selection.md",
+              "status": "done",
+              "tags": ["vLLM", "SGLang", "TensorRT-LLM", "选型"],
+              "title": "按负载选择推理引擎",
+              "summary": "先确认设备与模型能用，再用相同的输入、并发和工具调用轨迹比较延迟与吞吐。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "3": "inference-engines/three-engines-architecture/selection?part=1",
+            "4": "inference-engines/three-engines-architecture/selection?part=2"
+          }
         }
       ],
       "shortName": "推理引擎",
@@ -947,44 +1558,63 @@
       "category": "AI Infra 底层原理",
       "name": "Agent 后训练与 RL 基础设施",
       "status": "active",
-      "description": "打通「训—推—用」闭环的 Agent 后训练与大规模强化学习基础设施剖析（源码核验 verl & slime）：静态权重诞生链路、RLVR/GRPO/DAPO 与训推偏差稳定化、同卡共置 vs 训推分离权重热同步、多轮 Agentic Rollout 与万级并发沙箱治理。",
+      "description": "训练算法、权重同步与并发采样。从一条有标准答案的演示到一次需要运行测试的任务，分清预训练、模仿和结果反馈分别教会模型什么。",
       "tags": ["RLVR", "GRPO", "verl", "slime", "Weight Sync", "Agentic Rollout"],
       "docs": [
         {
           "slug": "overview",
-          "title": "01 · 从随机权重到 Agent 纪律与联合训练",
+          "title": "模型怎样学会使用工具",
           "file": "agent-post-training/overview.md",
           "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "静态 .safetensors 权重四段诞生链路、为何纯 SFT 训不出真 Agent、Harness-Model 联合训练的三大投影，以及 verl / slime 双强核验基线。",
+          "updatedAt": "2026-12-26",
+          "summary": "从一条有标准答案的演示到一次需要运行测试的任务，分清预训练、模仿和结果反馈分别教会模型什么。",
           "tags": ["后训练全景", "SFT vs RLVR", "联合训练"]
         },
         {
+          "slug": "agentic-rollout-and-sandbox",
+          "title": "怎样采集多轮任务轨迹",
+          "file": "agent-post-training/agentic-rollout-and-sandbox.md",
+          "status": "done",
+          "updatedAt": "2026-12-26",
+          "summary": "一批测试任务耗时差异很大，如何保留每轮工具反馈、处理慢任务，并防止奖励被误判？",
+          "tags": ["AgentLoop", "TITO", "Partial Rollout", "Reward Hacking"]
+        },
+        {
           "slug": "rl-algorithms-and-stability",
-          "title": "02 · RLVR、GRPO/DAPO 与训推偏差稳定化",
+          "title": "奖励怎样变成参数更新",
           "file": "agent-post-training/rl-algorithms-and-stability.md",
           "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "无 Critic 组内相对优势（GRPO/DAPO/GSPO/CISPO）、训推数值不一致与 MoE 路由漂移暗礁，以及 TIS/IcePop、R3 路由回放、OPSM 与沙箱校验工程。",
-          "tags": ["GRPO", "DAPO", "Routing Replay", "TIS/OPSM"]
+          "updatedAt": "2026-12-26",
+          "summary": "多条轨迹里有成功也有失败。先把结果转成可验证的分数，再看组内比较和训练稳定性。",
+          "tags": ["GRPO", "DAPO", "Routing Replay", "TIS/OPSM"],
+          "legacySections": {
+            "1": 2,
+            "2": 3,
+            "3": 1
+          }
         },
         {
           "slug": "hybrid-engine-and-weight-sync",
-          "title": "03 · 训推混合集群与毫秒级权重热同步",
+          "title": "训练与推理如何共享资源",
           "file": "agent-post-training/hybrid-engine-and-weight-sync.md",
           "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "verl CheckpointEngine 与 slime 垂直栈源码对比：Colocated 两阶段显存唤醒防 OOM、Disaggregated 分离架构，以及 CUDA IPC / NCCL / NIXL / 稀疏字节差分四代同步。",
-          "tags": ["CheckpointEngine", "CUDA IPC", "Delta Sync", "Sleep/WakeUp"]
-        },
-        {
-          "slug": "agentic-rollout-and-sandbox",
-          "title": "04 · 多轮 Agentic Rollout、长尾治理与沙箱并发",
-          "file": "agent-post-training/agentic-rollout-and-sandbox.md",
-          "status": "done",
-          "updatedAt": "2026-11-24",
-          "summary": "状态机 ToolAgentLoop vs 协议代理 TITO 树（直跑 Claude Code/Codex CLI）、Partial Rollout 长尾治理、E2B setsid 保活与 Reward Hacking 防护。",
-          "tags": ["AgentLoop", "TITO", "Partial Rollout", "Reward Hacking"]
+          "updatedAt": "2026-12-26",
+          "summary": "一批轨迹用旧权重生成。训练器更新参数后，下一轮采样怎样用到新版本？",
+          "tags": ["CheckpointEngine", "CUDA IPC", "Delta Sync", "Sleep/WakeUp"],
+          "children": [
+            {
+              "slug": "hybrid-engine-and-weight-sync/transfer",
+              "file": "agent-post-training/hybrid-engine-and-weight-sync/transfer.md",
+              "status": "done",
+              "tags": ["权重同步", "广播", "训练", "模型版本"],
+              "title": "新权重如何送到推理节点",
+              "summary": "比较全量传输与分片传输的成本，核对训练端、传输通道和采样端何时切换版本。",
+              "updatedAt": "2026-12-26"
+            }
+          ],
+          "legacySections": {
+            "4": "agent-post-training/hybrid-engine-and-weight-sync/transfer?part=1"
+          }
         }
       ],
       "shortName": "后训练与强化学习",
@@ -1054,7 +1684,7 @@
         },
         {
           "label": "Kimi 怎样并行派发子任务",
-          "route": "kimi-code/swarm-and-subagents"
+          "route": "kimi-code/swarm-and-subagents/scheduling"
         }
       ]
     },
@@ -1075,8 +1705,8 @@
           "route": "pi/tree-sessions"
         },
         {
-          "label": "DeepSeek 如何压缩事件日志",
-          "route": "deepseek-harness/loop-and-compaction"
+          "label": "DeepSeek 如何从日志缩短模型输入",
+          "route": "deepseek-harness/loop-and-compaction/budget"
         }
       ]
     },

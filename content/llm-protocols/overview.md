@@ -1,20 +1,18 @@
-> [!FOCUS] 一句话看懂三大协议的演进
-> 从 **Chat Completions**（老牌聊天补全，全行业通用）→ **Responses API**（OpenAI 新一代 Agent 协议，Item 化 + 服务端压缩）与 **Anthropic Messages**（强内容块模型 + 显式缓存断点 + 服务端工具清理），本质都是为了解决**长程多工具 Agent 的低延迟、思维链续接与上下文膨胀**问题。
-
 ![三大主流大模型推理协议架构对比](./assets/llm-protocols-arch.svg)
 
-## 阅读顺序
+## 模型要求查天气时，应用会收到什么？
 
-| 先了解什么 | 入口 |
-|---|---|
-| OpenAI 两代 API 的差异、演进动机与迁移选择 | [OpenAI：Chat Completions 与 Responses](#/llm-protocols/openai-responses) |
-| Claude 的内容块、缓存与上下文治理 | [Anthropic Messages](#/llm-protocols/anthropic-messages) |
+| 接口 | 模型提出调用 | 应用执行完怎样回传 |
+|---|---|---|
+| Chat Completions | 助手消息里的 `tool_calls` | 用 `tool_call_id` 关联工具消息 |
+| Responses | 输出列表中的 `function_call` 条目 | 提交带相同 `call_id` 的 `function_call_output` |
+| Anthropic Messages | 回复内容中的 `tool_use` 块 | 将 `tool_result` 放进后续用户消息 |
 
-OpenAI 章节内再按需深入工具代码或状态管理；字段对照集中在该章，避免在全景页重复展开。
+以自定义函数为例，模型生成参数，应用查询天气并回传结果。接入另一个接口时，先把这两次往返对齐，再处理流式事件和历史续接。
 
-## 在真实 Agent 中的落地映射
+## 运行时怎样选择接口
 
-- **[Codex 架构设计解析](#/codex/overview)**：主力引擎绑定 [OpenAI Responses 协议](#/llm-protocols/openai-responses)，其 [远端压缩 V2 与后台投机预压缩](#/codex/core/compaction) 直接建立在 `/responses/compact` 之上；本地 Ollama / LM Studio 兼容层走 [Chat Completions 兼容路径](#/llm-protocols/openai-responses/tools-and-streaming)。
+- **[Codex 架构设计解析](#/codex/overview)**：主力引擎绑定 [OpenAI Responses 协议](#/llm-protocols/openai-responses)，其 [远端压缩 V2 与后台投机预压缩](#/codex/core/compaction) 直接建立在 `/responses/compact` 之上；本地 Ollama / LM Studio 兼容层走 [Chat Completions 兼容路径](#/llm-protocols/openai-responses/weather)。
 - **[OpenClaw 架构设计解析](#/openclaw/overview)**：[Agent Loop](#/openclaw/agent-loop) 在自身适配层管理续跑与终止，需与公开 Responses API 字段区分；在 [Session Pruning 与压缩](#/openclaw/agent-loop/compaction) 中，Anthropic 直连路由委托 [Anthropic Messages](#/llm-protocols/anthropic-messages) 的服务端 `clear_tool_uses`，OpenAI 直连路由则兼容 `/responses/compact`。
 - **越过 HTTP 协议边界往下看**：这些协议字段如何落入推理引擎的 Prefix Caching、连续批处理、受约束解码与 SSE 流式解析，详见 [大模型推理引擎解析：全景与物理模型](#/inference-engines/overview) 与 [三家引擎源码架构横评](#/inference-engines/three-engines-architecture)。
 

@@ -1,11 +1,4 @@
-> [!FOCUS] 核心设计思想
-> Codex 把子 Agent 彻底同构化为 **`CodexThread` 线程树**，并由 `LocalAgentControl` 统一做并发配额、深度护栏与权限交集收敛。从 **MultiAgent V1 到 V2**，它完成了一次关键演进：**从“按 ThreadId 轮询终态 + 手动关闭”升级为“层级 `task_name` + 默认全历史 Fork + 异步邮箱唤醒”**。
-
-![五大主流 Agent 子 Agent 架构全景](./assets/subagent-architectures.svg)
-
----
-
-## 1. 底层实现：`CodexThread` 树与 `LocalAgentControl`
+## 派生时共享什么，隔离什么
 
 Codex 的子 Agent 不是轻量级单次 LLM 调用，而是完整的持久化 `CodexThread` 实例（拥有自己的 Rollout、Turn 状态机、工具沙箱与角色配置），底层由四个 Rust 组件协同支撑：
 
@@ -23,11 +16,9 @@ flowchart TD
 
 - **权限绝不放大**：派生子线程时，内核计算父线程与角色配置的**权限交集**，防止子 Agent 借由切换角色突破父级的只读或沙箱边界；
 - **角色与拓扑基础设施**：内置 `agent-roles`（如只读探索 `explorer.toml`、等待监控 `awaiter.toml`）、`agent-graph-store`（持久化协作关系图）以及 `agent-message-board`（跨 Agent 异步消息板）；
-- **状态同步感知**：主线程上下文压缩时会通过 [`WorldState`](#/codex/core/compaction) 重算多 Agent 模式开关与可用角色，避免压缩后“忘记”协作能力。
+- **状态同步感知**：主线程上下文压缩时会通过 [`WorldState`](#/codex/core/world-state) 重算多 Agent 模式开关与可用角色，避免压缩后“忘记”协作能力。
 
----
-
-## 2. V1 与 V2 协作工具面演进对比
+## 两代工具怎样传递消息
 
 | 演化维度 | **MultiAgent V1（`multi_agent_v1` 命名空间）** | **MultiAgent V2（邮箱 + 路径协作）** |
 |---|---|---|
@@ -37,11 +28,9 @@ flowchart TD
 | **`wait_agent` 语义** | 阻塞等待指定代理进入终态，直接返回最终输出 | **只等待任意活跃代理的邮箱更新/终态信号**（遇用户 Steer 提前打断），返回摘要而不重复吐正文 |
 | **生命周期回收** | 完成后仍占并发名额，必须手动 **`close_agent`** 级联关闭（可 `resume_agent` 复活） | 拆分为 **`interrupt_agent`（仅停当前 Turn）** 与 **`stop_agent`（停 Turn 并释放槽位，收到消息可自动重夺槽位恢复）** |
 
----
+## 从创建到等待和关闭
 
-## 3. 核心函数底层原理逐一拆解
-
-### 3.1 `spawn_agent`：线程派生、历史分叉与元数据控制
+### `spawn_agent`：线程派生、历史分叉与元数据控制
 
 **V2 最小调用示例**：
 ```json
@@ -61,9 +50,7 @@ flowchart TD
 3. **角色叠加与并发准入**：应用 `apply_role_to_config` 注入角色模型/推理强度/系统指令（未指定 `model` 时强制继承父模型），通过 `spawn_guard` 预占并发名额并分配昵称，再启动后台 `CodexThread` 执行初始输入。
 4. **结构化事件发布**：向 App-Server / UI 发送 `SubAgentActivityItem(Started)` 和遥测指标，立即返回 `task_name`（及可选 `nickname`），**绝不阻塞等待子线程结束**。
 
----
-
-### 3.2 `send_input`（V1）→ `send_message` & `followup_task`（V2）
+### `send_input`（V1）→ `send_message` & `followup_task`（V2）
 
 **为什么要把一个工具拆成两个？**
 在多 Agent 协同中，“给正在干活的队友留个便条”和“把一个已经空闲的队友叫醒派新活”是完全不同的控制语义：
@@ -72,9 +59,7 @@ flowchart TD
 - **`followup_task`（V2，驱动执行）**：仅允许发往非根目标代理——如果目标处于空闲，**立即触发一个新 Turn**；如果目标正在运行，则在**采样消息边界或当前待处理工具完成后**注入（平滑插话，不破坏工具调用/结果配对）。
 - **`send_input`（V1，兼容模式）**：通过 `interrupt: true | false` 切换“立刻打断当前任务改向”或“入队等待”。
 
----
-
-### 3.3 `wait_agent`：订阅先行与三路唤醒模型
+### `wait_agent`：订阅先行与三路唤醒模型
 
 V2 的 `wait_agent` 是极典型的**防竞态信号原语**，其核心执行逻辑只有三步：
 
@@ -101,9 +86,7 @@ sequenceDiagram
 - **为何不直接返回正文？** 避免同一份长报告既出现在 `wait_agent` 的工具返回值里，又出现在后续邮箱通知里造成双倍 Token 消耗；
 - **为何响应用户 `Steered`？** 一旦用户在父 Agent 等待期间发了新指示，立刻打断等待让父级第一时间回应人类，不让用户干等超时。
 
----
-
-### 3.4 生命周期控制：`list_agents`、`interrupt_agent`、`stop_agent` 与 `close_agent`
+### 生命周期控制：`list_agents`、`interrupt_agent`、`stop_agent` 与 `close_agent`
 
 | 函数名 | 版本 | 核心原理与状态变化 |
 |---|---|---|
@@ -111,8 +94,3 @@ sequenceDiagram
 | **`interrupt_agent`** | V2 | 仅中断目标代理**当前正在跑的 Turn** 并返回其原状态；代理保持可用，仍可接收后续 `send_message` / `followup_task` |
 | **`stop_agent`** | V2 | 停止 Worker 当前 Turn 并**释放其并发槽位**；后续若有消息到达（或队列中已有消息），Worker 可重新申请槽位自动恢复；甚至可指向自身路径声明“本批做完即停” |
 | **`close_agent` / `resume_agent`** | V1 | V1 完成后的子线程不会自动释放并发配额，必须调用 `close_agent` 级联关闭代理及其后代；需要复用已关闭线程时再用 `resume_agent` 唤醒 |
-
-> [!NOTE] 横向延伸阅读
-> - 对比控制面 Yield 挂起与 Announce 逐级上浮 → [OpenClaw 子 Agent 与 Yield 交接](#/openclaw/sessions-and-agents/subagents)
-> - 对比单一 `subagent` 工具与门铃回投 → [OpenCode 子 Agent 后台执行与门铃回投](#/opencode/agents-and-permissions/subagents)
-> - 对比能力接缝与树路径控制四件套 → [DeepSeek Harness 子 Agent 与控制工具](#/deepseek-harness/sandbox-ptc-gui/subagents)

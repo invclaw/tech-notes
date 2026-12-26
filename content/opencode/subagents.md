@@ -1,11 +1,4 @@
-> [!FOCUS] 核心设计思想
-> OpenCode 走的是**极简统一工具面 + 同构后台会话**路线：没有把创建、追问、切换拆成一堆函数，而是把一切收口到单一 **`subagent`** 工具；底层把子 Agent 建模为带 `parentID` 的普通 SQLite `Session` + Effect-TS `SubagentJob`，完成后通过合成消息 `<background-result>` **按响父会话门铃（Doorbell）**唤醒主循环。
-
-![五大主流 Agent 子 Agent 架构全景](./assets/subagent-architectures.svg)
-
----
-
-## 1. 全链路架构：无竞态启动与门铃回投
+## 派发与回投的时序
 
 OpenCode 的子 Agent 永远在后台运行，与 [单 Fiber 门铃协调器](#/opencode/loop-and-compaction) 深度咬合，解决两大工程难题：**启动竞态（子级还没登记 Job 就先跑完）**与**进程崩溃丢子任务**：
 
@@ -29,11 +22,9 @@ sequenceDiagram
     DB->>P: 8. 按响父会话 Doorbell 门铃，唤醒父 Fiber 汇总交付
 ```
 
----
+## 启动、追问和完成通知
 
-## 2. 核心函数底层原理逐一拆解
-
-### 2.1 `subagent` 工具：一个函数同时完成「新建、追问、切角色与改模型」
+### `subagent` 工具：一个函数同时完成「新建、追问、切角色与改模型」
 
 **最小调用示例（新建 vs 追问）**：
 ```json
@@ -68,9 +59,7 @@ sequenceDiagram
    - 如果目标子会话**正在运行**，则不传 `resume: false`，新 `prompt` 直接汇入其运行中的收件箱成为中途追问/纠偏。
 6. **立即返回与防轮询契约**：函数同步返回 `backgroundResult(sessionID)`，在文本中明确指示模型**严禁 `sleep`、轮询或主动查进度**——要么并行干其他不冲突的活，要么直接简短告知用户并结束当前回复，或在开启 `wait` 工具时调用 `wait` 挂起。
 
----
-
-### 2.2 `SubagentJob.start` 与 `rehydrate`：挂起保活、级联取消与崩溃恢复
+### `SubagentJob.start` 与 `rehydrate`：挂起保活、级联取消与崩溃恢复
 
 OpenCode 没有把子 Agent 当成内存里的裸 Promise，而是纳入持久化的后台 `Job` 生命周期：
 
@@ -80,9 +69,7 @@ OpenCode 没有把子 Agent 当成内存里的裸 Promise，而是纳入持久�
   - 若子级已处于 idle 挂起态，`cancelHook` 会通过 `stopTree(id)` 级联终止其下所有子后台任务，并根据取消发起方区分“用户/父级主动取消（生成取消报告）”与“系统清理静默取消（不发报告）”。
 - **进程重启续跑（`rehydrate`）**：配合 SQLite 的 Write-Ahead Claim，服务崩溃或重启后扫描未认领的子任务记录，通过 `SubagentJob.rehydrate()` 复用原有的 `notificationID` 恢复为 held 任务并续跑，避免子任务变成“僵尸孤儿”。
 
----
-
-### 2.3 `SubagentCompletion.deliver`：合成消息回投与未完后台清单
+### `SubagentCompletion.deliver`：合成消息回投与未完后台清单
 
 当子 Agent 到达终态或每轮进入 idle 时，`SubagentCompletion.deliver()` 负责把结果无损交还给父会话：
 
@@ -90,18 +77,10 @@ OpenCode 没有把子 Agent 当成内存里的裸 Promise，而是纳入持久�
 2. **附带未完成子后台清单（`formatBody`）**：在非 `subagent_join` 模式下，如果子 Agent 自己还留下了正在跑的后台任务（如后台 `shell`、Code Mode 脚本、图片/视频生成或孙子 `subagent`），会在报告正文后自动追加 `Background work still running:` 列表，并保持状态为 `running`，防止父 Agent 误判“全部干完了”。
 3. **合成消息落盘并敲响门铃**：以 `sessions.synthetic()` 将 `<background-result kind="subagent">` 写入 `recovery.parentSessionID`，通过父会话的 Doorbell 机制安全唤醒父 Fiber 处理结果。
 
----
-
-## 3. 设计取舍小结
+## 什么时候需要唤醒父任务
 
 | 设计点 | OpenCode 的选择 | 带来的收益与代价 |
 |---|---|---|
 | **工具数量** | 仅暴露 1 个 `subagent` 工具（+ 可选 `wait`） | 模型心智负担最低、Schema Token 最省；追问与创建零割裂 |
 | **上下文模式** | 始终干净新会话（不支持 `fork`） | 隔离最干净、避免父会话脏上下文污染，但父级需在 `prompt` 中把背景交代完整 |
 | **持久化韧性** | SQLite Session + Job `rehydrate` | 进程重启或断连后不丢子任务状态，天然支持 TUI/Web 多端实时查看子会话树 |
-
-> [!NOTE] 横向延伸阅读
-> - 对比显式 `sessions_yield` 让权与 `fork` 降级 → [OpenClaw 子 Agent 与 Yield 交接](#/openclaw/sessions-and-agents/subagents)
-> - 对比 V2 邮箱分离与默认全历史 Fork → [Codex 子 Agent 与多代理工具（V1/V2）](#/codex/core/subagents)
-> - 对比极简扩展子进程与 Durable 插件 → [Pi 子 Agent 双范式](#/pi/extensions-and-isolation/subagents)
-> - 对比多后端能力接缝与树形控制四件套 → [DeepSeek Harness 子 Agent 与控制工具](#/deepseek-harness/sandbox-ptc-gui/subagents)

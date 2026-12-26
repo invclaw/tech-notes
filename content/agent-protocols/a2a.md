@@ -1,6 +1,3 @@
-> [!FOCUS] 先看委派是否需要跟踪
-> 远端 Agent 可以直接回复 Message，也可以返回带 ID 的 Task。后者适合要等待、需要补充输入或会产出文件的工作。调用方不需要了解对方内部用了什么提示词和工具。
-
 ```mermaid
 flowchart TD
     C["发现 Agent Card"] --> M["SendMessage"]

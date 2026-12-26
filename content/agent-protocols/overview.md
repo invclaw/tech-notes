@@ -1,11 +1,8 @@
-> [!FOCUS] 这次要连接哪两端？
-> [ACP](#/agent-protocols/acp-and-a2a/acp) 连接编辑器与编程 Agent，[MCP](#/agent-protocols/mcp-architecture) 让应用调用工具和读取资源，[A2A](#/agent-protocols/acp-and-a2a/a2a) 让独立 Agent 交换消息、委派任务。同一个产品可以同时使用三者。
+编辑器里输入「查一下登录接口为什么报错」。编辑器要展示进度，编程助手要查日志，还可能需要另一支团队的值班助手参与。这是三段不同的通信。
 
 ![Agent 三层正交互操作协议全景：ACP 宿主层、MCP 工具数据层与 A2A 跨组织协作层](./assets/mcp-acp-a2a-landscape.svg)
 
----
-
-## 1. 按交互对象选择协议
+## 根据交互对象选协议
 
 下表对照 [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/)、[ACP v1](https://agentclientprotocol.com/protocol/v1/overview) 和 [A2A v1](https://a2a-protocol.org/latest/specification/)。实现时先确认对端版本与能力。
 
@@ -24,9 +21,7 @@
 > 1. **Agent Client Protocol**（Zed 等编辑器生态主导，本专题主角）：用于 **IDE ↔ Coding Agent**，已被 [OpenCode](#/opencode/server-and-ecosystem) 与 [DeepSeek Harness](#/deepseek-harness/overview) 原生集成；
 > 2. **Agent Communication Protocol**（IBM BeeAI 早期提出）：用于 Agent 间通信，**已于 2025 年 8 月归档并并入 Linux Foundation 下的 A2A**。
 
----
-
-## 2. 排查一次接口报错，三者怎样协作？
+## 沿一次报错排查追踪三种协议
 
 假设开发者在编辑器中要求修复接口错误，代码仓库和运维平台由不同团队管理。下面省略能力协商和鉴权。
 
@@ -55,9 +50,3 @@ sequenceDiagram
 - **ACP 管好“人和 Coding Agent 的工作台体验”**：让任意编辑器只需对接一套协议，就能换插不同的 Coding Agent，获得原生 Diff 渲染、计划进度条、工作区注入和 HITL 审批弹窗；
 - **MCP 管好“Agent 和确定性工具/数据的标准化插口”**：无论是本地 Coding Agent 还是远端运维 Agent，内部统一通过 MCP 连接数据库、Git、监控与知识库；
 - **A2A 管好“跨组织、跨团队的自主协作边界”**：运维团队不需要把生产监控 API 密钥和内部排障 Prompt 交给你，只需发布一张 `AgentCard`，按任务单接收委派、交付脱敏后的 `Artifact` 诊断报告。
-
-> [!NOTE] 本专题阅读导览
-> - 深入 **MCP `2026-07-28` 无状态架构大重构、二代 Streamable HTTP 与 MRTR 反问机制** → 下一篇 [02 · MCP 架构演进：无状态与 MRTR](#/agent-protocols/mcp-architecture)；
-> - 深入 **MCP Schema 膨胀治理、OAuth 2.1（CIMD 替代 DCR）与六大安全防线** → [03 · MCP 生产治理、OAuth 2.1 与安全防线](#/agent-protocols/mcp-governance-and-security)；
-> - 看报文与执行路径，读 [SSE 和 Streamable HTTP](#/agent-protocols/mcp-architecture/transport)、[ACP 编程回合](#/agent-protocols/acp-and-a2a/acp)、[A2A 任务](#/agent-protocols/acp-and-a2a/a2a)和[宿主集成对照](#/agent-protocols/acp-and-a2a)。
-> - 深入 **Agent 原生生成式 UI 协议及与 A2A / AG-UI / MCP Apps 的四层协同** → [A2UI：Agent 原生生成式 UI 协议](#/a2ui/overview)。

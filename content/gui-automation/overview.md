@@ -1,9 +1,17 @@
-> [!FOCUS] 为什么 GUI 自动化是 Agent 基建的关键拼图？
-> 现实世界里，大量企业后台、SaaS 系统、桌面客户端与遗留软件根本没有开放 API，也无法靠 Shell 命令操作。**Browser Use** 与 **Computer Use** 让 Agent 长出了“眼睛和手”，把所有只给人类设计的图形界面都变成了可编排的工具。
+假设要把一张工单从「待处理」改为「已完成」。如果平台有工单接口，可以直接用工单 ID 更新。若只有网页，就定位对应行和按钮。若按钮只存在于远程桌面里，则需要观察窗口并验证操作后的画面。
+
+## 目标系统提供哪种操作入口
+
+| 场景特征 | 推荐方案 | 原因 |
+|---|---|---|
+| 目标系统有稳定 REST / GraphQL / CLI / MCP 接口 | **直接调 API / MCP** | 确定性最高、毫秒级、零视觉误差 |
+| 仅有 Web 页面，无 API（后台、SaaS、文档站） | **Browser Use（AXTree 优先）** | 语义编号精准、省 90% Token、抗分辨率变化 |
+| 网页内嵌复杂 Canvas / 地图 / 缺失无障碍属性 | **Browser Use + SoM 标注截图** | 视觉与结构互补 |
+| 必须操作原生桌面软件、系统设置、跨多个非 Web 应用 | **Computer Use（虚拟桌面 + HITL）** | 唯一通用解法，配合独立虚拟桌面与人工接管守住安全 |
 
 ![Browser Use 与 Computer Use 架构与闭环对比](./assets/browser-computer-use-arch.svg)
 
-## 核心维度横评：Browser Use vs Computer Use
+## 浏览器和桌面环境分别能看见什么
 
 两者本质都在跑同一个闭环：**感知（Perception）→ 定位（Grounding）→ 动作（Action）→ 校验（Verification）**，但在抽象层级、成本与稳定性上差异巨大：
 

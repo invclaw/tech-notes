@@ -1,8 +1,3 @@
-> [!NOTE] 本页聚焦
-> 深入拆解 Linux 进程级沙箱的“三件套组合拳”：**Bubblewrap（`bwrap`）怎么做到无 root 改挂载？Landlock LSM 怎么按 inode 锁死目录？Seccomp-BPF 为什么不能过滤文件路径？**
-
-Linux 没有像 macOS Seatbelt 那样一套规则包打天下的单层机制，而是遵循**正交原语组合**哲学——每一层只干一件事，叠在一起构成严密防线：
-
 ```mermaid
 flowchart LR
     Cmd["目标命令<br/>(bash / pytest / git)"] --> B["1. Bubblewrap (bwrap)<br/>UserNS 虚拟 root → MountNS 拼视图<br/>→ pivot_root 切根 + 断 Net/PID"]
@@ -11,9 +6,7 @@ flowchart LR
     S --> K["宿主机 Linux 内核"]
 ```
 
----
-
-## 1. 第一层：Bubblewrap（`bwrap`）—— 命名空间拼出“最小视野”
+## Bubblewrap 怎样改变进程视图
 
 普通进程在 Linux 上是没有权限调用 `mount()` 的。那 `bwrap` 为什么不需要 root 也能给子进程拼出一个隔离文件系统？
 
@@ -35,9 +28,7 @@ flowchart LR
 > [!WARNING] Ubuntu 上的经典实战坑：AppArmor 限制非特权 User Namespace
 > Ubuntu 23.10 / 24.04 引入了 `kernel.apparmor_restrict_unprivileged_userns=1`，默认阻止没有专门 AppArmor Profile 的普通程序创建非特权 User Namespace——这会导致 `bwrap` 直接报 `Permission denied` 无法启动（OpenClaw 文档里专门用 `openclaw doctor` 帮用户排查的就是这个问题）。
 
----
-
-## 2. 第二层：Landlock LSM —— 无特权、不可撤销的路径白名单
+## Landlock 怎样约束文件访问
 
 有时候环境不允许创建 User Namespace（比如受限容器内嵌套、或被 AppArmor 拦截），或者希望在 `bwrap` 之上再加一道内核级双保险，就要用到 Linux 5.13+ 引入的 **Landlock LSM**。
 
@@ -52,9 +43,7 @@ flowchart LR
    - Landlock 规则绑定的是内核里的目录 **inode**，而不是易被绕过的字符串路径（防软链/重命名绕过）；
    - 一旦生效**永远无法撤销**，所有 `fork/exec` 子孙自动继承；后续只能继续叠套更严的规则（规则取交集）。
 
----
-
-## 3. 第三层：Seccomp-BPF —— 内核系统调用入口的“防火墙”
+## Seccomp 如何筛选系统调用
 
 即使文件和网络都锁住了，攻击者仍可能利用偏门或高危的 Linux 系统调用（如 `ptrace` 调试注入、`mount`、`bpf`、`io_uring` 内核漏洞）尝试突破。**Seccomp-BPF** 直接把守在用户态进入内核态的总闸门上：
 
@@ -63,9 +52,7 @@ flowchart LR
   - Seccomp-BPF **只能检查寄存器里的整数值**（如系统调用号、`socket()` 的地址族参数），**不能安全解引用指针指向的文件路径字符串**——因为多线程程序可以在内核检查完路径后、真正打开文件前的瞬间把内存里的字符串改掉（经典的 **TOCTOU 竞态漏洞**）。
   - 因此在 Linux 沙箱的分工里：**视野与路径隔离交给 `bwrap` + Landlock，系统调用攻击面收敛交给 Seccomp-BPF**，三者严丝合缝。
 
----
-
-## 4. 最小实践单元与 Agent 交互方式
+## 如何验证限制确实生效
 
 Agent 运行时在 Linux 上与 macOS 类似：每条命令现拉现毁，直接 `spawn("bwrap", [...mounts, "--unshare-all", ...cmd])`，通过 `stdin` / `stdout` / `stderr` 管道或 PTY 收集输出，宿主机文件直接通过挂载点映射，延迟仅几毫秒：
 
